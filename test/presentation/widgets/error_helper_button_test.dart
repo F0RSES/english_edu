@@ -1,4 +1,5 @@
 import 'package:english_edu/core/di/providers.dart';
+import 'package:english_edu/presentation/widgets/assistant_markdown.dart';
 import 'package:english_edu/presentation/widgets/error_helper_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +42,12 @@ void main() {
     expect(explainer.calls, 1);
     expect(explainer.lastGameType, 'cloze_test');
     expect(find.text('Маффин объясняет'), findsOneWidget);
-    expect(find.text('Глагол go в Past Simple — went.'), findsOneWidget);
+    // Объяснение рендерится через AssistantMarkdown (Phase 56a).
+    expect(find.byType(AssistantMarkdown), findsOneWidget);
+    expect(
+      find.textContaining('Глагол go', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('app-bottom-sheet-handle')), findsOneWidget);
 
     await tester.tap(find.text('Понятно'));

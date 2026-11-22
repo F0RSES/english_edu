@@ -44,13 +44,11 @@ const _twoWords = [
   Word(id: WordId(2), term: 'book', translation: 'книга'),
 ];
 
-/// Цвет рамки поля ввода (AnimatedContainer) для проверки фидбека.
+/// Цвет рамки поля ввода (OutlineInputBorder) для проверки фидбека.
 Color fieldBorderColor(WidgetTester tester) {
-  final container = tester.widget<AnimatedContainer>(
-    find.byType(AnimatedContainer),
-  );
-  final decoration = container.decoration! as BoxDecoration;
-  return decoration.border!.top.color;
+  final field = tester.widget<TextField>(find.byType(TextField));
+  final border = field.decoration!.focusedBorder! as OutlineInputBorder;
+  return border.borderSide.color;
 }
 
 Widget host(

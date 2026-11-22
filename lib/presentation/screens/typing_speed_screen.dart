@@ -222,40 +222,46 @@ class _TypingSpeedScreenState extends ConsumerState<TypingSpeedScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  // Рамка плавно меняет цвет на верный/неверный ответ.
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color:
-                            _feedbackBorder ?? theme.colorScheme.outlineVariant,
-                        width: 2,
+                  // Рамка облегает поле (OutlineInputBorder), цвет по ответу.
+                  TextField(
+                    controller: _input,
+                    focusNode: _focus,
+                    autofocus: true,
+                    textAlign: TextAlign.center,
+                    textInputAction: TextInputAction.done,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    style: const TextStyle(fontSize: 24),
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
                       ),
+                      border: _inputBorder(theme),
+                      enabledBorder: _inputBorder(theme),
+                      focusedBorder: _inputBorder(theme),
                     ),
-                    child: TextField(
-                      controller: _input,
-                      focusNode: _focus,
-                      autofocus: true,
-                      textAlign: TextAlign.center,
-                      textInputAction: TextInputAction.done,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      style: const TextStyle(fontSize: 24),
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                      ),
-                      onChanged: (_) => setState(() => _feedbackBorder = null),
-                      onSubmitted: (value) => unawaited(_submit(value)),
-                    ),
+                    onChanged: (_) => setState(() => _feedbackBorder = null),
+                    onSubmitted: (value) => unawaited(_submit(value)),
                   ),
                 ],
               ),
             ),
+    );
+  }
+
+  /// Рамка поля ввода: цвет по feedback (зелёный/красный), иначе нейтральная.
+  ///
+  /// OutlineInputBorder внутри TextField облегает поле точно (Phase 56a),
+  /// в отличие от внешнего AnimatedContainer (55a), который был шире поля.
+  InputBorder _inputBorder(ThemeData theme) {
+    final side = BorderSide(
+      color: _feedbackBorder ?? theme.colorScheme.outlineVariant,
+      width: 2,
+    );
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: side,
     );
   }
 

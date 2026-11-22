@@ -120,6 +120,7 @@
 | BL-119 | P2 | Phase 55a — блиц-редизайн «Скорость печати» | панель таймер(M:SS elapsed)+прогресс в контейнерах; WPM/подсказка/плашки убраны; рамка TextField green/red через AnimatedContainer; mid-game помощник убран; механика по словам не менялась; тесты; analyze=0, ci.sh зелёный, release APK | Done |
 | BL-120 | P3 | Phase 55a — убрать неиспользуемый ключ S.typingLetterHint (strings.dart + strings_test) | grep не находит потребителей в lib; analyze=0, ci.sh зелёный | Todo |
 | BL-121 | P2 | Phase 55b — экран результатов «Скорость печати» (список + фильтр + действия) | TypingResultsSheet вместо AlertDialog (AppBottomSheet): сводка, фильтр порядка, ListView ответов, Маффин + словарь; TypingResult VO; WordExampleSheet кнопка статуса (унификация); тесты; analyze=0, ci.sh зелёный, release APK | Done |
+| BL-122 | P2 | Phase 56a — фикс рамки ввода + Markdown в объяснении Маффина | рамка TextField OutlineInputBorder облегает поле (вместо внешнего AnimatedContainer); объяснение ErrorHelperButton через AssistantMarkdown в AppBottomSheet; тесты; analyze=0, ci.sh зелёный, release APK | Done |
 
 ## Заметки
 - Задача без критерия приёмки в бэклог не попадает.

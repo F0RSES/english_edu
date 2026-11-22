@@ -3,6 +3,7 @@ import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/presentation/widgets/ai_avatar.dart';
 import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
+import 'package:english_edu/presentation/widgets/assistant_markdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,10 +80,8 @@ class _ErrorHelperButtonState extends ConsumerState<ErrorHelperButton> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  explanation,
-                  style: const TextStyle(fontSize: 15, height: 1.5),
-                ),
+                // Markdown-рендер объяснения (Phase 56a): жирный/списки/код.
+                AssistantMarkdown(data: explanation),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,

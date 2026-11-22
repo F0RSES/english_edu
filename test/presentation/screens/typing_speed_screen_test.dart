@@ -11,9 +11,9 @@ import 'package:english_edu/domain/usecases/save_typing_record.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/typing_record.dart';
 import 'package:english_edu/domain/value_objects/word_id.dart';
+import 'package:english_edu/presentation/screens/typing_results_screen.dart';
 import 'package:english_edu/presentation/screens/typing_speed_screen.dart';
 import 'package:english_edu/presentation/widgets/error_helper_button.dart';
-import 'package:english_edu/presentation/widgets/typing_results_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,7 +121,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settleFrames(tester);
 
-    expect(find.byType(TypingResultsSheet), findsOneWidget);
+    expect(find.byType(TypingResultsScreen), findsOneWidget);
     expect(records.saved, hasLength(1));
     expect(records.saved.single.correctCount, 1);
   });
@@ -228,7 +228,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settleFrames(tester);
 
-    expect(find.byType(TypingResultsSheet), findsOneWidget);
+    expect(find.byType(TypingResultsScreen), findsOneWidget);
     expect(records.saved.single.correctCount, 1);
   });
 
@@ -269,7 +269,7 @@ void main() {
     expect(find.text('Неверно'), findsNothing);
   });
 
-  testWidgets('should_open_results_sheet_with_rows_on_finish', (tester) async {
+  testWidgets('should_open_results_screen_with_rows_on_finish', (tester) async {
     await tester.pumpWidget(
       host(_FakeRecords(), wordsCount: 2, words: _twoWords),
     );
@@ -284,7 +284,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settleFrames(tester);
 
-    expect(find.byType(TypingResultsSheet), findsOneWidget);
+    expect(find.byType(TypingResultsScreen), findsOneWidget);
     expect(find.text('Результаты'), findsOneWidget);
     expect(find.byKey(const Key('results-filter')), findsOneWidget);
     expect(find.byKey(const Key('results-again')), findsOneWidget);

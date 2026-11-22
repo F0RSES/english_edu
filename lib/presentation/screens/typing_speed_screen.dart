@@ -7,7 +7,7 @@ import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/typing_record.dart';
 import 'package:english_edu/domain/value_objects/typing_result.dart';
 import 'package:english_edu/domain/value_objects/typing_session.dart';
-import 'package:english_edu/presentation/widgets/typing_results_sheet.dart';
+import 'package:english_edu/presentation/screens/typing_results_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -165,7 +165,7 @@ class _TypingSpeedScreenState extends ConsumerState<TypingSpeedScreen> {
     if (!mounted) {
       return;
     }
-    final again = await TypingResultsSheet.show(
+    final again = await TypingResultsScreen.show(
       context,
       results: List.of(_results),
       record: record,

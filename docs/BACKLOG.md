@@ -121,6 +121,7 @@
 | BL-120 | P3 | Phase 55a — убрать неиспользуемый ключ S.typingLetterHint (strings.dart + strings_test) | grep не находит потребителей в lib; analyze=0, ci.sh зелёный | Todo |
 | BL-121 | P2 | Phase 55b — экран результатов «Скорость печати» (список + фильтр + действия) | TypingResultsSheet вместо AlertDialog (AppBottomSheet): сводка, фильтр порядка, ListView ответов, Маффин + словарь; TypingResult VO; WordExampleSheet кнопка статуса (унификация); тесты; analyze=0, ci.sh зелёный, release APK | Done |
 | BL-122 | P2 | Phase 56a — фикс рамки ввода + Markdown в объяснении Маффина | рамка TextField OutlineInputBorder облегает поле (вместо внешнего AnimatedContainer); объяснение ErrorHelperButton через AssistantMarkdown в AppBottomSheet; тесты; analyze=0, ci.sh зелёный, release APK | Done |
+| BL-123 | P2 | Phase 56b — полноэкранный редизайн результатов «Скорость печати» | TypingResultsScreen (Navigator.push) вместо TypingResultsSheet: AppBar «Результаты» + крестик; шапка из 3 контейнеров (точность/прогресс/время, WPM убран); ChoiceChip-фильтр вместо Dropdown; список в 3 колонки (ответ/правильный/перевод) + Divider; закреплённые «Ещё раз»/«Закрыть»; тесты 12 вместо 7; analyze=0, ci.sh зелёный (1260), release APK | Done |
 
 ## Заметки
 - Задача без критерия приёмки в бэклог не попадает.

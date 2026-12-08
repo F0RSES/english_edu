@@ -31,5 +31,9 @@ void main() {
     // признак загрузки — селектор уровня в AppBar (Phase 27a): пустая база
     // даёт дефолтный уровень A1.
     expect(find.text('A1'), findsOneWidget);
+
+    // База закрывается до dispose дерева: drift держит таймеры кэша
+    // watch-потоков, и binding ловит pending Timer (рекомендация drift).
+    await db.close();
   });
 }

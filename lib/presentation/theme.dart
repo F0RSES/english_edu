@@ -1,3 +1,6 @@
+import 'package:english_edu/core/theme/app_colors.dart';
+import 'package:english_edu/domain/value_objects/shop_item.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -11,21 +14,48 @@ const _lightBackground = Color(0xFFF2F7F6);
 ///
 /// Inter лежит в `assets/google_fonts/`, поэтому типографика работает офлайн:
 /// сеть не нужна ни на первом запуске, ни в тестах.
-ThemeData buildLightTheme() => _buildTheme(Brightness.light);
+///
+/// [equipped] — экипированные предметы магазина (Phase 57c, ADR-052):
+/// appTheme меняет seed, font — семейство шрифта, textColor — цвет
+/// bodyMedium/bodyLarge.
+ThemeData buildLightTheme({Map<ShopItemType, ShopItem> equipped = const {}}) =>
+    _buildTheme(Brightness.light, equipped);
 
-/// Тёмная тема.
-ThemeData buildDarkTheme() => _buildTheme(Brightness.dark);
+/// Тёмная тема; кастомизация применяется так же, как в светлой.
+ThemeData buildDarkTheme({Map<ShopItemType, ShopItem> equipped = const {}}) =>
+    _buildTheme(Brightness.dark, equipped);
 
 /// Тема по умолчанию (светлая) — для тестов и превью.
 ThemeData buildAppTheme() => buildLightTheme();
 
-ThemeData _buildTheme(Brightness brightness) {
+ThemeData _buildTheme(
+  Brightness brightness,
+  Map<ShopItemType, ShopItem> equipped,
+) {
+  final themeItem = equipped[ShopItemType.appTheme];
   final scheme = ColorScheme.fromSeed(
-    seedColor: Colors.teal,
+    seedColor: themeItem == null
+        ? Colors.teal
+        : AppColors.fromHex(themeItem.data),
     brightness: brightness,
   );
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);
-  final textTheme = GoogleFonts.interTextTheme(base.textTheme);
+  var textTheme = GoogleFonts.interTextTheme(base.textTheme);
+  // Купленный шрифт заменяет Inter во всей типографике.
+  final fontItem = equipped[ShopItemType.font];
+  if (fontItem != null) {
+    textTheme = textTheme.apply(fontFamily: fontItem.data);
+  }
+  // Купленный цвет текста — только body-стили: заголовки и кнопки читаются
+  // из scheme и не должны терять контраст.
+  final textColorItem = equipped[ShopItemType.textColor];
+  if (textColorItem != null) {
+    final textColor = AppColors.fromHex(textColorItem.data);
+    textTheme = textTheme.copyWith(
+      bodyMedium: textTheme.bodyMedium?.copyWith(color: textColor),
+      bodyLarge: textTheme.bodyLarge?.copyWith(color: textColor),
+    );
+  }
   final radius = BorderRadius.circular(appRadius);
 
   return base.copyWith(

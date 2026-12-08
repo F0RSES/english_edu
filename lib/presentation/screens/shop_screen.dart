@@ -113,7 +113,7 @@ class _ItemGrid extends ConsumerWidget {
     final owned = ref.watch(inventoryProvider).value ?? const <String>[];
     final equipped =
         ref.watch(equippedItemsProvider).value ??
-        const <ShopItemType, String>{};
+        const <ShopItemType, ShopItem>{};
     final balance = ref.watch(userWalletProvider).value ?? 0;
     final items = ShopCatalog.items.where((item) => item.type == type).toList();
     return GridView.builder(
@@ -131,7 +131,7 @@ class _ItemGrid extends ConsumerWidget {
         return _ItemCard(
           item: item,
           owned: owned.contains(item.id),
-          equipped: equipped[type] == item.id,
+          equipped: equipped[type]?.id == item.id,
           balance: balance,
           lang: lang,
         );

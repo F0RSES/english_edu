@@ -276,7 +276,8 @@ Providers — `lib/core/di/providers.dart`, Riverpod 3.x без codegen (`riverp
 | Сброс и бэкап | `resetProgressProvider` (ADR-013), `exportProgressProvider`, `importProgressProvider`, `payloadCodecProvider` (ADR-014) |
 | Облако (ADR-022) | `isCloudConfiguredProvider`, `supabaseClientProvider` (`SupabaseClient?`), `cloudAuthServiceProvider`, `cloudEmailProvider` (`StreamProvider<String?>`), `cloudSyncServiceProvider` |
 | Экономика (ADR-050) | `walletRepositoryProvider`, `awardCoinsProvider`, `userWalletProvider` (`StreamProvider<int>` — реактивный баланс) |
-| Магазин (ADR-051) | `inventoryRepositoryProvider`, `purchaseShopItemProvider`, `inventoryProvider` (`StreamProvider<List<String>>`), `equippedItemsProvider` (`StreamProvider<Map<ShopItemType, String>>`) |
+| Магазин (ADR-051) | `inventoryRepositoryProvider`, `purchaseShopItemProvider`, `inventoryProvider` (`StreamProvider<List<String>>`), `equippedItemsProvider` (`StreamProvider<Map<ShopItemType, ShopItem>>`, itemId → товар каталога) |
+| Кастомизация (ADR-052) | `appThemeProvider`, `appDarkThemeProvider` (`Provider<ThemeData>` — seed/font/textColor из экипировки; `EnglishEduApp` через ref.watch) |
 | Прочее | `seedLoaderProvider` |
 
 Async-данные — `FutureProvider`: состоянием владеет провайдер, поэтому `ref.invalidate` действительно запускает пересчёт. Использовать `AsyncValue.when` в UI, не `FutureBuilder` с future из `build` — иначе кэш живёт до следующего rebuild и главный экран показывает прогресс до урока (BL-41, исправлено в 4b.1). UseCase-провайдеры оставлены отдельно: тесты подменяют реализацию через `overrideWithValue`, не трогая async-состояние. `LessonScreen` инвалидирует все три после сессии и при закрытии.

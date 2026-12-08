@@ -946,6 +946,24 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** купленные предметы пока не применяются к UI приложения (рамка аватара, тема, шрифт, цвет текста — отдельная задача); кошелёк и инвентарь по-прежнему вне export/import и облака.
 - **Open questions:** применение экипированных предметов к UI; картинки товаров; локализация имён товаров; аудит покупок.
 
+### ADR-052: Applying shop customization — theme, font, text color, avatar frame
+- **Status:** Proposed
+- **Date:** 2026-12-08
+- **Context:** Покупки магазина (57b) не влияли на интерфейс. Нужно, чтобы экипированные предметы реально применялись: тема приложения, шрифт, цвет текста и рамка аватара.
+- **Decision:**
+  - `equippedItemsProvider` теперь `StreamProvider<Map<ShopItemType, ShopItem>>`: itemId из инвентаря разрешается через `ShopCatalog.byId` (неизвестные id пропускаются). Витрина магазина сравнивает `equipped[type]?.id`.
+  - `appThemeProvider` / `appDarkThemeProvider` (`Provider<ThemeData>`): watch потока экипировки → `buildLightTheme({equipped})` / `buildDarkTheme({equipped})`. `EnglishEduApp` получает тему через `ref.watch` — покупка/экипировка меняет тему сразу, без перезапуска. Тёмная тема кастомизируется так же (иначе покупки работали бы только в светлой).
+  - `presentation/theme.dart`: базовый seed `Colors.teal` сохраняется; appTheme меняет seed на hex из `ShopItem.data`; font — `TextTheme.apply(fontFamily: data)` ('serif'/'monospace' — системные семейства, новые ассеты не нужны); textColor — цвет только `bodyMedium`/`bodyLarge` (заголовки и кнопки сохраняют контраст из scheme). Inter остаётся базовым шрифтом (офлайн-ассеты).
+  - `AppColors.fromHex('#RRGGBB')` — единый парсер hex-данных товаров; FormatException на неверном формате.
+  - `AvatarFrame` (shared-виджет): Container с `Border.all(color: hex, width: 3)`, `padding: 3` (аватар сохраняет размер), круглая форма и мягкое свечение boxShadow. Оборачивает аватар профиля и `UserAvatar` (пузыри чата) — все места показа аватара пользователя. Без экипированной рамки ребёнок возвращается как есть.
+  - `core/di/providers.dart` импортирует `presentation/theme.dart`: композиционный корень собирает ThemeData из доменного каталога и presentation-строителя тем (первый core→presentation импорт; правило слоёв про domain не нарушено).
+- **Alternatives considered:**
+  - (A) textColor на все стили TextTheme — отклонено: заголовки/кнопки потеряли бы контраст scheme.
+  - (B) Рамка только в профиле — отклонено: задача требует все места показа аватара пользователя (чат включён).
+  - (C) Отдельный провайдер «экипированные товары» рядом с id-провайдером — отклонено: два потока одного смысла; тип изменён у существующего.
+- **Consequences:** экипировка мгновенно меняет тему всего приложения (поток drift); рамка в чате увеличивает аватар пузыря на 12px (3 padding + 3 border с двух сторон); кастомизация переживает перезапуск (инвентарь в БД). Тесты: appThemeProvider через `container.listen` + `tester.pump` (await `.future` в FakeAsync не прокачивает таймеры Riverpod — зависание проверено); google_fonts именует ассет-шрифт 'Inter_regular' — проверка по префиксу.
+- **Open questions:** валидация контраста пользовательских цветов (accessibility); картинки товаров вместо иконок; локализация имён товаров.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1000,3 +1018,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-049 | Word parse UX: single sheet, status action, POS glossary | Proposed |
 | ADR-050 | Economy foundation: coins wallet, inventory, shop catalog, rewards | Proposed |
 | ADR-051 | Shop storefront: inventory repository, purchase flow, equip | Proposed |
+| ADR-052 | Applying shop customization: theme, font, text color, avatar frame | Proposed |

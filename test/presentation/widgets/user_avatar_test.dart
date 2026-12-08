@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
 
 Widget host(UserSettings? settings, {AvatarStorage? storage}) => ProviderScope(
@@ -15,6 +16,7 @@ Widget host(UserSettings? settings, {AvatarStorage? storage}) => ProviderScope(
     settingsRepositoryProvider.overrideWithValue(
       FakeSettingsRepository(settings),
     ),
+    inventoryRepositoryProvider.overrideWithValue(FakeInventoryRepository()),
     if (storage != null) avatarStorageProvider.overrideWithValue(storage),
   ],
   child: const MaterialApp(home: Scaffold(body: UserAvatar(size: 32))),

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:english_edu/core/di/providers.dart';
+import 'package:english_edu/presentation/widgets/avatar_frame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,19 +50,24 @@ class UserAvatar extends ConsumerWidget {
     );
     final avatarPath = settings?.avatarPath;
     if (avatarPath == null) {
-      return fallback;
+      return AvatarFrame(child: fallback);
     }
     // Отсутствующий файл (например, после импорта снимка) даёт fallback,
     // а не ошибку загрузки изображения — паттерн ProfileScreen.
-    return FutureBuilder<File?>(
-      future: ref.read(avatarStorageProvider).getAvatarFile(avatarPath),
-      builder: (context, snapshot) {
-        final file = snapshot.data;
-        if (file == null) {
-          return fallback;
-        }
-        return CircleAvatar(radius: size / 2, backgroundImage: FileImage(file));
-      },
+    return AvatarFrame(
+      child: FutureBuilder<File?>(
+        future: ref.read(avatarStorageProvider).getAvatarFile(avatarPath),
+        builder: (context, snapshot) {
+          final file = snapshot.data;
+          if (file == null) {
+            return fallback;
+          }
+          return CircleAvatar(
+            radius: size / 2,
+            backgroundImage: FileImage(file),
+          );
+        },
+      ),
     );
   }
 

@@ -9,7 +9,6 @@ import 'package:english_edu/domain/usecases/compute_streak.dart';
 import 'package:english_edu/domain/value_objects/local_date.dart';
 import 'package:english_edu/domain/value_objects/streak_rule.dart';
 import 'package:english_edu/presentation/router.dart';
-import 'package:english_edu/presentation/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -352,8 +351,8 @@ class EnglishEduApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
     title: 'English Edu',
-    theme: buildLightTheme(),
-    darkTheme: buildDarkTheme(),
+    theme: ref.watch(appThemeProvider),
+    darkTheme: ref.watch(appDarkThemeProvider),
     routerConfig: ref.watch(routerProvider),
   );
 }

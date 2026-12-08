@@ -19,4 +19,14 @@ class AppColors {
       Theme.of(context).brightness == Brightness.dark
       ? accentPurpleDark
       : accentPurpleLight;
+
+  /// Цвет из hex-строки '#RRGGBB' — данные товаров магазина (Phase 57c).
+  ///
+  /// Бросает [FormatException] на строке другого формата.
+  static Color fromHex(String hex) {
+    if (hex.length != 7 || !hex.startsWith('#')) {
+      throw FormatException('Expected #RRGGBB', hex);
+    }
+    return Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+  }
 }

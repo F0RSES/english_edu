@@ -11,6 +11,7 @@ import 'package:english_edu/domain/value_objects/daily_goal.dart';
 import 'package:english_edu/domain/value_objects/streak_info.dart';
 import 'package:english_edu/presentation/widgets/ai_avatar.dart';
 import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
+import 'package:english_edu/presentation/widgets/avatar_frame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -221,17 +222,19 @@ class _Identity extends ConsumerWidget {
       child: Icon(Icons.person, size: 54, color: scheme.onPrimary),
     );
     if (avatarPath == null) {
-      return fallback;
+      return AvatarFrame(child: fallback);
     }
-    return FutureBuilder<File?>(
-      future: ref.read(avatarStorageProvider).getAvatarFile(avatarPath),
-      builder: (context, snapshot) {
-        final file = snapshot.data;
-        if (file == null) {
-          return fallback;
-        }
-        return CircleAvatar(radius: 50, backgroundImage: FileImage(file));
-      },
+    return AvatarFrame(
+      child: FutureBuilder<File?>(
+        future: ref.read(avatarStorageProvider).getAvatarFile(avatarPath),
+        builder: (context, snapshot) {
+          final file = snapshot.data;
+          if (file == null) {
+            return fallback;
+          }
+          return CircleAvatar(radius: 50, backgroundImage: FileImage(file));
+        },
+      ),
     );
   }
 

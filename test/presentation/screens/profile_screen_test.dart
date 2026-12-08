@@ -5,6 +5,7 @@ import 'package:english_edu/domain/value_objects/analytics.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/daily_goal.dart';
 import 'package:english_edu/domain/value_objects/local_date.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/streak_info.dart';
 import 'package:english_edu/presentation/screens/profile_screen.dart';
 import 'package:english_edu/presentation/screens/shop_screen.dart';
@@ -23,13 +24,16 @@ Widget host({
   FakeSettingsRepository? repository,
   Analytics? analytics,
   FakeWalletRepository? wallet,
+  FakeInventoryRepository? inventory,
   GoRouter? router,
 }) => ProviderScope(
   overrides: [
     walletRepositoryProvider.overrideWithValue(
       wallet ?? FakeWalletRepository(initialCoins: 50),
     ),
-    inventoryRepositoryProvider.overrideWithValue(FakeInventoryRepository()),
+    inventoryRepositoryProvider.overrideWithValue(
+      inventory ?? FakeInventoryRepository(),
+    ),
     settingsRepositoryProvider.overrideWithValue(
       repository ?? FakeSettingsRepository(settings),
     ),
@@ -88,6 +92,36 @@ void main() {
     expect(find.byKey(const Key('profile-coins-badge')), findsOneWidget);
     expect(find.byIcon(Icons.monetization_on), findsOneWidget);
     expect(find.text('123'), findsOneWidget);
+  });
+
+  testWidgets('should_show_gold_frame_when_equipped', (tester) async {
+    await tester.pumpWidget(
+      host(
+        inventory: FakeInventoryRepository(
+          purchased: ['frame_gold'],
+          equipped: {ShopItemType.avatarFrame: 'frame_gold'},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final frame = tester.widget<Container>(
+      find.byKey(const Key('avatar-frame')),
+    );
+    final decoration = frame.decoration! as BoxDecoration;
+    final border = decoration.border! as Border;
+    // frame_gold: hex '#FFD700', толщина 3 (Phase 57c).
+    expect(border.top.color, const Color(0xFFFFD700));
+    expect(border.top.width, 3);
+    // Padding сохраняет размер аватара: рамка не сжимает CircleAvatar.
+    expect(frame.padding, const EdgeInsets.all(3));
+  });
+
+  testWidgets('should_show_no_frame_when_nothing_equipped', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('avatar-frame')), findsNothing);
   });
 
   testWidgets('should_open_shop_stub_when_shop_button_tapped', (tester) async {

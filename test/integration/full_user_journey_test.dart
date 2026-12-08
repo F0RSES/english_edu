@@ -127,6 +127,9 @@ void main() {
 
     // 6. Дневная цель пересчитана: два ответа из 60 (10 новых + 50 повторов).
     expect(find.text('2 / 60 слов сегодня'), findsOneWidget);
+
+    // Закрыть базу до dispose дерева: drift-таймеры watch-потоков (57c).
+    await db.close();
   });
 
   testWidgets('journey: adding a word through the dictionary', (tester) async {
@@ -155,6 +158,9 @@ void main() {
 
     expect(find.text('Добавлено'), findsOneWidget);
     expect(find.text('test'), findsOneWidget);
+
+    // Закрыть базу до dispose дерева: drift-таймеры watch-потоков (57c).
+    await db.close();
   });
 
   testWidgets('journey: challenge claim, streak badge and export dialog', (
@@ -213,5 +219,8 @@ void main() {
     await tester.tap(find.text('Закрыть'));
     await tester.pumpAndSettle();
     expect(find.text('Скопировать'), findsNothing);
+
+    // Закрыть базу до dispose дерева: drift-таймеры watch-потоков (57c).
+    await db.close();
   });
 }

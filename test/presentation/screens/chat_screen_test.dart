@@ -18,6 +18,7 @@ import 'package:http/testing.dart';
 
 import '../../domain/usecases/fakes/fake_chat_repository.dart';
 import '../../domain/usecases/fakes/fake_chat_session_repository.dart';
+import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
 
 final _now = DateTime.utc(2026, 11, 13, 12);
@@ -74,6 +75,7 @@ Widget host({
     settingsRepositoryProvider.overrideWithValue(
       FakeSettingsRepository(settings),
     ),
+    inventoryRepositoryProvider.overrideWithValue(FakeInventoryRepository()),
     clockProvider.overrideWithValue(() => _now),
   ],
   child: MaterialApp(home: ChatScreen(initialContext: initialContext)),

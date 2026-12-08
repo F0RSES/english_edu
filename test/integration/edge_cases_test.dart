@@ -51,6 +51,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Все слова изучены'), findsOneWidget);
+
+    // Закрыть базу до dispose дерева: drift-таймеры watch-потоков (57c).
+    await db.close();
   });
 
   testWidgets('single word gives a lesson of one card', (tester) async {
@@ -65,6 +68,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1/1'), findsOneWidget);
+
+    // Закрыть базу до dispose дерева: drift-таймеры watch-потоков (57c).
+    await db.close();
   });
 
   test('broken backup fails with a readable error', () {

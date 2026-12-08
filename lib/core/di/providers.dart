@@ -122,6 +122,8 @@ import 'package:english_edu/domain/value_objects/dictionary_entry.dart';
 import 'package:english_edu/domain/value_objects/local_date.dart';
 import 'package:english_edu/domain/value_objects/review_log_id.dart';
 import 'package:english_edu/domain/value_objects/sentence_analysis.dart';
+import 'package:english_edu/domain/value_objects/shop_catalog.dart';
+import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/smart_review_item.dart';
 import 'package:english_edu/domain/value_objects/streak_info.dart';
@@ -129,6 +131,8 @@ import 'package:english_edu/domain/value_objects/today_queue.dart';
 import 'package:english_edu/domain/value_objects/typing_record.dart';
 import 'package:english_edu/domain/value_objects/user_category.dart';
 import 'package:english_edu/domain/value_objects/word_category.dart';
+import 'package:english_edu/presentation/theme.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -426,10 +430,40 @@ final inventoryProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(inventoryRepositoryProvider).watchAllPurchased(),
 );
 
-/// Активные предметы по типам как поток: витрина реагирует на экипировку.
-final equippedItemsProvider = StreamProvider<Map<ShopItemType, String>>(
-  (ref) => ref.watch(inventoryRepositoryProvider).watchEquipped(),
+/// Активные предметы по типам как поток: витрина и тема реагируют на
+/// экипировку. itemId разрешается в товар каталога (Phase 57c, ADR-052).
+final equippedItemsProvider = StreamProvider<Map<ShopItemType, ShopItem>>(
+  (ref) =>
+      ref.watch(inventoryRepositoryProvider).watchEquipped().map((equipped) {
+        final items = <ShopItemType, ShopItem>{};
+        for (final entry in equipped.entries) {
+          final item = ShopCatalog.byId(entry.value);
+          if (item != null) {
+            items[entry.key] = item;
+          }
+        }
+        return items;
+      }),
 );
+
+/// Итоговая светлая тема с учётом экипированных предметов (Phase 57c).
+///
+/// Композиционный корень: DI собирает тему из presentation/theme.dart и
+/// доменного каталога — экраны получают готовый ThemeData.
+final appThemeProvider = Provider<ThemeData>((ref) {
+  final equipped =
+      ref.watch(equippedItemsProvider).value ??
+      const <ShopItemType, ShopItem>{};
+  return buildLightTheme(equipped: equipped);
+});
+
+/// Итоговая тёмная тема с учётом экипированных предметов (Phase 57c).
+final appDarkThemeProvider = Provider<ThemeData>((ref) {
+  final equipped =
+      ref.watch(equippedItemsProvider).value ??
+      const <ShopItemType, ShopItem>{};
+  return buildDarkTheme(equipped: equipped);
+});
 
 /// Загрузчик seed-контента.
 final seedLoaderProvider = Provider<SeedLoader>(

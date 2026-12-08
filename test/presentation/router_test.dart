@@ -59,6 +59,9 @@ void main() {
     // Очередь непустая, поэтому экран урока показывает карточку с оценками,
     // а не итог «На сегодня всё».
     expect(find.text('Знаю'), findsOneWidget);
+
+    // Закрыть базу до dispose дерева: drift-таймеры watch-потоков (57c).
+    await db.close();
   });
 
   testWidgets('redirects to onboarding until the flag is set', (tester) async {
@@ -75,5 +78,8 @@ void main() {
 
     // Флаг в БД не выставлен — вместо главной показывается онбординг.
     expect(find.text('Учи слова легко'), findsOneWidget);
+
+    // Закрыть базу до dispose дерева: drift-таймеры watch-потоков (57c).
+    await db.close();
   });
 }

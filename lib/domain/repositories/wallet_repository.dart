@@ -11,4 +11,11 @@ abstract interface class WalletRepository {
 
   /// Добавляет [amount] монет и возвращает новый баланс.
   Future<int> addCoins(int amount);
+
+  /// Атомарно списывает [amount], если баланса хватает.
+  ///
+  /// Возвращает false при нехватке монет: баланс не меняется. Проверка и
+  /// списание выполняются одним запросом — параллельные покупки не уводят
+  /// баланс в минус (Phase 57b, ADR-051).
+  Future<bool> trySpendCoins(int amount);
 }

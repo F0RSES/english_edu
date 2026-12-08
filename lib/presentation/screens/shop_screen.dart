@@ -1,13 +1,28 @@
+import 'dart:async';
+
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
+import 'package:english_edu/core/theme/app_colors.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
+import 'package:english_edu/domain/value_objects/purchase_result.dart';
+import 'package:english_edu/domain/value_objects/shop_catalog.dart';
+import 'package:english_edu/domain/value_objects/shop_item.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Магазин кастомизации — заглушка (Phase 57a, ADR-050).
+/// Максимальная ширина карточки витрины: на телефоне 2 колонки, на широком
+/// экране больше — карточки не раздуваются на всю ширину.
+const _cardMaxWidth = 220.0;
+
+/// Отношение высоты карточки к ширине: превью + имя + цена + кнопка.
+const _cardAspectRatio = 0.8;
+
+/// Магазин кастомизации (Phase 57b, ADR-051).
 ///
-/// Кошелёк и каталог (`ShopCatalog`) готовы; витрина, покупка и экипировка
-/// предметов — следующая фаза.
+/// Бейдж баланса, вкладки по типам предметов и сетка карточек. Покупка —
+/// через `PurchaseShopItem`, экипировка — через `InventoryRepository.equip`.
+/// Инвентарь и баланс — потоки: витрина обновляется без ручного invalidate.
 class ShopScreen extends ConsumerWidget {
   /// Создаёт экран.
   const ShopScreen({super.key});
@@ -15,30 +30,250 @@ class ShopScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(languageProvider).value ?? AppLanguage.ru;
-    final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(title: Text(S.shop(lang))),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.storefront_outlined,
-                size: 64,
-                color: scheme.onSurfaceVariant,
+    return DefaultTabController(
+      length: ShopItemType.values.length,
+      child: Scaffold(
+        appBar: AppBar(title: Text(S.shop(lang))),
+        body: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: _BalanceBadge(),
+            ),
+            TabBar(
+              isScrollable: true,
+              tabs: [
+                Tab(text: S.shopTabFrames(lang)),
+                Tab(text: S.shopTabThemes(lang)),
+                Tab(text: S.shopTabFonts(lang)),
+                Tab(text: S.shopTabColors(lang)),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  for (final type in ShopItemType.values)
+                    _ItemGrid(type: type, lang: lang),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                S.shopComingSoon(lang),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+/// Бейдж баланса монет над вкладками (Phase 57b).
+class _BalanceBadge extends ConsumerWidget {
+  const _BalanceBadge();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final lang = ref.watch(languageProvider).value ?? AppLanguage.ru;
+    final coins = ref.watch(userWalletProvider).value ?? 0;
+    return Container(
+      key: const Key('shop-balance-badge'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.monetization_on, size: 18, color: Colors.amber),
+          const SizedBox(width: 6),
+          Text(
+            '$coins',
+            key: const Key('shop-balance-value'),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(S.shopCoins(lang), style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+/// Сетка товаров одного типа (Phase 57b).
+class _ItemGrid extends ConsumerWidget {
+  const _ItemGrid({required this.type, required this.lang});
+
+  final ShopItemType type;
+  final AppLanguage lang;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owned = ref.watch(inventoryProvider).value ?? const <String>[];
+    final equipped =
+        ref.watch(equippedItemsProvider).value ??
+        const <ShopItemType, String>{};
+    final balance = ref.watch(userWalletProvider).value ?? 0;
+    final items = ShopCatalog.items.where((item) => item.type == type).toList();
+    return GridView.builder(
+      key: Key('shop-grid-${type.name}'),
+      padding: const EdgeInsets.all(16),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: _cardMaxWidth,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: _cardAspectRatio,
+      ),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        return _ItemCard(
+          item: item,
+          owned: owned.contains(item.id),
+          equipped: equipped[type] == item.id,
+          balance: balance,
+          lang: lang,
+        );
+      },
+    );
+  }
+}
+
+/// Карточка товара: превью, имя, цена и действие по состоянию (Phase 57b).
+class _ItemCard extends ConsumerWidget {
+  const _ItemCard({
+    required this.item,
+    required this.owned,
+    required this.equipped,
+    required this.balance,
+    required this.lang,
+  });
+
+  final ShopItem item;
+  final bool owned;
+  final bool equipped;
+  final int balance;
+  final AppLanguage lang;
+
+  /// Превью по типу предмета: картинок пока нет (57a).
+  IconData get _previewIcon => switch (item.type) {
+    ShopItemType.avatarFrame => Icons.crop_square,
+    ShopItemType.appTheme => Icons.palette,
+    ShopItemType.font => Icons.text_fields,
+    ShopItemType.textColor => Icons.format_color_text,
+  };
+
+  Future<void> _buy(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await ref.read(purchaseShopItemProvider)(item.id);
+    if (!context.mounted) {
+      return;
+    }
+    final message = switch (result) {
+      PurchaseResult.success => S.shopBought(lang),
+      PurchaseResult.alreadyOwned => S.shopAlreadyOwned(lang),
+      PurchaseResult.insufficientFunds => S.shopInsufficientFunds(lang),
+    };
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _equip(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(inventoryRepositoryProvider).equip(item.id);
+    } on Object catch (error, stack) {
+      // Экипировка не должна ронять экран: сбой только логируется.
+      ref.read(loggerProvider).error('Equip failed', error, stack);
+      return;
+    }
+    if (!context.mounted) {
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(S.shopApplied(lang))));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final affordable = balance >= item.price;
+    final accent = AppColors.accentPurple(context);
+    return Container(
+      key: Key('shop-item-${item.id}'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        // Надетый предмет подсвечен фиолетовой рамкой.
+        border: Border.all(
+          color: equipped ? accent : scheme.outlineVariant,
+          width: equipped ? 2 : 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            _previewIcon,
+            size: 36,
+            color: equipped ? accent : scheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            item.name,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.monetization_on, size: 14, color: Colors.amber),
+              const SizedBox(width: 4),
+              Text('${item.price}', style: theme.textTheme.bodyMedium),
+            ],
+          ),
+          const Spacer(),
+          _action(context, ref, affordable),
+          if (!owned && !affordable) ...[
+            const SizedBox(height: 4),
+            Text(
+              S.shopNotEnough(item.price - balance, lang),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Кнопка по состоянию: купить / применить / активно.
+  Widget _action(BuildContext context, WidgetRef ref, bool affordable) {
+    if (owned) {
+      if (equipped) {
+        return OutlinedButton.icon(
+          key: Key('shop-active-${item.id}'),
+          onPressed: null,
+          icon: const Icon(Icons.check, size: 18),
+          label: Text(S.shopActive(lang)),
+        );
+      }
+      return OutlinedButton(
+        key: Key('shop-apply-${item.id}'),
+        onPressed: () => unawaited(_equip(context, ref)),
+        child: Text(S.shopApply(lang)),
+      );
+    }
+    return FilledButton(
+      key: Key('shop-buy-${item.id}'),
+      style: FilledButton.styleFrom(backgroundColor: Colors.green),
+      onPressed: affordable ? () => unawaited(_buy(context, ref)) : null,
+      child: Text(S.shopBuy(lang)),
     );
   }
 }

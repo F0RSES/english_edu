@@ -38,4 +38,17 @@ final class DriftWalletRepository implements WalletRepository {
     );
     return await getCoins();
   }
+
+  @override
+  Future<bool> trySpendCoins(int amount) async {
+    // Условный UPDATE: проверка баланса и списание — один запрос.
+    // updates обязателен: без него drift не уведомит watchCoins-поток.
+    final affected = await _db.customUpdate(
+      'UPDATE user_wallet SET coins = coins - ? '
+      'WHERE id = $_walletId AND coins >= ?',
+      variables: [Variable.withInt(amount), Variable.withInt(amount)],
+      updates: {_db.userWallet},
+    );
+    return affected > 0;
+  }
 }

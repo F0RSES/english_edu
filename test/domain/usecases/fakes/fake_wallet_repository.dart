@@ -24,6 +24,16 @@ final class FakeWalletRepository implements WalletRepository {
   Future<int> getCoins() async => _coins;
 
   @override
+  Future<bool> trySpendCoins(int amount) async {
+    if (_coins < amount) {
+      return false;
+    }
+    _coins -= amount;
+    _controller.add(_coins);
+    return true;
+  }
+
+  @override
   Stream<int> watchCoins() async* {
     yield _coins;
     yield* _controller.stream;

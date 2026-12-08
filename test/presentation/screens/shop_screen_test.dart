@@ -1,45 +1,215 @@
 import 'package:english_edu/core/di/providers.dart';
+import 'package:english_edu/core/theme/app_colors.dart';
 import 'package:english_edu/domain/entities/user_settings.dart';
+import 'package:english_edu/domain/usecases/purchase_shop_item.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/presentation/screens/shop_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
+import '../../domain/usecases/fakes/fake_wallet_repository.dart';
 
-Widget host({UserSettings? settings}) => ProviderScope(
+Widget host({
+  UserSettings? settings,
+  FakeWalletRepository? wallet,
+  FakeInventoryRepository? inventory,
+  PurchaseShopItem? purchase,
+  Stream<List<String>>? inventoryStream,
+}) => ProviderScope(
   overrides: [
     settingsRepositoryProvider.overrideWithValue(
       FakeSettingsRepository(settings),
     ),
+    walletRepositoryProvider.overrideWithValue(
+      wallet ?? FakeWalletRepository(initialCoins: 200),
+    ),
+    inventoryRepositoryProvider.overrideWithValue(
+      inventory ?? FakeInventoryRepository(),
+    ),
+    if (purchase != null) purchaseShopItemProvider.overrideWithValue(purchase),
+    if (inventoryStream != null)
+      inventoryProvider.overrideWith((ref) => inventoryStream),
   ],
   child: const MaterialApp(home: ShopScreen()),
 );
 
+/// Активна ли кнопка (onPressed не null).
+bool buttonEnabled(WidgetTester tester, Key key) =>
+    tester.widget<ButtonStyleButton>(find.byKey(key)).onPressed != null;
+
+/// Цвет рамки карточки товара.
+Color cardBorderColor(WidgetTester tester, String itemId) {
+  final card = tester.widget<Container>(find.byKey(Key('shop-item-$itemId')));
+  final decoration = card.decoration! as BoxDecoration;
+  return (decoration.border! as Border).top.color;
+}
+
 void main() {
-  testWidgets('should_show_title_and_coming_soon_when_opened', (tester) async {
+  testWidgets('should_show_balance_tabs_and_cards', (tester) async {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
 
     expect(find.text('Магазин'), findsOneWidget);
-    expect(
-      find.text('Магазин скоро откроется — копите монеты!'),
-      findsOneWidget,
+    expect(find.byKey(const Key('shop-balance-badge')), findsOneWidget);
+    expect(find.text('200'), findsOneWidget);
+    expect(find.text('Рамки'), findsOneWidget);
+    expect(find.text('Темы'), findsOneWidget);
+    expect(find.text('Шрифты'), findsOneWidget);
+    expect(find.text('Цвет текста'), findsOneWidget);
+    expect(find.text('Bronze Frame'), findsOneWidget);
+    expect(find.text('Silver Frame'), findsOneWidget);
+    expect(find.text('Gold Frame'), findsOneWidget);
+    expect(find.byIcon(Icons.crop_square), findsNWidgets(3));
+  });
+
+  testWidgets('should_enable_buy_when_affordable', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    expect(buttonEnabled(tester, const Key('shop-buy-frame_bronze')), isTrue);
+  });
+
+  testWidgets('should_disable_buy_and_show_shortfall_when_not_affordable', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(wallet: FakeWalletRepository(initialCoins: 10)),
     );
-    expect(find.byIcon(Icons.storefront_outlined), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(buttonEnabled(tester, const Key('shop-buy-frame_bronze')), isFalse);
+    expect(find.text('Не хватает 30'), findsOneWidget);
+  });
+
+  testWidgets('should_buy_item_and_update_state', (tester) async {
+    final wallet = FakeWalletRepository(initialCoins: 200);
+    final inventory = FakeInventoryRepository();
+    await tester.pumpWidget(host(wallet: wallet, inventory: inventory));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('shop-buy-frame_bronze')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Куплено!'), findsOneWidget);
+    expect(wallet.coins, 160);
+    expect(find.text('160'), findsOneWidget);
+    expect(find.byKey(const Key('shop-apply-frame_bronze')), findsOneWidget);
+  });
+
+  testWidgets('should_show_apply_when_owned', (tester) async {
+    await tester.pumpWidget(
+      host(inventory: FakeInventoryRepository(purchased: ['frame_bronze'])),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('shop-apply-frame_bronze')), findsOneWidget);
+    expect(find.byKey(const Key('shop-buy-frame_bronze')), findsNothing);
+  });
+  testWidgets('should_equip_and_mark_active', (tester) async {
+    final inventory = FakeInventoryRepository(purchased: ['frame_bronze']);
+    await tester.pumpWidget(host(inventory: inventory));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('shop-apply-frame_bronze')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Применено'), findsOneWidget);
+    expect(find.byKey(const Key('shop-active-frame_bronze')), findsOneWidget);
+    expect(
+      buttonEnabled(tester, const Key('shop-active-frame_bronze')),
+      isFalse,
+    );
+    expect(
+      cardBorderColor(tester, 'frame_bronze'),
+      AppColors.accentPurpleLight,
+    );
+  });
+
+  testWidgets('should_show_active_when_equipped_initially', (tester) async {
+    await tester.pumpWidget(
+      host(
+        inventory: FakeInventoryRepository(
+          purchased: ['frame_bronze'],
+          equipped: {ShopItemType.avatarFrame: 'frame_bronze'},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('shop-active-frame_bronze')), findsOneWidget);
+    expect(
+      cardBorderColor(tester, 'frame_bronze'),
+      AppColors.accentPurpleLight,
+    );
+    // Не надетая рамка остаётся с обычной рамкой.
+    expect(
+      cardBorderColor(tester, 'frame_silver'),
+      isNot(AppColors.accentPurpleLight),
+    );
+  });
+
+  testWidgets('should_show_already_owned_snackbar', (tester) async {
+    final inventory = FakeInventoryRepository(purchased: ['frame_bronze']);
+    // Витрина видит пустой инвентарь (поток переопределён), а use case —
+    // репозиторий с купленным предметом: гонка состояний даёт alreadyOwned.
+    await tester.pumpWidget(
+      host(inventory: inventory, inventoryStream: Stream.value(<String>[])),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('shop-buy-frame_bronze')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Уже куплено'), findsOneWidget);
+  });
+
+  testWidgets('should_show_insufficient_funds_snackbar', (tester) async {
+    final inventory = FakeInventoryRepository();
+    // UI видит баланс 200, а use case работает с пустым кошельком.
+    await tester.pumpWidget(
+      host(
+        inventory: inventory,
+        purchase: PurchaseShopItem(
+          wallet: FakeWalletRepository(),
+          inventory: inventory,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('shop-buy-frame_bronze')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Недостаточно монет'), findsOneWidget);
+  });
+
+  testWidgets('should_switch_to_themes_tab', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Темы'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Forest Theme'), findsOneWidget);
+    expect(find.byIcon(Icons.palette), findsNWidgets(3));
   });
 
   testWidgets('should_switch_to_en_when_lang_en', (tester) async {
     await tester.pumpWidget(
-      host(settings: const UserSettings(language: AppLanguage.en)),
+      host(
+        settings: const UserSettings(language: AppLanguage.en),
+        wallet: FakeWalletRepository(initialCoins: 10),
+      ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Shop'), findsOneWidget);
-    expect(
-      find.text('The shop is coming soon — keep collecting coins!'),
-      findsOneWidget,
-    );
+    expect(find.text('Frames'), findsOneWidget);
+    expect(find.text('Buy'), findsWidgets);
+    expect(find.text('Need 30 more'), findsOneWidget);
   });
 }

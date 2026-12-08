@@ -1021,8 +1021,43 @@ final class S {
   /// Магазин кастомизации (Phase 57a).
   static String shop(AppLanguage l) => _t('shop', l);
 
-  /// Заглушка магазина: витрина и покупки — следующая фаза.
-  static String shopComingSoon(AppLanguage l) => _t('shop.comingSoon', l);
+  /// Вкладка магазина: рамки аватара (Phase 57b).
+  static String shopTabFrames(AppLanguage l) => _t('shop.tabFrames', l);
+
+  /// Вкладка магазина: темы приложения (Phase 57b).
+  static String shopTabThemes(AppLanguage l) => _t('shop.tabThemes', l);
+
+  /// Вкладка магазина: шрифты (Phase 57b).
+  static String shopTabFonts(AppLanguage l) => _t('shop.tabFonts', l);
+
+  /// Вкладка магазина: цвета текста (Phase 57b).
+  static String shopTabColors(AppLanguage l) => _t('shop.tabColors', l);
+
+  /// Кнопка покупки предмета (Phase 57b).
+  static String shopBuy(AppLanguage l) => _t('shop.buy', l);
+
+  /// Кнопка экипировки купленного предмета (Phase 57b).
+  static String shopApply(AppLanguage l) => _t('shop.apply', l);
+
+  /// Состояние надетого предмета (Phase 57b).
+  static String shopActive(AppLanguage l) => _t('shop.active', l);
+
+  /// Подпись нехватки монет: «Не хватает N» (Phase 57b).
+  static String shopNotEnough(int n, AppLanguage l) =>
+      _t('shop.notEnough', l).replaceFirst('{n}', '$n');
+
+  /// SnackBar успешной покупки (Phase 57b).
+  static String shopBought(AppLanguage l) => _t('shop.bought', l);
+
+  /// SnackBar экипировки предмета (Phase 57b).
+  static String shopApplied(AppLanguage l) => _t('shop.applied', l);
+
+  /// Ошибка покупки: предмет уже куплен (Phase 57b).
+  static String shopAlreadyOwned(AppLanguage l) => _t('shop.alreadyOwned', l);
+
+  /// Ошибка покупки: не хватает монет (Phase 57b).
+  static String shopInsufficientFunds(AppLanguage l) =>
+      _t('shop.insufficientFunds', l);
 
   /// Валюта «Монеты»: подпись бейджа баланса (Phase 57a).
   static String shopCoins(AppLanguage l) => _t('shop.coins', l);
@@ -2108,11 +2143,23 @@ final class S {
     },
     // Shop (Phase 57a).
     'shop': {'ru': 'Магазин', 'en': 'Shop'},
-    'shop.comingSoon': {
-      'ru': 'Магазин скоро откроется — копите монеты!',
-      'en': 'The shop is coming soon — keep collecting coins!',
-    },
     'shop.coins': {'ru': 'Монеты', 'en': 'Coins'},
+    // Shop storefront (Phase 57b).
+    'shop.tabFrames': {'ru': 'Рамки', 'en': 'Frames'},
+    'shop.tabThemes': {'ru': 'Темы', 'en': 'Themes'},
+    'shop.tabFonts': {'ru': 'Шрифты', 'en': 'Fonts'},
+    'shop.tabColors': {'ru': 'Цвет текста', 'en': 'Text color'},
+    'shop.buy': {'ru': 'Купить', 'en': 'Buy'},
+    'shop.apply': {'ru': 'Применить', 'en': 'Apply'},
+    'shop.active': {'ru': 'Активно', 'en': 'Active'},
+    'shop.notEnough': {'ru': 'Не хватает {n}', 'en': 'Need {n} more'},
+    'shop.bought': {'ru': 'Куплено!', 'en': 'Purchased!'},
+    'shop.applied': {'ru': 'Применено', 'en': 'Applied'},
+    'shop.alreadyOwned': {'ru': 'Уже куплено', 'en': 'Already owned'},
+    'shop.insufficientFunds': {
+      'ru': 'Недостаточно монет',
+      'en': 'Not enough coins',
+    },
     // Memory.
     'game.memory.victory': {'ru': 'Победа!', 'en': 'Victory!'},
     'game.memory.victoryBody': {

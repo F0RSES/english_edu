@@ -18,6 +18,7 @@ import 'package:english_edu/data/repositories/drift_chat_session_repository.dart
 import 'package:english_edu/data/repositories/drift_cloze_task_repository.dart';
 import 'package:english_edu/data/repositories/drift_daily_challenge_repository.dart';
 import 'package:english_edu/data/repositories/drift_frozen_days_repository.dart';
+import 'package:english_edu/data/repositories/drift_inventory_repository.dart';
 import 'package:english_edu/data/repositories/drift_phrase_repository.dart';
 import 'package:english_edu/data/repositories/drift_progress_repository.dart';
 import 'package:english_edu/data/repositories/drift_review_log_repository.dart';
@@ -48,6 +49,7 @@ import 'package:english_edu/domain/repositories/chat_session_repository.dart';
 import 'package:english_edu/domain/repositories/cloze_task_repository.dart';
 import 'package:english_edu/domain/repositories/daily_challenge_repository.dart';
 import 'package:english_edu/domain/repositories/frozen_days_repository.dart';
+import 'package:english_edu/domain/repositories/inventory_repository.dart';
 import 'package:english_edu/domain/repositories/phrase_repository.dart';
 import 'package:english_edu/domain/repositories/progress_repository.dart';
 import 'package:english_edu/domain/repositories/review_log_repository.dart';
@@ -97,6 +99,7 @@ import 'package:english_edu/domain/usecases/get_weak_words_queue.dart';
 import 'package:english_edu/domain/usecases/get_word_hint.dart';
 import 'package:english_edu/domain/usecases/import_progress.dart';
 import 'package:english_edu/domain/usecases/mark_missed_day.dart';
+import 'package:english_edu/domain/usecases/purchase_shop_item.dart';
 import 'package:english_edu/domain/usecases/record_review.dart';
 import 'package:english_edu/domain/usecases/reset_progress.dart';
 import 'package:english_edu/domain/usecases/save_typing_record.dart';
@@ -119,6 +122,7 @@ import 'package:english_edu/domain/value_objects/dictionary_entry.dart';
 import 'package:english_edu/domain/value_objects/local_date.dart';
 import 'package:english_edu/domain/value_objects/review_log_id.dart';
 import 'package:english_edu/domain/value_objects/sentence_analysis.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/smart_review_item.dart';
 import 'package:english_edu/domain/value_objects/streak_info.dart';
 import 'package:english_edu/domain/value_objects/today_queue.dart';
@@ -399,6 +403,32 @@ final awardCoinsProvider = Provider<AwardCoins>(
 /// Баланс монет как поток: UI обновляется реактивно при начислении.
 final userWalletProvider = StreamProvider<int>(
   (ref) => ref.watch(walletRepositoryProvider).watchCoins(),
+);
+
+/// Инвентарь купленных предметов (Phase 57b, ADR-051).
+final inventoryRepositoryProvider = Provider<InventoryRepository>(
+  (ref) => DriftInventoryRepository(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+/// Покупка предмета магазина: проверка, списание, запись.
+final purchaseShopItemProvider = Provider<PurchaseShopItem>(
+  (ref) => PurchaseShopItem(
+    wallet: ref.watch(walletRepositoryProvider),
+    inventory: ref.watch(inventoryRepositoryProvider),
+  ),
+);
+
+/// Купленные предметы как поток: витрина реагирует на покупки.
+final inventoryProvider = StreamProvider<List<String>>(
+  (ref) => ref.watch(inventoryRepositoryProvider).watchAllPurchased(),
+);
+
+/// Активные предметы по типам как поток: витрина реагирует на экипировку.
+final equippedItemsProvider = StreamProvider<Map<ShopItemType, String>>(
+  (ref) => ref.watch(inventoryRepositoryProvider).watchEquipped(),
 );
 
 /// Загрузчик seed-контента.

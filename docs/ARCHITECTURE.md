@@ -187,6 +187,20 @@ Dart-код в документе не приводится: сигнатуры 
 - `Future<void> upsert(DailyStats stats)`
 - `Future<void> replaceAll(Iterable<DailyStats> items)`
 
+### WalletRepository (ADR-050/051)
+- `Future<int> getCoins()`
+- `Stream<int> watchCoins()`
+- `Future<int> addCoins(int amount)` — атомарный инкремент
+- `Future<bool> trySpendCoins(int amount)` — атомарное условное списание; false при нехватке
+
+### InventoryRepository (ADR-051)
+- `Future<List<String>> getAllPurchased()`
+- `Stream<List<String>> watchAllPurchased()`
+- `Future<void> purchase(String itemId)` — ArgumentError вне каталога
+- `Future<void> equip(String itemId)` — один активный на тип (транзакция); ArgumentError некупленного
+- `Future<String?> getEquipped(ShopItemType type)`
+- `Stream<Map<ShopItemType, String>> watchEquipped()`
+
 ## Use cases
 
 | Use case | Сигнатура | Поведение |
@@ -201,6 +215,7 @@ Dart-код в документе не приводится: сигнатуры 
 | GetWordHint | `GetWordHint({required WordHintRepository hints, required HintGenerator generator, required DateTime Function() clock})` → `Future<String>` | кэш `word_hints` → AI → кэш; запись валидна только при совпадении `term` (инвалидация при редактировании слова); ошибка генератора не кэшируется (ADR-019) |
 | GetAnalytics | `GetAnalytics({required WordRepository words, required ProgressRepository progress, required StatsRepository stats, required DateTime Function() clock})` → `Future<Analytics>` | только чтение: счётчики по статусам (слово без прогресса — новое), топ-5 по `lapses`, `getRange` за 7 дней, прогноз `mastered / дни` → `LocalDate?` (null без `mastered`) (ADR-021) |
 | AwardCoins | `AwardCoins({required WalletRepository wallet})` → `Future<int> call(int amount, String reason)` | начисление монет (ADR-050): ArgumentError при `amount ≤ 0` или пустом `reason`; возвращает новый баланс; reason не персистится. Вызывается экранами: +1 верный ответ Cloze/Scramble/Typing, +5 финиш SRS-сессии (один раз за сессию); сбой логируется и не ломает игру |
+| PurchaseShopItem | `PurchaseShopItem({required WalletRepository wallet, required InventoryRepository inventory})` → `Future<PurchaseResult> call(String itemId)` | покупка (ADR-051): ArgumentError вне каталога; alreadyOwned при владении; insufficientFunds при нехватке (предпроверка + атомарный trySpendCoins); success — списание + запись; при сбое записи компенсация addCoins и rethrow |
 
 Поддерживающие типы `QueueItem`, `RecordReviewResult`, `ExportPayload`, `ImportResult`, `WordId`, `ReviewLogId`, `ReviewGrade`, `LocalDate` определяются в 1.1a вместе с сущностями.
 
@@ -230,7 +245,7 @@ Dart-код в документе не приводится: сигнатуры 
 | `word_translations` | `WordTranslationRow` | `term` (TEXT PK); колонки `translation`, `partOfSpeech`/`transcription`/`example` nullable, `createdAtUtc`; схема v20 (BL-96); без FK на `words` — кэш переживает удаление слова | нет |
 | `app_meta` | `AppMetaData` | `key` (TEXT PK); колонка `value`; схема v22 (ADR-045); служебные метаданные устройства (версия seed), не экспортируется | нет |
 | `user_wallet` | `UserWalletRow` | `id` (PK, CHECK id=1); `coins` (default 0, CHECK coins≥0); схема v24 (ADR-050); создаётся с 50 монет; не экспортируется | нет |
-| `user_inventory` | `UserInventoryRow` | `itemId` (TEXT PK); `isEquipped` (default false), `purchasedAtUtc`; схема v24 (ADR-050); покупка/экипировка — 57b | нет |
+| `user_inventory` | `UserInventoryRow` | `itemId` (TEXT PK); `isEquipped` (default false), `purchasedAtUtc`; схема v24 (ADR-050); покупка/экипировка через InventoryRepository (ADR-051) | нет |
 
 **Mapping domain↔data.** `CardState` раскладывается на колонки `easePermille`, `intervalDays`, `repetitions`, `lapses`, `dueAtUtc` в двух местах: в `word_progresses` (текущее состояние) и в `review_logs` (два снимка — `prev*` и `new*`). Обратное свёртывание — задача маппера 2a.2.
 
@@ -261,6 +276,7 @@ Providers — `lib/core/di/providers.dart`, Riverpod 3.x без codegen (`riverp
 | Сброс и бэкап | `resetProgressProvider` (ADR-013), `exportProgressProvider`, `importProgressProvider`, `payloadCodecProvider` (ADR-014) |
 | Облако (ADR-022) | `isCloudConfiguredProvider`, `supabaseClientProvider` (`SupabaseClient?`), `cloudAuthServiceProvider`, `cloudEmailProvider` (`StreamProvider<String?>`), `cloudSyncServiceProvider` |
 | Экономика (ADR-050) | `walletRepositoryProvider`, `awardCoinsProvider`, `userWalletProvider` (`StreamProvider<int>` — реактивный баланс) |
+| Магазин (ADR-051) | `inventoryRepositoryProvider`, `purchaseShopItemProvider`, `inventoryProvider` (`StreamProvider<List<String>>`), `equippedItemsProvider` (`StreamProvider<Map<ShopItemType, String>>`) |
 | Прочее | `seedLoaderProvider` |
 
 Async-данные — `FutureProvider`: состоянием владеет провайдер, поэтому `ref.invalidate` действительно запускает пересчёт. Использовать `AsyncValue.when` в UI, не `FutureBuilder` с future из `build` — иначе кэш живёт до следующего rebuild и главный экран показывает прогресс до урока (BL-41, исправлено в 4b.1). UseCase-провайдеры оставлены отдельно: тесты подменяют реализацию через `overrideWithValue`, не трогая async-состояние. `LessonScreen` инвалидирует все три после сессии и при закрытии.
@@ -342,14 +358,14 @@ Android: в `AndroidManifest.xml` добавлен `<queries>` с `android.inten
 - `lib/core/` — `logger.dart`, `crash_reporter.dart` (`SentryCrashReporter` / `NoOpCrashReporter`, ADR-016), `tts/`, `notifications/`, `avatar/`, `localization/`, `text/plural.dart`
 - `lib/core/di/providers.dart` — Riverpod-провайдеры (100), без codegen (BL-26)
 - `lib/domain/entities/` — 9 сущностей: `word`, `word_progress`, `review_log`, `user_settings`, `daily_stats`, `phrase`, `story`, `chat_message`, `chat_session`
-- `lib/domain/value_objects/` — 42 VO: `card_state`, `local_date`, `cefr_level`, `streak_info`, `streak_rule`, `today_queue`, `export_payload`, `word_hint`, `cloze_task`, `scramble_puzzle`, `error_hunter_task`, `analytics`, `daily_goal`, `dictionary_entry`, `daily_challenge`, `daily_challenge_type`, `challenge_streak`, `smart_review_item`, `review_grade`, `review_outcome`, `review_log_id`, `word_id`, `word_status`, `xp_rules`, `user_category`, `achievement`, `achievement_type`, `memory_card`, `memory_game`, `typing_record`, `typing_result`, `typing_session`, `chat_role`, `app_language`, `word_translation`, `word_category`, `sentence_analysis`, `sentence_puzzle`, `chat_session_group`, `shop_item`, `shop_item_type`, `shop_catalog`
-- `lib/domain/repositories/` — 20 контрактов репозиториев
+- `lib/domain/value_objects/` — 43 VO: `card_state`, `local_date`, `cefr_level`, `streak_info`, `streak_rule`, `today_queue`, `export_payload`, `word_hint`, `cloze_task`, `scramble_puzzle`, `error_hunter_task`, `analytics`, `daily_goal`, `dictionary_entry`, `daily_challenge`, `daily_challenge_type`, `challenge_streak`, `smart_review_item`, `review_grade`, `review_outcome`, `review_log_id`, `word_id`, `word_status`, `xp_rules`, `user_category`, `achievement`, `achievement_type`, `memory_card`, `memory_game`, `typing_record`, `typing_result`, `typing_session`, `chat_role`, `app_language`, `word_translation`, `word_category`, `sentence_analysis`, `sentence_puzzle`, `chat_session_group`, `shop_item`, `shop_item_type`, `shop_catalog`, `purchase_result`
+- `lib/domain/repositories/` — 21 контракт репозиториев
 - `lib/domain/services/` — 9 контрактов: `hint_generator`, `cloze_generator`, `error_task_generator`, `chat_generator`, `error_explainer`, `word_translator`, `sentence_generator`, `cloud_auth_service`, `cloud_sync_service`
 - `lib/domain/srs/` — `srs_calculator.dart`, `sm2_srs_calculator.dart`
-- `lib/domain/usecases/` — 36 use case
+- `lib/domain/usecases/` — 37 use case
 - `lib/data/db/` — Drift: 21 таблица (`tables.dart`), `AppDatabase`, миграции v1→v24, `app_database.g.dart` коммитится (ADR-008)
 - `lib/data/mappers/` — 6 мапперов domain↔data
-- `lib/data/repositories/` — 20 Drift-реализаций контрактов
+- `lib/data/repositories/` — 21 Drift-реализация контрактов
 - `lib/data/ai/ai_client.dart` — клиент прокси DeepSeek (ADR-019)
 - `lib/data/sync/` — Supabase: `CloudAuthService`, `CloudSyncService`, `RemoteProgressStore` (ADR-022)
 - `lib/data/seed_loader.dart`, `lib/data/export_payload_codec.dart` — seed и JSON-снимок

@@ -48,6 +48,7 @@ void main() {
       (l) => S.aiWordPrompt('could', 'мог', null, l),
       (l) => S.chatSelectedCount(2, l),
       (l) => S.chatDeleteBulkTitle(2, l),
+      (l) => S.shopNotEnough(30, l),
     ];
 
     test('parameterized strings leave no placeholders in either language', () {
@@ -388,8 +389,19 @@ void main() {
         'game.typing.filterCorrect': S.typingFilterCorrect,
         'game.typing.filterWrong': S.typingFilterWrong,
         'shop': S.shop,
-        'shop.comingSoon': S.shopComingSoon,
         'shop.coins': S.shopCoins,
+        'shop.tabFrames': S.shopTabFrames,
+        'shop.tabThemes': S.shopTabThemes,
+        'shop.tabFonts': S.shopTabFonts,
+        'shop.tabColors': S.shopTabColors,
+        'shop.buy': S.shopBuy,
+        'shop.apply': S.shopApply,
+        'shop.active': S.shopActive,
+        'shop.notEnough': (l) => S.shopNotEnough(30, l),
+        'shop.bought': S.shopBought,
+        'shop.applied': S.shopApplied,
+        'shop.alreadyOwned': S.shopAlreadyOwned,
+        'shop.insufficientFunds': S.shopInsufficientFunds,
         'game.memory.victory': S.memoryVictory,
         'game.memory.victoryBody': (l) => S.memoryVictoryBody(12, l),
         'game.memory.moves': (l) => S.memoryMoves(7, l),

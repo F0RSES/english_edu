@@ -928,6 +928,24 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** схема v24 (21 таблица); кошелёк не входит в ExportPayload (v7 не меняется) и не синхронизируется с облаком; ResetProgress не трогает кошелёк и инвентарь (экономика не учебный прогресс). Слот v24, упомянутый в ADR-049 для персиста RU-примеров, занят экономикой по задаче владельца — RU-примеры получат v25.
 - **Open questions:** экспорт/импорт и облачная синхронизация кошелька; аудит начислений (reason); применение купленных тем/шрифтов/цветов (57b); локализация имён товаров.
 
+### ADR-051: Shop storefront — inventory repository, purchase flow, equip
+- **Status:** Proposed
+- **Date:** 2026-12-08
+- **Context:** Фундамент экономики готов (57a, ADR-050): кошелёк, инвентарь, каталог, начисления. Нужна витрина магазина в профиле: просмотр товаров по типам, покупка за монеты, экипировка (один активный предмет на тип).
+- **Decision:**
+  - `InventoryRepository`: `getAllPurchased`/`purchase`/`equip`/`getEquipped(type)` + `watchAllPurchased`/`watchEquipped` для StreamProvider. Тип предмета не хранится в БД — выводится из `ShopCatalog` по `itemId`. `equip` — транзакция «снять isEquipped со всех предметов того же типа → установить на выбранный»; экипировка некупленного или неизвестного предмета — ArgumentError. `purchase` пишет `purchasedAtUtc` из внедрённых часов.
+  - `WalletRepository.trySpendCoins(amount)` — атомарный условный `UPDATE coins = coins - ? WHERE id = 1 AND coins >= ?`: проверка и списание одним запросом, параллельные покупки не уводят баланс в минус; false при нехватке (баланс не меняется). CHECK (coins >= 0) остаётся страховкой.
+  - `PurchaseShopItem(itemId)` → `PurchaseResult` (success/alreadyOwned/insufficientFunds): бизнес-отказы — значения, не исключения. Порядок: каталог (ArgumentError вне каталога) → владение → предпроверка баланса → trySpendCoins → inventory.purchase. При сбое записи инвентаря после списания — компенсация `addCoins(price)` и rethrow: транзакция поверх двух репозиториев на уровне домена недоступна (домен не знает о Drift).
+  - Провайдеры: `inventoryRepositoryProvider`, `purchaseShopItemProvider`, `inventoryProvider` (`StreamProvider<List<String>>`), `equippedItemsProvider` (`StreamProvider<Map<ShopItemType, String>>`).
+  - `ShopScreen`: бейдж баланса (surfaceContainerHighest, монета, число), TabBar ×4 («Рамки»/«Темы»/«Шрифты»/«Цвет текста»), GridView `maxCrossAxisExtent: 220` (2 колонки на телефоне, больше на широких экранах), aspect 0.8. Карточка: иконка типа (crop_square/palette/text_fields/format_color_text), имя, цена с монетой; состояния: «Купить» (зелёная FilledButton) / disabled + «Не хватает N» / «Применить» (OutlinedButton) / «Активно» (галочка, disabled); надетый предмет — рамка `AppColors.accentPurple`. SnackBar: «Куплено!»/«Уже куплено»/«Недостаточно монет»/«Применено». Витрина обновляется потоками drift без ручного invalidate (invalidate StreamProvider дал бы flicker loading-состояния).
+  - Ключи S +12 (вкладки, кнопки, подписи, SnackBar); мёртвый `shopComingSoon` удалён.
+- **Alternatives considered:**
+  - (A) Списание через `addCoins(-price)` — отклонено: нет атомарной проверки баланса, отрицательные начисления запрещены AwardCoins.
+  - (B) Транзакция покупки внутри репозитория (инвентарь с доступом к кошельку) — отклонено: смешение контрактов; компенсация в use case проще и тестируется фейками.
+  - (C) Фиксированные 2 колонки GridView — отклонено: на широких экранах карточки раздуваются и не помещаются по высоте (проверено тестом).
+- **Consequences:** купленные предметы пока не применяются к UI приложения (рамка аватара, тема, шрифт, цвет текста — отдельная задача); кошелёк и инвентарь по-прежнему вне export/import и облака.
+- **Open questions:** применение экипированных предметов к UI; картинки товаров; локализация имён товаров; аудит покупок.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -981,3 +999,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-048 | Confirmed word add with learning status | Proposed |
 | ADR-049 | Word parse UX: single sheet, status action, POS glossary | Proposed |
 | ADR-050 | Economy foundation: coins wallet, inventory, shop catalog, rewards | Proposed |
+| ADR-051 | Shop storefront: inventory repository, purchase flow, equip | Proposed |

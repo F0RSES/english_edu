@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/usecases/fakes/fake_achievement_repository.dart';
+import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
 import '../../domain/usecases/fakes/fake_wallet_repository.dart';
 
@@ -28,6 +29,7 @@ Widget host({
     walletRepositoryProvider.overrideWithValue(
       wallet ?? FakeWalletRepository(initialCoins: 50),
     ),
+    inventoryRepositoryProvider.overrideWithValue(FakeInventoryRepository()),
     settingsRepositoryProvider.overrideWithValue(
       repository ?? FakeSettingsRepository(settings),
     ),
@@ -103,10 +105,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ShopScreen), findsOneWidget);
-    expect(
-      find.text('Магазин скоро откроется — копите монеты!'),
-      findsOneWidget,
-    );
+    // Магазин — реальная витрина (Phase 57b): вкладки по типам предметов.
+    expect(find.text('Рамки'), findsOneWidget);
   });
 
   testWidgets('shows the achievements block', (tester) async {

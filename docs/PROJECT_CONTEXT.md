@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-57a закрыта (Фундамент экономики: кошелёк монет со стартовым бонусом 50, инвентарь, каталог магазина, начисления за игры и SRS-сессию, бейдж в профиле). Схема v24, 21 таблица; 1298 тестов, 50 ADR (ADR-046…050 Proposed). Следующая: по плану владельца (витрина магазина — BL-125).
+57b закрыта (Витрина магазина: InventoryRepository, PurchaseShopItem с атомарным списанием и компенсацией, ShopScreen с вкладками/сеткой/покупкой/экипировкой). Схема v24, 21 таблица; 1320 тестов, 51 ADR (ADR-046…051 Proposed). Следующая: по плану владельца (применение предметов к UI — BL-127).
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -71,6 +71,7 @@
 - Phase 51 — Системный фикс UX разбора слов (ADR-049 Proposed): одна шторка (_ConfirmAddWordSheet удалён), одна статус-кнопка (не learning → «+», learning → корзина = сброс прогресса), иерархия блоков, пример EN/RU (exampleRu из прокси, seed только EN), PartOfSpeechChip + глоссарий core/grammar (10 POS, пояснения RU/EN) в шторке и WordListItem. BL-107 Done.
 - Phase 56b — Полноэкранный редизайн результатов «Скорость печати» (BL-123): TypingResultsScreen (Navigator.push) вместо TypingResultsSheet; AppBar «Результаты» + крестик; шапка точность/прогресс/время в 3 контейнерах (WPM убран); ChoiceChip-фильтр; список в 3 колонки + Divider; закреплённые «Ещё раз»/«Закрыть». 1260 тестов.
 - Phase 57a — Фундамент экономики (BL-124, ADR-050 Proposed): схема v24 (user_wallet + user_inventory, стартовый бонус 50), ShopItem/ShopCatalog (11 товаров), AwardCoins (+1 верный ответ Cloze/Scramble/Typing, +5 финиш SRS-сессии), userWalletProvider StreamProvider, бейдж монет в профиле + «Магазин» → заглушка /shop. 1298 тестов.
+- Phase 57b — Витрина магазина (BL-125, ADR-051 Proposed): InventoryRepository (equip один-на-тип транзакцией), trySpendCoins (атомарное списание), PurchaseShopItem (3 исхода + компенсация), ShopScreen (бейдж, TabBar ×4, сетка, покупка/экипировка, SnackBar). 1320 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

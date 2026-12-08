@@ -1018,6 +1018,15 @@ final class S {
   static String typingFilterWrong(AppLanguage l) =>
       _t('game.typing.filterWrong', l);
 
+  /// Магазин кастомизации (Phase 57a).
+  static String shop(AppLanguage l) => _t('shop', l);
+
+  /// Заглушка магазина: витрина и покупки — следующая фаза.
+  static String shopComingSoon(AppLanguage l) => _t('shop.comingSoon', l);
+
+  /// Валюта «Монеты»: подпись бейджа баланса (Phase 57a).
+  static String shopCoins(AppLanguage l) => _t('shop.coins', l);
+
   /// Подсказка к переводу: «4 буквы, m...» / «4 letters, m...» (Phase 36a).
   ///
   /// Метод, а не ключ _data: формы склонения собираются на месте,
@@ -2097,6 +2106,13 @@ final class S {
       'ru': 'Сначала неправильные',
       'en': 'Wrong first',
     },
+    // Shop (Phase 57a).
+    'shop': {'ru': 'Магазин', 'en': 'Shop'},
+    'shop.comingSoon': {
+      'ru': 'Магазин скоро откроется — копите монеты!',
+      'en': 'The shop is coming soon — keep collecting coins!',
+    },
+    'shop.coins': {'ru': 'Монеты', 'en': 'Coins'},
     // Memory.
     'game.memory.victory': {'ru': 'Победа!', 'en': 'Victory!'},
     'game.memory.victoryBody': {

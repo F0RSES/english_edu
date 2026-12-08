@@ -16,6 +16,7 @@ import 'package:english_edu/presentation/screens/reading_list_screen.dart';
 import 'package:english_edu/presentation/screens/reading_screen.dart';
 import 'package:english_edu/presentation/screens/sentence_builder_screen.dart';
 import 'package:english_edu/presentation/screens/settings_screen.dart';
+import 'package:english_edu/presentation/screens/shop_screen.dart';
 import 'package:english_edu/presentation/screens/typing_speed_screen.dart';
 import 'package:english_edu/presentation/screens/word_match_screen.dart';
 import 'package:english_edu/presentation/screens/word_scramble_screen.dart';
@@ -92,6 +93,11 @@ final routerProvider = Provider<GoRouter>(
             ChatScreen(initialContext: extra is String ? extra : null),
           );
         },
+      ),
+      GoRoute(
+        path: '/shop',
+        pageBuilder: (context, state) =>
+            _slideUpPage(state, const ShopScreen()),
       ),
       GoRoute(
         path: '/typing-speed',

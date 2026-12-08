@@ -908,6 +908,26 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** одна шторка, одна кнопка; SnackBar временно перекрывает низ шторки (стандартное поведение Material, автозакрытие 4 с). Без изменений схемы БД и зависимостей.
 - **Open questions:** персист RU-примера (схема v24) — отдельная задача.
 
+### ADR-050: Economy foundation — coins wallet, inventory, shop catalog, rewards
+- **Status:** Proposed
+- **Date:** 2026-12-08
+- **Context:** Приложению нужна внутриигровая валюта («Монеты»/Coins) и магазин кастомизации (рамки аватара, темы, шрифты, цвета текста). Phase 57a закладывает фундамент: схема БД, доменные контракты, начисление за учебные события и отображение баланса. Витрина магазина, покупка и экипировка — следующая фаза (57b).
+- **Decision:**
+  - **Схема v23 → v24** (две таблицы, 21 таблица всего): `user_wallet` — синглтон `CHECK (id = 1)` (паттерн `user_settings`), `coins INTEGER DEFAULT 0` + `CHECK (coins >= 0)`; `user_inventory` — `itemId` TEXT PK (ключ из `ShopCatalog`), `isEquipped` BOOL DEFAULT false, `purchasedAtUtc` INTEGER (мс UTC — правило проекта «время в БД только UTC», вместо DateTime-колонки). Миграция `from < 24`: createTable обеих + `INSERT OR IGNORE` кошелька (id 1, coins 50). `onCreate` тоже создаёт кошелёк с 50 монетами. Стартовый бонус 50 получают и новые, и существующие пользователи (кошелёк создаётся впервые). OR IGNORE — идемпотентность: тесты миграций воссоздают старые схемы из текущей, строка может уже существовать.
+  - **Домен:** `ShopItemType` (avatarFrame/appTheme/font/textColor), `ShopItem` VO (@immutable, const, assert на непустые поля и price > 0, ручная equality), `ShopCatalog` — статический реестр из 11 товаров (3 рамки 40/60/100, 3 темы 150, 2 шрифта 120, 3 цвета текста 50; data — hex-цвет или имя шрифта). Имена товаров — продуктовые названия на английском; локализация имён — вопрос витрины 57b. `WalletRepository` (getCoins/watchCoins/addCoins), `AwardCoins(amount, reason)` — ArgumentError при amount ≤ 0 или пустом reason; reason валидируется, но не персистится (аудит начислений — отдельная задача).
+  - **Данные:** `DriftWalletRepository` — addCoins атомарным `UPDATE coins = coins + ?` с `updates: {userWallet}` (без updates drift не уведомляет watch-потоки); watchCoins — `watchSingleOrNull().map(coins ?? 0)`.
+  - **Начисления (интеграция на экранах, не в Use Cases игр):** +1 за верный ответ в Cloze (`cloze_correct`), Scramble (`scramble_correct`), Typing Speed (`typing_correct`); +5 за завершение SRS-сессии в уроке (`srs_session_complete`, один раз за сессию экрана — guard `_sessionRewarded`). Начисление fire-and-forget (`unawaited`) в try/catch: сбой кошелька логируется и не ломает игру/урок (паттерн опциональных достижений ADR-035). Суммы и причины — именованные константы экранов.
+  - **DI:** `walletRepositoryProvider`, `awardCoinsProvider`, `userWalletProvider` (`StreamProvider<int>` — реактивный баланс без ручного invalidate).
+  - **UI:** бейдж монет в шапке профиля (`_CoinsBadge`: Icons.monetization_on amber + баланс, surfaceContainerHighest, radius 20, Tooltip «Монеты»); кнопка «Магазин» (Card/ListTile, key `profile-shop-button`) → маршрут `/shop` → `ShopScreen`-заглушка (иконка storefront + «Магазин скоро откроется — копите монеты!»). Ключи S: `shop`, `shop.comingSoon`, `shop.coins` (ru/en).
+  - **Инвентарь без репозитория:** таблица создаётся заранее, чтобы схема не менялась дважды; CRUD инвентаря и списание монет — 57b.
+- **Alternatives considered:**
+  - (A) Начисление внутри Use Cases игр (SubmitTypingAnswer/RecordReview) — отклонено: изменило бы доменные контракты и все фейки ради вспомогательной механики; экраны завершения уже владеют моментом «верно/финиш».
+  - (B) Хранение баланса в `user_settings` — отклонено: настройки синхронизируются/экспортируются, кошелёк — отдельная сущность со своей жизненной циклом; смешение усложнило бы export/import.
+  - (C) DateTime-колонка Drift для purchasedAt — отклонено: правило проекта — целые мс UTC во всех таблицах (ADR-002).
+  - (D) Отдельная таблица аудита начислений — отложено: reason передаётся, но не персистится; аудит — отдельная задача.
+- **Consequences:** схема v24 (21 таблица); кошелёк не входит в ExportPayload (v7 не меняется) и не синхронизируется с облаком; ResetProgress не трогает кошелёк и инвентарь (экономика не учебный прогресс). Слот v24, упомянутый в ADR-049 для персиста RU-примеров, занят экономикой по задаче владельца — RU-примеры получат v25.
+- **Open questions:** экспорт/импорт и облачная синхронизация кошелька; аудит начислений (reason); применение купленных тем/шрифтов/цветов (57b); локализация имён товаров.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -960,3 +980,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-047 | Markdown rendering of assistant responses | Proposed |
 | ADR-048 | Confirmed word add with learning status | Proposed |
 | ADR-049 | Word parse UX: single sheet, status action, POS glossary | Proposed |
+| ADR-050 | Economy foundation: coins wallet, inventory, shop catalog, rewards | Proposed |

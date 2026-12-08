@@ -593,7 +593,7 @@ void main() {
     expect(await v22.select(v22.appMeta).get(), isEmpty);
   });
 
-  test('creates all seventeen tables on open', () async {
+  test('creates all tables on open', () async {
     expect(await db.select(db.words).get(), isEmpty);
     expect(await db.select(db.wordProgresses).get(), isEmpty);
     expect(await db.select(db.reviewLogs).get(), isEmpty);
@@ -611,6 +611,11 @@ void main() {
     expect(await db.select(db.stories).get(), isEmpty);
     expect(await db.select(db.chatMessages).get(), isEmpty);
     expect(await db.select(db.wordTranslations).get(), isEmpty);
+    expect(await db.select(db.userInventory).get(), isEmpty);
+    // Кошелёк создаётся со стартовым бонусом (Phase 57a, ADR-050).
+    final wallet = (await db.select(db.userWallet).get()).single;
+    expect(wallet.id, 1);
+    expect(wallet.coins, 50);
   });
 
   test('migration v1 to v2 creates the frozen_days table', () async {
@@ -915,5 +920,80 @@ void main() {
           ),
       throwsA(isA<SqliteException>()),
     );
+  });
+
+  test('migration v23 to v24 creates wallet with starting bonus', () async {
+    final dir = Directory.systemTemp.createTempSync(
+      'english_edu_migration_v24',
+    );
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/app.sqlite');
+
+    // v23 = текущая схема без таблиц экономики.
+    final v23 = AppDatabase.forTesting(NativeDatabase(file));
+    await v23.customStatement('DROP TABLE user_wallet');
+    await v23.customStatement('DROP TABLE user_inventory');
+    await v23
+        .into(v23.words)
+        .insert(
+          WordsCompanion.insert(
+            id: const Value(1),
+            term: 'book',
+            translation: 'книга',
+          ),
+        );
+    await v23.customStatement('PRAGMA user_version = 23');
+    await v23.close();
+
+    final v24 = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(v24.close);
+
+    // Кошелёк создан миграцией со стартовым бонусом; инвентарь пуст.
+    final wallet = (await v24.select(v24.userWallet).get()).single;
+    expect(wallet.id, 1);
+    expect(wallet.coins, 50);
+    expect(await v24.select(v24.userInventory).get(), isEmpty);
+    // Данные v23 пережили миграцию.
+    expect((await v24.select(v24.words).get()).single.term, 'book');
+  });
+
+  test('allows only one wallet row', () async {
+    await expectLater(
+      db
+          .into(db.userWallet)
+          .insert(
+            UserWalletCompanion.insert(
+              id: const Value(2),
+              coins: const Value(0),
+            ),
+          ),
+      throwsA(isA<SqliteException>()),
+    );
+  });
+
+  test('rejects negative wallet balance', () async {
+    await expectLater(
+      db.customUpdate(
+        'UPDATE user_wallet SET coins = -1 WHERE id = 1',
+        updates: {db.userWallet},
+      ),
+      throwsA(isA<SqliteException>()),
+    );
+  });
+
+  test('stores and reads an inventory item', () async {
+    await db
+        .into(db.userInventory)
+        .insert(
+          UserInventoryCompanion.insert(
+            itemId: 'frame_gold',
+            purchasedAtUtc: _nowMs,
+          ),
+        );
+
+    final row = (await db.select(db.userInventory).get()).single;
+    expect(row.itemId, 'frame_gold');
+    expect(row.isEquipped, isFalse);
+    expect(row.purchasedAtUtc, _nowMs);
   });
 }

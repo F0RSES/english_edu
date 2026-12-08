@@ -626,3 +626,52 @@ class AppMeta extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+/// Кошелёк пользователя: баланс монет (Phase 57a, ADR-050).
+///
+/// Синглтон: один кошелёк на устройство, `CHECK (id = 1)` отвергает вторую
+/// строку (паттерн `user_settings`). Строка создаётся со стартовым бонусом
+/// 50 монет в `onCreate` и миграции v24.
+@DataClassName('UserWalletRow')
+class UserWallet extends Table {
+  @override
+  String get tableName => 'user_wallet';
+
+  /// Всегда 1 — синглтон обеспечивается CHECK-констрейнтом.
+  IntColumn get id => integer()();
+
+  /// Баланс монет; отрицательным быть не может (начисление — AwardCoins).
+  IntColumn get coins => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (id = 1)',
+    'CHECK (coins >= 0)',
+  ];
+}
+
+/// Купленные предметы магазина (Phase 57a, ADR-050).
+///
+/// `itemId` — идентификатор из `ShopCatalog`. Покупка и экипировка
+/// управляются магазином (следующая фаза); таблица создаётся заранее,
+/// чтобы схема не менялась дважды.
+@DataClassName('UserInventoryRow')
+class UserInventory extends Table {
+  @override
+  String get tableName => 'user_inventory';
+
+  /// Идентификатор предмета каталога.
+  TextColumn get itemId => text()();
+
+  /// Надет ли предмет сейчас.
+  BoolColumn get isEquipped => boolean().withDefault(const Constant(false))();
+
+  /// Момент покупки, миллисекунды UTC.
+  IntColumn get purchasedAtUtc => integer()();
+
+  @override
+  Set<Column> get primaryKey => {itemId};
+}

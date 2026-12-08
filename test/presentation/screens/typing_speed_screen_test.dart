@@ -21,6 +21,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
+import '../../domain/usecases/fakes/fake_wallet_repository.dart';
 import '../../domain/usecases/fakes/fake_word_repository.dart';
 
 final class _FakeRecords implements TypingRecordRepository {
@@ -56,8 +57,12 @@ Widget host(
   UserSettings? settings,
   List<Word>? words,
   int wordsCount = 1,
+  FakeWalletRepository? wallet,
 }) => ProviderScope(
   overrides: [
+    walletRepositoryProvider.overrideWithValue(
+      wallet ?? FakeWalletRepository(),
+    ),
     settingsRepositoryProvider.overrideWithValue(
       FakeSettingsRepository(settings),
     ),
@@ -291,5 +296,31 @@ void main() {
     expect(find.byKey(const Key('results-close')), findsOneWidget);
     expect(find.byType(ErrorHelperButton), findsNWidgets(2));
     expect(find.byIcon(Icons.bookmark_add_outlined), findsNWidgets(2));
+  });
+
+  testWidgets('should_award_coin_when_answer_correct', (tester) async {
+    final wallet = FakeWalletRepository();
+    await tester.pumpWidget(host(_FakeRecords(), wallet: wallet));
+    await settleFrames(tester);
+
+    await tester.enterText(find.byType(TextField), 'apple');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settleFrames(tester);
+
+    expect(wallet.coins, 1);
+  });
+
+  testWidgets('should_not_award_coins_when_answer_wrong', (tester) async {
+    final wallet = FakeWalletRepository();
+    await tester.pumpWidget(
+      host(_FakeRecords(), wordsCount: 2, words: _twoWords, wallet: wallet),
+    );
+    await settleFrames(tester);
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settleFrames(tester);
+
+    expect(wallet.coins, 0);
   });
 }

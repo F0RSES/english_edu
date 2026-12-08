@@ -17,6 +17,12 @@ import 'package:go_router/go_router.dart';
 /// Пауза после ответа: пользователь должен успеть увидеть результат.
 const _feedbackDelay = Duration(milliseconds: 800);
 
+/// Монеты за верный ответ (Phase 57a, ADR-050).
+const _correctAnswerCoins = 1;
+
+/// Причина начисления за верный ответ в Scramble.
+const _correctAnswerReason = 'scramble_correct';
+
 /// Мини-игра «Собери слово» (ADR-027).
 ///
 /// Показывает перевод и перемешанные буквы; слово собирается тапом по буквам,
@@ -178,6 +184,8 @@ class _WordScrambleScreenState extends ConsumerState<WordScrambleScreen> {
   Future<void> _check(ScramblePuzzle puzzle) async {
     if (_userAnswer.join().toLowerCase() == puzzle.solution) {
       unawaited(HapticFeedback.mediumImpact());
+      // Монеты за верный ответ (Phase 57a): не блокируют показ результата.
+      unawaited(_award(_correctAnswerCoins, _correctAnswerReason));
       setState(() {
         _correctCount++;
         _pulseKey++;
@@ -215,6 +223,16 @@ class _WordScrambleScreenState extends ConsumerState<WordScrambleScreen> {
       _userAnswer = [];
       _used = List<bool>.filled(puzzle.scrambled.length, false);
     });
+  }
+
+  /// Начисление монет не должно ломать игру: сбой только логируется
+  /// (Phase 57a, ADR-050).
+  Future<void> _award(int amount, String reason) async {
+    try {
+      await ref.read(awardCoinsProvider)(amount, reason);
+    } on Object catch (error, stack) {
+      ref.read(loggerProvider).error('AwardCoins failed', error, stack);
+    }
   }
 
   /// Пишет ответ в SRS не больше одного раза на слово за сессию (ADR-028).

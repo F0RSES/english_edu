@@ -25,6 +25,7 @@ import '../../domain/usecases/fakes/fake_settings_repository.dart';
 import '../../domain/usecases/fakes/fake_srs_calculator.dart';
 import '../../domain/usecases/fakes/fake_stats_repository.dart';
 import '../../domain/usecases/fakes/fake_translation_generator.dart';
+import '../../domain/usecases/fakes/fake_wallet_repository.dart';
 import '../../domain/usecases/fakes/fake_word_repository.dart';
 
 Word word(int id, String term, String translation) =>
@@ -51,6 +52,7 @@ final class _Harness {
   final FakeProgressRepository progress = FakeProgressRepository();
   final FakeReviewLogRepository logs = FakeReviewLogRepository();
   final FakeStatsRepository stats = FakeStatsRepository();
+  final FakeWalletRepository wallet = FakeWalletRepository();
   var _nextId = 1;
 
   Widget app() => ProviderScope(
@@ -69,6 +71,7 @@ final class _Harness {
         ),
       ),
       statsRepositoryProvider.overrideWithValue(stats),
+      walletRepositoryProvider.overrideWithValue(wallet),
       frozenDaysRepositoryProvider.overrideWithValue(
         FakeFrozenDaysRepository(),
       ),
@@ -245,6 +248,34 @@ void main() {
     final log = (await harness.logs.getAll()).single;
     expect(log.grade, ReviewGrade.good);
     expect(log.wordId, const WordId(1));
+
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('should_award_coin_when_answer_correct', (tester) async {
+    final harness = _Harness(words: [word(1, 'apple', 'яблоко')]);
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+
+    await tapLetters(tester, 'apple');
+    await tester.pump();
+
+    expect(harness.wallet.coins, 1);
+
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('should_not_award_coins_when_answer_wrong', (tester) async {
+    final harness = _Harness(words: [word(1, 'apple', 'яблоко')]);
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+
+    await tapLetters(tester, 'elppa');
+    await tester.pump();
+
+    expect(harness.wallet.coins, 0);
 
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pumpAndSettle();

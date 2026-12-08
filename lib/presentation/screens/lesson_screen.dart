@@ -17,6 +17,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// Монеты за завершение SRS-сессии (Phase 57a, ADR-050).
+const _sessionCompleteCoins = 5;
+
+/// Причина начисления за завершение SRS-сессии.
+const _sessionCompleteReason = 'srs_session_complete';
+
 /// Режим урока (ADR-026).
 ///
 /// Один экран на два сценария: обычная очередь дня и «добить проблемные
@@ -53,6 +59,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   bool _finished = false;
   int _correct = 0;
   int _sessionXp = 0;
+
+  /// Бонус за финиш сессии начисляется один раз: undo последнего ответа
+  /// и повторный финиш не дают монеты повторно (Phase 57a).
+  bool _sessionRewarded = false;
   WordId? _lastWordId;
   ReviewOutcome? _lastOutcome;
 
@@ -121,6 +131,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       if (_finished) {
         unawaited(HapticFeedback.mediumImpact());
         _invalidateHome();
+        if (!_sessionRewarded) {
+          _sessionRewarded = true;
+          unawaited(_award(_sessionCompleteCoins, _sessionCompleteReason));
+        }
       }
       // Новый snackbar заменяет предыдущий, иначе он перекрывает кнопки.
       ScaffoldMessenger.of(context)
@@ -146,6 +160,16 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             .showSnackBar(SnackBar(content: Text(S.answerSaveFailed(lang))));
       }
       return false;
+    }
+  }
+
+  /// Начисление монет не должно ломать урок: сбой только логируется
+  /// (Phase 57a, ADR-050).
+  Future<void> _award(int amount, String reason) async {
+    try {
+      await ref.read(awardCoinsProvider)(amount, reason);
+    } on Object catch (error, stack) {
+      ref.read(loggerProvider).error('AwardCoins failed', error, stack);
     }
   }
 

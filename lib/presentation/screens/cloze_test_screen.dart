@@ -21,6 +21,12 @@ const _wrongResetDelay = Duration(milliseconds: 500);
 /// Прозрачность фона правильного варианта (Phase 54b).
 const _correctOptionBgAlpha = 0.2;
 
+/// Монеты за верный ответ (Phase 57a, ADR-050).
+const _correctAnswerCoins = 1;
+
+/// Причина начисления за верный ответ в Cloze Test.
+const _correctAnswerReason = 'cloze_correct';
+
 /// Мини-игра «Заполни пропуск» (ADR-025, Phase 26b).
 ///
 /// Задание генерирует AI-прокси по случайному слову словаря и кэширует его в
@@ -134,6 +140,8 @@ class _ClozeTestScreenState extends ConsumerState<ClozeTestScreen> {
         option.trim().toLowerCase() == task.correctWord.trim().toLowerCase();
     if (correct) {
       unawaited(HapticFeedback.selectionClick());
+      // Монеты за верный ответ (Phase 57a): не блокируют переход.
+      unawaited(_award(_correctAnswerCoins, _correctAnswerReason));
       setState(() {
         _solved = true;
         _wrongOption = null;
@@ -155,6 +163,16 @@ class _ClozeTestScreenState extends ConsumerState<ClozeTestScreen> {
       _wrongOption = null;
       _waiting = false;
     });
+  }
+
+  /// Начисление монет не должно ломать игру: сбой только логируется
+  /// (Phase 57a, ADR-050).
+  Future<void> _award(int amount, String reason) async {
+    try {
+      await ref.read(awardCoinsProvider)(amount, reason);
+    } on Object catch (error, stack) {
+      ref.read(loggerProvider).error('AwardCoins failed', error, stack);
+    }
   }
 
   @override

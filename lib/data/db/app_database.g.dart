@@ -8522,6 +8522,474 @@ class AppMetaCompanion extends UpdateCompanion<AppMetaData> {
   }
 }
 
+class $UserWalletTable extends UserWallet
+    with TableInfo<$UserWalletTable, UserWalletRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserWalletTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _coinsMeta = const VerificationMeta('coins');
+  @override
+  late final GeneratedColumn<int> coins = GeneratedColumn<int>(
+    'coins',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, coins];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_wallet';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserWalletRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('coins')) {
+      context.handle(
+        _coinsMeta,
+        coins.isAcceptableOrUnknown(data['coins']!, _coinsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserWalletRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserWalletRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      coins: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}coins'],
+      )!,
+    );
+  }
+
+  @override
+  $UserWalletTable createAlias(String alias) {
+    return $UserWalletTable(attachedDatabase, alias);
+  }
+}
+
+class UserWalletRow extends DataClass implements Insertable<UserWalletRow> {
+  /// Всегда 1 — синглтон обеспечивается CHECK-констрейнтом.
+  final int id;
+
+  /// Баланс монет; отрицательным быть не может (начисление — AwardCoins).
+  final int coins;
+  const UserWalletRow({required this.id, required this.coins});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['coins'] = Variable<int>(coins);
+    return map;
+  }
+
+  UserWalletCompanion toCompanion(bool nullToAbsent) {
+    return UserWalletCompanion(id: Value(id), coins: Value(coins));
+  }
+
+  factory UserWalletRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserWalletRow(
+      id: serializer.fromJson<int>(json['id']),
+      coins: serializer.fromJson<int>(json['coins']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'coins': serializer.toJson<int>(coins),
+    };
+  }
+
+  UserWalletRow copyWith({int? id, int? coins}) =>
+      UserWalletRow(id: id ?? this.id, coins: coins ?? this.coins);
+  UserWalletRow copyWithCompanion(UserWalletCompanion data) {
+    return UserWalletRow(
+      id: data.id.present ? data.id.value : this.id,
+      coins: data.coins.present ? data.coins.value : this.coins,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserWalletRow(')
+          ..write('id: $id, ')
+          ..write('coins: $coins')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, coins);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserWalletRow &&
+          other.id == this.id &&
+          other.coins == this.coins);
+}
+
+class UserWalletCompanion extends UpdateCompanion<UserWalletRow> {
+  final Value<int> id;
+  final Value<int> coins;
+  const UserWalletCompanion({
+    this.id = const Value.absent(),
+    this.coins = const Value.absent(),
+  });
+  UserWalletCompanion.insert({
+    this.id = const Value.absent(),
+    this.coins = const Value.absent(),
+  });
+  static Insertable<UserWalletRow> custom({
+    Expression<int>? id,
+    Expression<int>? coins,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (coins != null) 'coins': coins,
+    });
+  }
+
+  UserWalletCompanion copyWith({Value<int>? id, Value<int>? coins}) {
+    return UserWalletCompanion(id: id ?? this.id, coins: coins ?? this.coins);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (coins.present) {
+      map['coins'] = Variable<int>(coins.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserWalletCompanion(')
+          ..write('id: $id, ')
+          ..write('coins: $coins')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserInventoryTable extends UserInventory
+    with TableInfo<$UserInventoryTable, UserInventoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserInventoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isEquippedMeta = const VerificationMeta(
+    'isEquipped',
+  );
+  @override
+  late final GeneratedColumn<bool> isEquipped = GeneratedColumn<bool>(
+    'is_equipped',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_equipped" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _purchasedAtUtcMeta = const VerificationMeta(
+    'purchasedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> purchasedAtUtc = GeneratedColumn<int>(
+    'purchased_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [itemId, isEquipped, purchasedAtUtc];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_inventory';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserInventoryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('is_equipped')) {
+      context.handle(
+        _isEquippedMeta,
+        isEquipped.isAcceptableOrUnknown(data['is_equipped']!, _isEquippedMeta),
+      );
+    }
+    if (data.containsKey('purchased_at_utc')) {
+      context.handle(
+        _purchasedAtUtcMeta,
+        purchasedAtUtc.isAcceptableOrUnknown(
+          data['purchased_at_utc']!,
+          _purchasedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_purchasedAtUtcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {itemId};
+  @override
+  UserInventoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserInventoryRow(
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      isEquipped: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_equipped'],
+      )!,
+      purchasedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purchased_at_utc'],
+      )!,
+    );
+  }
+
+  @override
+  $UserInventoryTable createAlias(String alias) {
+    return $UserInventoryTable(attachedDatabase, alias);
+  }
+}
+
+class UserInventoryRow extends DataClass
+    implements Insertable<UserInventoryRow> {
+  /// Идентификатор предмета каталога.
+  final String itemId;
+
+  /// Надет ли предмет сейчас.
+  final bool isEquipped;
+
+  /// Момент покупки, миллисекунды UTC.
+  final int purchasedAtUtc;
+  const UserInventoryRow({
+    required this.itemId,
+    required this.isEquipped,
+    required this.purchasedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['item_id'] = Variable<String>(itemId);
+    map['is_equipped'] = Variable<bool>(isEquipped);
+    map['purchased_at_utc'] = Variable<int>(purchasedAtUtc);
+    return map;
+  }
+
+  UserInventoryCompanion toCompanion(bool nullToAbsent) {
+    return UserInventoryCompanion(
+      itemId: Value(itemId),
+      isEquipped: Value(isEquipped),
+      purchasedAtUtc: Value(purchasedAtUtc),
+    );
+  }
+
+  factory UserInventoryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserInventoryRow(
+      itemId: serializer.fromJson<String>(json['itemId']),
+      isEquipped: serializer.fromJson<bool>(json['isEquipped']),
+      purchasedAtUtc: serializer.fromJson<int>(json['purchasedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'itemId': serializer.toJson<String>(itemId),
+      'isEquipped': serializer.toJson<bool>(isEquipped),
+      'purchasedAtUtc': serializer.toJson<int>(purchasedAtUtc),
+    };
+  }
+
+  UserInventoryRow copyWith({
+    String? itemId,
+    bool? isEquipped,
+    int? purchasedAtUtc,
+  }) => UserInventoryRow(
+    itemId: itemId ?? this.itemId,
+    isEquipped: isEquipped ?? this.isEquipped,
+    purchasedAtUtc: purchasedAtUtc ?? this.purchasedAtUtc,
+  );
+  UserInventoryRow copyWithCompanion(UserInventoryCompanion data) {
+    return UserInventoryRow(
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      isEquipped: data.isEquipped.present
+          ? data.isEquipped.value
+          : this.isEquipped,
+      purchasedAtUtc: data.purchasedAtUtc.present
+          ? data.purchasedAtUtc.value
+          : this.purchasedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserInventoryRow(')
+          ..write('itemId: $itemId, ')
+          ..write('isEquipped: $isEquipped, ')
+          ..write('purchasedAtUtc: $purchasedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(itemId, isEquipped, purchasedAtUtc);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserInventoryRow &&
+          other.itemId == this.itemId &&
+          other.isEquipped == this.isEquipped &&
+          other.purchasedAtUtc == this.purchasedAtUtc);
+}
+
+class UserInventoryCompanion extends UpdateCompanion<UserInventoryRow> {
+  final Value<String> itemId;
+  final Value<bool> isEquipped;
+  final Value<int> purchasedAtUtc;
+  final Value<int> rowid;
+  const UserInventoryCompanion({
+    this.itemId = const Value.absent(),
+    this.isEquipped = const Value.absent(),
+    this.purchasedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserInventoryCompanion.insert({
+    required String itemId,
+    this.isEquipped = const Value.absent(),
+    required int purchasedAtUtc,
+    this.rowid = const Value.absent(),
+  }) : itemId = Value(itemId),
+       purchasedAtUtc = Value(purchasedAtUtc);
+  static Insertable<UserInventoryRow> custom({
+    Expression<String>? itemId,
+    Expression<bool>? isEquipped,
+    Expression<int>? purchasedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (itemId != null) 'item_id': itemId,
+      if (isEquipped != null) 'is_equipped': isEquipped,
+      if (purchasedAtUtc != null) 'purchased_at_utc': purchasedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserInventoryCompanion copyWith({
+    Value<String>? itemId,
+    Value<bool>? isEquipped,
+    Value<int>? purchasedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return UserInventoryCompanion(
+      itemId: itemId ?? this.itemId,
+      isEquipped: isEquipped ?? this.isEquipped,
+      purchasedAtUtc: purchasedAtUtc ?? this.purchasedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (isEquipped.present) {
+      map['is_equipped'] = Variable<bool>(isEquipped.value);
+    }
+    if (purchasedAtUtc.present) {
+      map['purchased_at_utc'] = Variable<int>(purchasedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserInventoryCompanion(')
+          ..write('itemId: $itemId, ')
+          ..write('isEquipped: $isEquipped, ')
+          ..write('purchasedAtUtc: $purchasedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8553,6 +9021,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $AppMetaTable appMeta = $AppMetaTable(this);
+  late final $UserWalletTable userWallet = $UserWalletTable(this);
+  late final $UserInventoryTable userInventory = $UserInventoryTable(this);
   late final Index idxWordsTerm = Index(
     'idx_words_term',
     'CREATE INDEX idx_words_term ON words (term)',
@@ -8605,6 +9075,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     chatMessages,
     wordTranslations,
     appMeta,
+    userWallet,
+    userInventory,
     idxWordsTerm,
     idxWordProgressDue,
     idxWordProgressStatus,
@@ -13954,6 +14426,321 @@ typedef $$AppMetaTableProcessedTableManager =
       AppMetaData,
       PrefetchHooks Function()
     >;
+typedef $$UserWalletTableCreateCompanionBuilder = UserWalletCompanion Function({
+  Value<int> id,
+  Value<int> coins,
+});
+typedef $$UserWalletTableUpdateCompanionBuilder = UserWalletCompanion Function({
+  Value<int> id,
+  Value<int> coins,
+});
+
+class $$UserWalletTableFilterComposer
+    extends Composer<_$AppDatabase, $UserWalletTable> {
+  $$UserWalletTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get coins => $composableBuilder(
+    column: $table.coins,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserWalletTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserWalletTable> {
+  $$UserWalletTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get coins => $composableBuilder(
+    column: $table.coins,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserWalletTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserWalletTable> {
+  $$UserWalletTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get coins =>
+      $composableBuilder(column: $table.coins, builder: (column) => column);
+}
+
+class $$UserWalletTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserWalletTable,
+          UserWalletRow,
+          $$UserWalletTableFilterComposer,
+          $$UserWalletTableOrderingComposer,
+          $$UserWalletTableAnnotationComposer,
+          $$UserWalletTableCreateCompanionBuilder,
+          $$UserWalletTableUpdateCompanionBuilder,
+          (
+            UserWalletRow,
+            BaseReferences<_$AppDatabase, $UserWalletTable, UserWalletRow>,
+          ),
+          UserWalletRow,
+          PrefetchHooks Function()
+        > {
+  $$UserWalletTableTableManager(_$AppDatabase db, $UserWalletTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserWalletTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserWalletTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserWalletTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> coins = const Value.absent(),
+          }) => UserWalletCompanion(id: id, coins: coins),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> coins = const Value.absent(),
+          }) => UserWalletCompanion.insert(id: id, coins: coins),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserWalletTable, UserWalletRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $UserWalletTable,
+                    UserWalletRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserWalletTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserWalletTable,
+      UserWalletRow,
+      $$UserWalletTableFilterComposer,
+      $$UserWalletTableOrderingComposer,
+      $$UserWalletTableAnnotationComposer,
+      $$UserWalletTableCreateCompanionBuilder,
+      $$UserWalletTableUpdateCompanionBuilder,
+      (
+        UserWalletRow,
+        BaseReferences<_$AppDatabase, $UserWalletTable, UserWalletRow>,
+      ),
+      UserWalletRow,
+      PrefetchHooks Function()
+    >;
+typedef $$UserInventoryTableCreateCompanionBuilder =
+    UserInventoryCompanion Function({
+      required String itemId,
+      Value<bool> isEquipped,
+      required int purchasedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$UserInventoryTableUpdateCompanionBuilder =
+    UserInventoryCompanion Function({
+      Value<String> itemId,
+      Value<bool> isEquipped,
+      Value<int> purchasedAtUtc,
+      Value<int> rowid,
+    });
+
+class $$UserInventoryTableFilterComposer
+    extends Composer<_$AppDatabase, $UserInventoryTable> {
+  $$UserInventoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isEquipped => $composableBuilder(
+    column: $table.isEquipped,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get purchasedAtUtc => $composableBuilder(
+    column: $table.purchasedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserInventoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserInventoryTable> {
+  $$UserInventoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isEquipped => $composableBuilder(
+    column: $table.isEquipped,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get purchasedAtUtc => $composableBuilder(
+    column: $table.purchasedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserInventoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserInventoryTable> {
+  $$UserInventoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isEquipped => $composableBuilder(
+    column: $table.isEquipped,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get purchasedAtUtc => $composableBuilder(
+    column: $table.purchasedAtUtc,
+    builder: (column) => column,
+  );
+}
+
+class $$UserInventoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserInventoryTable,
+          UserInventoryRow,
+          $$UserInventoryTableFilterComposer,
+          $$UserInventoryTableOrderingComposer,
+          $$UserInventoryTableAnnotationComposer,
+          $$UserInventoryTableCreateCompanionBuilder,
+          $$UserInventoryTableUpdateCompanionBuilder,
+          (
+            UserInventoryRow,
+            BaseReferences<
+              _$AppDatabase,
+              $UserInventoryTable,
+              UserInventoryRow
+            >,
+          ),
+          UserInventoryRow,
+          PrefetchHooks Function()
+        > {
+  $$UserInventoryTableTableManager(_$AppDatabase db, $UserInventoryTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserInventoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserInventoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserInventoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> itemId = const Value.absent(),
+                Value<bool> isEquipped = const Value.absent(),
+                Value<int> purchasedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserInventoryCompanion(
+                itemId: itemId,
+                isEquipped: isEquipped,
+                purchasedAtUtc: purchasedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String itemId,
+                Value<bool> isEquipped = const Value.absent(),
+                required int purchasedAtUtc,
+                Value<int> rowid = const Value.absent(),
+              }) => UserInventoryCompanion.insert(
+                itemId: itemId,
+                isEquipped: isEquipped,
+                purchasedAtUtc: purchasedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserInventoryTable, UserInventoryRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $UserInventoryTable,
+                    UserInventoryRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserInventoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserInventoryTable,
+      UserInventoryRow,
+      $$UserInventoryTableFilterComposer,
+      $$UserInventoryTableOrderingComposer,
+      $$UserInventoryTableAnnotationComposer,
+      $$UserInventoryTableCreateCompanionBuilder,
+      $$UserInventoryTableUpdateCompanionBuilder,
+      (
+        UserInventoryRow,
+        BaseReferences<_$AppDatabase, $UserInventoryTable, UserInventoryRow>,
+      ),
+      UserInventoryRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13996,4 +14783,8 @@ class $AppDatabaseManager {
       $$WordTranslationsTableTableManager(_db, _db.wordTranslations);
   $$AppMetaTableTableManager get appMeta =>
       $$AppMetaTableTableManager(_db, _db.appMeta);
+  $$UserWalletTableTableManager get userWallet =>
+      $$UserWalletTableTableManager(_db, _db.userWallet);
+  $$UserInventoryTableTableManager get userInventory =>
+      $$UserInventoryTableTableManager(_db, _db.userInventory);
 }

@@ -57,6 +57,19 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
+            // Магазин кастомизации (Phase 57a): пока заглушка, витрина —
+            // следующая фаза.
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('profile-shop-button'),
+                leading: const Icon(Icons.storefront_outlined),
+                title: Text(S.shop(lang)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/shop'),
+              ),
+            ),
+            const SizedBox(height: 16),
             _Stats(
               streak: ref.watch(computeStreakProvider),
               analytics: ref.watch(analyticsProvider),
@@ -70,6 +83,47 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             const _WeekChartCard(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Бейдж баланса монет в шапке профиля (Phase 57a, ADR-050).
+///
+/// Баланс реактивный: `userWalletProvider` — поток из БД, начисления в играх
+/// обновляют бейдж без ручного invalidate.
+class _CoinsBadge extends ConsumerWidget {
+  const _CoinsBadge();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final lang = ref.watch(languageProvider).value ?? AppLanguage.ru;
+    final coins = ref.watch(userWalletProvider).value ?? 0;
+    return Tooltip(
+      message: S.shopCoins(lang),
+      child: Container(
+        key: const Key('profile-coins-badge'),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.monetization_on, size: 18, color: Colors.amber),
+            const SizedBox(width: 6),
+            Text(
+              '$coins',
+              key: const Key('profile-coins-value'),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
         ),
       ),
@@ -150,6 +204,8 @@ class _Identity extends ConsumerWidget {
               color: scheme.onSurfaceVariant,
             ),
           ),
+          const SizedBox(height: 12),
+          const _CoinsBadge(),
         ],
       ),
     );

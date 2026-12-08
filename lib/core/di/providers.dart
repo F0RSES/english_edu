@@ -26,6 +26,7 @@ import 'package:english_edu/data/repositories/drift_stats_repository.dart';
 import 'package:english_edu/data/repositories/drift_story_repository.dart';
 import 'package:english_edu/data/repositories/drift_typing_record_repository.dart';
 import 'package:english_edu/data/repositories/drift_user_category_repository.dart';
+import 'package:english_edu/data/repositories/drift_wallet_repository.dart';
 import 'package:english_edu/data/repositories/drift_word_hint_repository.dart';
 import 'package:english_edu/data/repositories/drift_word_repository.dart';
 import 'package:english_edu/data/repositories/drift_word_translation_repository.dart';
@@ -55,6 +56,7 @@ import 'package:english_edu/domain/repositories/stats_repository.dart';
 import 'package:english_edu/domain/repositories/story_repository.dart';
 import 'package:english_edu/domain/repositories/typing_record_repository.dart';
 import 'package:english_edu/domain/repositories/user_category_repository.dart';
+import 'package:english_edu/domain/repositories/wallet_repository.dart';
 import 'package:english_edu/domain/repositories/word_hint_repository.dart';
 import 'package:english_edu/domain/repositories/word_repository.dart';
 import 'package:english_edu/domain/repositories/word_translation_repository.dart';
@@ -69,6 +71,7 @@ import 'package:english_edu/domain/services/sentence_generator.dart';
 import 'package:english_edu/domain/services/word_translator.dart';
 import 'package:english_edu/domain/srs/sm2_srs_calculator.dart';
 import 'package:english_edu/domain/srs/srs_calculator.dart';
+import 'package:english_edu/domain/usecases/award_coins.dart';
 import 'package:english_edu/domain/usecases/check_achievements.dart';
 import 'package:english_edu/domain/usecases/claim_daily_challenge.dart';
 import 'package:english_edu/domain/usecases/compute_streak.dart';
@@ -381,6 +384,21 @@ final markMissedDayProvider = Provider<MarkMissedDay>(
 /// Служебные метаданные приложения (Phase 39c).
 final appMetaRepositoryProvider = Provider<AppMetaRepository>(
   (ref) => DriftAppMetaRepository(ref.watch(appDatabaseProvider)),
+);
+
+/// Кошелёк монет (Phase 57a, ADR-050).
+final walletRepositoryProvider = Provider<WalletRepository>(
+  (ref) => DriftWalletRepository(ref.watch(appDatabaseProvider)),
+);
+
+/// Начисление монет за учебные события (Phase 57a).
+final awardCoinsProvider = Provider<AwardCoins>(
+  (ref) => AwardCoins(wallet: ref.watch(walletRepositoryProvider)),
+);
+
+/// Баланс монет как поток: UI обновляется реактивно при начислении.
+final userWalletProvider = StreamProvider<int>(
+  (ref) => ref.watch(walletRepositoryProvider).watchCoins(),
 );
 
 /// Загрузчик seed-контента.

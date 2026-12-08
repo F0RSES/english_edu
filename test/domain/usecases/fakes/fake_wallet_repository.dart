@@ -1,0 +1,31 @@
+import 'dart:async';
+
+import 'package:english_edu/domain/repositories/wallet_repository.dart';
+
+/// In-memory wallet repository for tests.
+final class FakeWalletRepository implements WalletRepository {
+  /// Creates a wallet with [initialCoins] balance.
+  FakeWalletRepository({int initialCoins = 0}) : _coins = initialCoins;
+
+  int _coins;
+  final StreamController<int> _controller = StreamController<int>.broadcast();
+
+  /// Current balance for assertions.
+  int get coins => _coins;
+
+  @override
+  Future<int> addCoins(int amount) async {
+    _coins += amount;
+    _controller.add(_coins);
+    return _coins;
+  }
+
+  @override
+  Future<int> getCoins() async => _coins;
+
+  @override
+  Stream<int> watchCoins() async* {
+    yield _coins;
+    yield* _controller.stream;
+  }
+}

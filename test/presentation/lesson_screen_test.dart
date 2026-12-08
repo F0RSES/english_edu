@@ -37,6 +37,7 @@ import '../domain/usecases/fakes/fake_settings_repository.dart';
 import '../domain/usecases/fakes/fake_srs_calculator.dart';
 import '../domain/usecases/fakes/fake_stats_repository.dart';
 import '../domain/usecases/fakes/fake_typing_record_repository.dart';
+import '../domain/usecases/fakes/fake_wallet_repository.dart';
 import '../domain/usecases/fakes/fake_word_repository.dart';
 
 final now = DateTime.utc(2024, 5, 15, 12);
@@ -108,6 +109,7 @@ final class Harness {
   final SrsCalculator srs;
   final FakeCrashReporter crashReporter = FakeCrashReporter();
   final FakeAchievementRepository achievementRepo = FakeAchievementRepository();
+  final FakeWalletRepository wallet = FakeWalletRepository();
   var _nextId = 1;
 
   late final CheckAchievements _checkAchievements = CheckAchievements(
@@ -182,6 +184,7 @@ final class Harness {
       ),
       clockProvider.overrideWithValue(() => now),
       crashReporterProvider.overrideWithValue(crashReporter),
+      walletRepositoryProvider.overrideWithValue(wallet),
     ],
     child: MaterialApp(home: home ?? const LessonScreen()),
   );
@@ -265,6 +268,36 @@ void main() {
 
     expect(find.text('Сессия завершена'), findsOneWidget);
     expect(find.text('Верно: 1 из 1'), findsOneWidget);
+  });
+
+  testWidgets('should_award_session_bonus_when_session_finished', (
+    tester,
+  ) async {
+    final harness = Harness(words: [word(1)], progress: [due(1)]);
+
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Знаю'));
+    await tester.pumpAndSettle();
+
+    expect(harness.wallet.coins, 5);
+  });
+
+  testWidgets('should_not_award_bonus_when_session_not_finished', (
+    tester,
+  ) async {
+    final harness = Harness(
+      words: [word(1), word(2)],
+      progress: [due(1), due(2)],
+    );
+
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Знаю'));
+    await tester.pumpAndSettle();
+
+    // Отвечено одно слово из двух: сессия не завершена, бонуса нет.
+    expect(harness.wallet.coins, 0);
   });
 
   testWidgets('shows an empty state for an empty queue', (tester) async {

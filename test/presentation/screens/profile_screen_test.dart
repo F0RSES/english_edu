@@ -7,19 +7,27 @@ import 'package:english_edu/domain/value_objects/daily_goal.dart';
 import 'package:english_edu/domain/value_objects/local_date.dart';
 import 'package:english_edu/domain/value_objects/streak_info.dart';
 import 'package:english_edu/presentation/screens/profile_screen.dart';
+import 'package:english_edu/presentation/screens/shop_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../domain/usecases/fakes/fake_achievement_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
+import '../../domain/usecases/fakes/fake_wallet_repository.dart';
 
 Widget host({
   UserSettings? settings,
   FakeSettingsRepository? repository,
   Analytics? analytics,
+  FakeWalletRepository? wallet,
+  GoRouter? router,
 }) => ProviderScope(
   overrides: [
+    walletRepositoryProvider.overrideWithValue(
+      wallet ?? FakeWalletRepository(initialCoins: 50),
+    ),
     settingsRepositoryProvider.overrideWithValue(
       repository ?? FakeSettingsRepository(settings),
     ),
@@ -46,7 +54,9 @@ Widget host({
     ),
     clockProvider.overrideWithValue(() => DateTime.utc(2024, 5, 15, 12)),
   ],
-  child: const MaterialApp(home: ProfileScreen()),
+  child: router != null
+      ? MaterialApp.router(routerConfig: router)
+      : const MaterialApp(home: ProfileScreen()),
 );
 
 void main() {
@@ -65,6 +75,38 @@ void main() {
     expect(find.textContaining('Уровень:'), findsOneWidget);
     expect(find.text('Серия'), findsOneWidget);
     expect(find.text('Слов'), findsOneWidget);
+  });
+
+  testWidgets('should_show_coins_badge_with_balance', (tester) async {
+    await tester.pumpWidget(
+      host(wallet: FakeWalletRepository(initialCoins: 123)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('profile-coins-badge')), findsOneWidget);
+    expect(find.byIcon(Icons.monetization_on), findsOneWidget);
+    expect(find.text('123'), findsOneWidget);
+  });
+
+  testWidgets('should_open_shop_stub_when_shop_button_tapped', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const ProfileScreen()),
+        GoRoute(path: '/shop', builder: (_, _) => const ShopScreen()),
+      ],
+    );
+    await tester.pumpWidget(host(router: router));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('profile-shop-button')));
+    await tester.tap(find.byKey(const Key('profile-shop-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ShopScreen), findsOneWidget);
+    expect(
+      find.text('Магазин скоро откроется — копите монеты!'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows the achievements block', (tester) async {

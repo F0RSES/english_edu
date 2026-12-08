@@ -31,6 +31,7 @@ import '../../domain/usecases/fakes/fake_cloze_task_repository.dart';
 import '../../domain/usecases/fakes/fake_progress_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
 import '../../domain/usecases/fakes/fake_translation_generator.dart';
+import '../../domain/usecases/fakes/fake_wallet_repository.dart';
 import '../../domain/usecases/fakes/fake_word_repository.dart';
 
 final now = DateTime.utc(2024, 5, 15, 12);
@@ -50,10 +51,14 @@ Widget host({
   Widget? home,
   FakeProgressRepository? progress,
   Random? random,
+  FakeWalletRepository? wallet,
 }) {
   final settingsRepository = FakeSettingsRepository(settings);
   return ProviderScope(
     overrides: [
+      walletRepositoryProvider.overrideWithValue(
+        wallet ?? FakeWalletRepository(),
+      ),
       progressRepositoryProvider.overrideWithValue(
         progress ?? FakeProgressRepository(),
       ),
@@ -526,5 +531,27 @@ void main() {
 
     expect(find.byType(SentenceAnalysisSheet), findsOneWidget);
     expect(find.byKey(const Key('app-bottom-sheet-handle')), findsOneWidget);
+  });
+
+  testWidgets('should_award_coin_when_option_correct', (tester) async {
+    final wallet = FakeWalletRepository();
+    await tester.pumpWidget(host(wallet: wallet));
+    await tester.pumpAndSettle();
+
+    await tapOption(tester, find.byKey(const ValueKey('option-eat')));
+    await tester.pumpAndSettle();
+
+    expect(wallet.coins, 1);
+  });
+
+  testWidgets('should_not_award_coins_when_option_wrong', (tester) async {
+    final wallet = FakeWalletRepository();
+    await tester.pumpWidget(host(wallet: wallet));
+    await tester.pumpAndSettle();
+
+    await tapOption(tester, find.byKey(const ValueKey('option-eats')));
+    await tester.pumpAndSettle();
+
+    expect(wallet.coins, 0);
   });
 }

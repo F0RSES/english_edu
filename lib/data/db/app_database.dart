@@ -6,7 +6,13 @@ import 'package:english_edu/domain/entities/chat_session.dart';
 
 part 'app_database.g.dart';
 
-/// Schema v23: сессии чата chat_sessions + chat_messages.session_id (Phase 42).
+/// Идентификатор единственной строки кошелька (CHECK id = 1).
+const _walletId = 1;
+
+/// Стартовый бонус при создании кошелька (Phase 57a, ADR-050).
+const _startingCoins = 50;
+
+/// Schema v24: экономика — user_wallet + user_inventory (Phase 57a).
 ///
 /// История: v2 — `frozen_days` (ADR-015), v3 — `words.category`,
 /// v4 — `word_hints`, v5 — `user_settings.has_seen_onboarding` (BL-61),
@@ -21,6 +27,8 @@ part 'app_database.g.dart';
 /// v21 — `words.synonyms` (Phase 36a).
 /// v22 — `app_meta` (Phase 39c).
 /// v23 — `chat_sessions` и `chat_messages.session_id` (Phase 42, ADR-046).
+/// v24 — `user_wallet` и `user_inventory` (Phase 57a, ADR-050); кошелёк
+/// создаётся со стартовым бонусом 50 монет.
 /// `onCreate` создаёт всё сразу, `onUpgrade` только докатывает недостающее:
 /// существующие таблицы и данные не пересоздаются.
 @DriftDatabase(
@@ -44,6 +52,8 @@ part 'app_database.g.dart';
     ChatMessages,
     WordTranslations,
     AppMeta,
+    UserWallet,
+    UserInventory,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -54,12 +64,32 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) => m.createAll(),
+    onCreate: (m) async {
+      await m.createAll();
+      // Стартовый бонус: кошелёк существует сразу после создания базы.
+      await into(userWallet).insert(
+        UserWalletCompanion.insert(
+          id: const Value(_walletId),
+          coins: const Value(_startingCoins),
+        ),
+      );
+    },
     onUpgrade: (m, from, to) async {
+      if (from < 24) {
+        await m.createTable(userWallet);
+        await m.createTable(userInventory);
+        // Стартовый бонус получают и существующие пользователи: кошелёк
+        // создаётся впервые (Phase 57a, ADR-050). OR IGNORE — идемпотентность:
+        // тесты воссоздают старые схемы из текущей, строка может уже быть.
+        await customStatement(
+          'INSERT OR IGNORE INTO user_wallet (id, coins) '
+          'VALUES ($_walletId, $_startingCoins)',
+        );
+      }
       if (from < 23) {
         await m.createTable(chatSessions);
         // chat_messages может ещё не существовать (from < 15): ниже она

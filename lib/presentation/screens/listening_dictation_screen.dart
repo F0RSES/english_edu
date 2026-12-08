@@ -7,6 +7,7 @@ import 'package:english_edu/domain/entities/word.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/review_grade.dart';
 import 'package:english_edu/domain/value_objects/word_id.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:english_edu/presentation/widgets/ai_word_helper.dart';
 import 'package:english_edu/presentation/widgets/ipa_text.dart';
 import 'package:flutter/material.dart';
@@ -238,6 +239,16 @@ class _ListeningDictationScreenState
   }
 
   Future<void> _showSummary() async {
+    unawaited(
+      recordGameSession(
+        ref,
+        gameType: 'dictation',
+        accuracyPercent: _queue.isEmpty
+            ? null
+            : (_correctCount / _queue.length * 100).round(),
+      ),
+    );
+    unawaited(checkAndShowAchievements(context, ref));
     final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
     await showDialog<void>(
       context: context,

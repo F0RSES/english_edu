@@ -31,12 +31,23 @@ final class DriftWalletRepository implements WalletRepository {
     // Атомарный инкремент в SQL: параллельные начисления не теряют updates
     // (чтение-модификация-запись в Dart потеряла бы одно из начислений).
     // updates обязателен: без него drift не уведомит watchCoins-поток.
+    // total_earned растёт вместе с балансом и не уменьшается при тратах
+    // (Phase 57d, ADR-053).
     await _db.customUpdate(
-      'UPDATE user_wallet SET coins = coins + ? WHERE id = $_walletId',
-      variables: [Variable.withInt(amount)],
+      'UPDATE user_wallet SET coins = coins + ?, '
+      'total_earned = total_earned + ? WHERE id = $_walletId',
+      variables: [Variable.withInt(amount), Variable.withInt(amount)],
       updates: {_db.userWallet},
     );
     return await getCoins();
+  }
+
+  @override
+  Future<int> getTotalEarned() async {
+    final row = await (_db.select(
+      _db.userWallet,
+    )..where((t) => t.id.equals(_walletId))).getSingleOrNull();
+    return row?.totalEarned ?? 0;
   }
 
   @override

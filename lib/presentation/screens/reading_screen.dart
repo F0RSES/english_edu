@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/domain/entities/story.dart';
 import 'package:english_edu/domain/entities/word.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +24,18 @@ class ReadingScreen extends ConsumerStatefulWidget {
 
 class _ReadingScreenState extends ConsumerState<ReadingScreen> {
   var _showTranslation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // У чтения нет финала: участие засчитывается в «Чемпион» (ADR-053).
+    unawaited(recordGameSession(ref, gameType: 'reading'));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(checkAndShowAchievements(context, ref));
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

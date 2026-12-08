@@ -258,7 +258,7 @@ void main() {
     expect(custom.read(assetBundleProvider), same(bundle));
   });
 
-  test('achievementsProvider fills all 30 types from an empty DB', () async {
+  test('achievementsProvider fills all 40 types from an empty DB', () async {
     final items = await container.read(achievementsProvider.future);
 
     expect(items, hasLength(AchievementType.values.length));
@@ -289,7 +289,10 @@ void main() {
     );
     expect(streak.progress, 7);
     expect(streak.isUnlocked, isTrue);
-    expect(items.where((item) => item.progress == 0), hasLength(29));
+    expect(
+      items.where((item) => item.progress == 0),
+      hasLength(AchievementType.values.length - 1),
+    );
   });
 }
 

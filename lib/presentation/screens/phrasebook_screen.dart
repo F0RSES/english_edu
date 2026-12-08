@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/domain/entities/phrase.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -37,20 +40,32 @@ class PhrasebookScreen extends ConsumerWidget {
   }
 }
 
-class _PhrasebookBody extends StatefulWidget {
+class _PhrasebookBody extends ConsumerStatefulWidget {
   const _PhrasebookBody({required this.phrases, required this.lang});
 
   final List<Phrase> phrases;
   final AppLanguage lang;
 
   @override
-  State<_PhrasebookBody> createState() => _PhrasebookBodyState();
+  ConsumerState<_PhrasebookBody> createState() => _PhrasebookBodyState();
 }
 
-class _PhrasebookBodyState extends State<_PhrasebookBody> {
+class _PhrasebookBodyState extends ConsumerState<_PhrasebookBody> {
   final _search = TextEditingController();
   var _query = '';
   String? _selectedLevel;
+
+  @override
+  void initState() {
+    super.initState();
+    // У разговорника нет финала: участие засчитывается в «Чемпион» (ADR-053).
+    unawaited(recordGameSession(ref, gameType: 'phrasebook'));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(checkAndShowAchievements(context, ref));
+      }
+    });
+  }
 
   @override
   void dispose() {

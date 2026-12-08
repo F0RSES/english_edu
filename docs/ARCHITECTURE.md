@@ -192,6 +192,7 @@ Dart-код в документе не приводится: сигнатуры 
 - `Stream<int> watchCoins()`
 - `Future<int> addCoins(int amount)` — атомарный инкремент
 - `Future<bool> trySpendCoins(int amount)` — атомарное условное списание; false при нехватке
+- `Future<int> getTotalEarned()` — заработок за всё время (v25, ADR-053)
 
 ### InventoryRepository (ADR-051)
 - `Future<List<String>> getAllPurchased()`
@@ -200,6 +201,10 @@ Dart-код в документе не приводится: сигнатуры 
 - `Future<void> equip(String itemId)` — один активный на тип (транзакция); ArgumentError некупленного
 - `Future<String?> getEquipped(ShopItemType type)`
 - `Stream<Map<ShopItemType, String>> watchEquipped()`
+
+### GameSessionRepository (ADR-053)
+- `Future<void> record(GameSession session)` — append-only
+- `Future<List<GameSession>> getAll()` — в порядке записи
 
 ## Use cases
 
@@ -216,19 +221,20 @@ Dart-код в документе не приводится: сигнатуры 
 | GetAnalytics | `GetAnalytics({required WordRepository words, required ProgressRepository progress, required StatsRepository stats, required DateTime Function() clock})` → `Future<Analytics>` | только чтение: счётчики по статусам (слово без прогресса — новое), топ-5 по `lapses`, `getRange` за 7 дней, прогноз `mastered / дни` → `LocalDate?` (null без `mastered`) (ADR-021) |
 | AwardCoins | `AwardCoins({required WalletRepository wallet})` → `Future<int> call(int amount, String reason)` | начисление монет (ADR-050): ArgumentError при `amount ≤ 0` или пустом `reason`; возвращает новый баланс; reason не персистится. Вызывается экранами: +1 верный ответ Cloze/Scramble/Typing, +5 финиш SRS-сессии (один раз за сессию); сбой логируется и не ломает игру |
 | PurchaseShopItem | `PurchaseShopItem({required WalletRepository wallet, required InventoryRepository inventory})` → `Future<PurchaseResult> call(String itemId)` | покупка (ADR-051): ArgumentError вне каталога; alreadyOwned при владении; insufficientFunds при нехватке (предпроверка + атомарный trySpendCoins); success — списание + запись; при сбое записи компенсация addCoins и rethrow |
+| CheckAchievements | `CheckAchievements({achievements, stats, progress, frozen, challengeStreak, reviewLogs, chat, typing, wallet, inventory, gameSessions, settings, awardCoins, clock})` → `Future<List<Achievement>>` | пересчёт 40 достижений (ADR-035/053): метрики из существующих источников + totalEarned/баланс/покупки/экипировка/тема/сессии; возвращает только что открытые; при открытии начисляет rewardCoins через AwardCoins (once-only, сбой не откатывает открытие) |
 
 Поддерживающие типы `QueueItem`, `RecordReviewResult`, `ExportPayload`, `ImportResult`, `WordId`, `ReviewLogId`, `ReviewGrade`, `LocalDate` определяются в 1.1a вместе с сущностями.
 
 ## Data
 
-Схема v24 — двадцать одна таблица Drift (`lib/data/db/tables.dart`). Все временные метки — целые миллисекунды UTC. `onCreate` создаёт все таблицы, `onUpgrade` докатывает недостающее: v1→v2 создаёт `frozen_days`, v2→v3 добавляет `words.category` (`m.addColumn`), v3→v4 создаёт `word_hints`, v4→v5 добавляет `user_settings.has_seen_onboarding`, v5→v6 добавляет `words.level` и `user_settings.preferred_level` (ADR-023), v6→v7 создаёт `cloze_tasks` (ADR-025), v7→v8 создаёт `daily_challenges` (ADR-030), v8→v9 создаёт `challenge_streaks` (ADR-032), v9→v10 создаёт `user_categories` и вставляет 4 базовые категории (ADR-034), v10→v11 создаёт `achievements` (ADR-035), v11→v12 создаёт `typing_records` (ADR-037), v12→v13 создаёт `phrases` (ADR-038), v13→v14 создаёт `stories` (ADR-039), v14→v15 создаёт `chat_messages` (ADR-041), v15→v16 добавляет `cloze_tasks.options` (ADR-025), v16→v17 добавляет `user_settings.language` (ADR-043), v17→v18 добавляет `user_settings.nickname` и `avatar_path` (ADR-044), v18→v19 очищает `cloze_tasks` (Phase 32), v19→v20 создаёт `word_translations` (BL-96), v20→v21 добавляет `words.synonyms` (Phase 36a), v21→v22 создаёт `app_meta` (ADR-045), v22→v23 создаёт `chat_sessions` и добавляет `chat_messages.session_id` с backfill старых сообщений в дефолтную сессию (ADR-046), v23→v24 создаёт `user_wallet` (синглтон CHECK id=1, coins default 0, CHECK coins≥0) и `user_inventory` (itemId PK, isEquipped default false, purchasedAtUtc) и вставляет кошелёк со стартовым бонусом 50 монет (`INSERT OR IGNORE`; onCreate тоже даёт 50) (ADR-050) — существующие таблицы и данные не пересоздаются.
+Схема v25 — двадцать две таблицы Drift (`lib/data/db/tables.dart`). Все временные метки — целые миллисекунды UTC. `onCreate` создаёт все таблицы, `onUpgrade` докатывает недостающее: v1→v2 создаёт `frozen_days`, v2→v3 добавляет `words.category` (`m.addColumn`), v3→v4 создаёт `word_hints`, v4→v5 добавляет `user_settings.has_seen_onboarding`, v5→v6 добавляет `words.level` и `user_settings.preferred_level` (ADR-023), v6→v7 создаёт `cloze_tasks` (ADR-025), v7→v8 создаёт `daily_challenges` (ADR-030), v8→v9 создаёт `challenge_streaks` (ADR-032), v9→v10 создаёт `user_categories` и вставляет 4 базовые категории (ADR-034), v10→v11 создаёт `achievements` (ADR-035), v11→v12 создаёт `typing_records` (ADR-037), v12→v13 создаёт `phrases` (ADR-038), v13→v14 создаёт `stories` (ADR-039), v14→v15 создаёт `chat_messages` (ADR-041), v15→v16 добавляет `cloze_tasks.options` (ADR-025), v16→v17 добавляет `user_settings.language` (ADR-043), v17→v18 добавляет `user_settings.nickname` и `avatar_path` (ADR-044), v18→v19 очищает `cloze_tasks` (Phase 32), v19→v20 создаёт `word_translations` (BL-96), v20→v21 добавляет `words.synonyms` (Phase 36a), v21→v22 создаёт `app_meta` (ADR-045), v22→v23 создаёт `chat_sessions` и добавляет `chat_messages.session_id` с backfill старых сообщений в дефолтную сессию (ADR-046), v23→v24 создаёт `user_wallet` (синглтон CHECK id=1, coins default 0, CHECK coins≥0) и `user_inventory` (itemId PK, isEquipped default false, purchasedAtUtc) и вставляет кошелёк со стартовым бонусом 50 монет (`INSERT OR IGNORE`; onCreate тоже даёт 50) (ADR-050), v24→v25 добавляет `user_wallet.total_earned` (заработок, не уменьшается при тратах; миграция оценивает по балансу), создаёт `game_sessions` и добавляет `user_settings.theme_mode` (ADR-053) — существующие таблицы и данные не пересоздаются.
 
 | Таблица | Data-класс | Первичный ключ | Индексы |
 |---|---|---|---|
 | `words` | `Word` | `id` (из `WordId.value`, без autoIncrement); `category` nullable (v3); `level` текст `a0`…`c2`, default `a1` (v6, ADR-023); `synonyms` JSON-массив nullable (v21, Phase 36a) | `idx_words_term` |
 | `word_progresses` | `WordProgressRow` | `wordId` → `words.id` ON DELETE CASCADE | `idx_word_progress_due`, `idx_word_progress_status` |
 | `review_logs` | `ReviewLogRow` | `id` | `idx_review_logs_word`, `idx_review_logs_reviewed` |
-| `user_settings` | `UserSettingsRow` | `id` + `CHECK (id = 1)`; `language` (v17, ADR-043), `nickname`/`avatar_path` nullable (v18, ADR-044) | нет |
+| `user_settings` | `UserSettingsRow` | `id` + `CHECK (id = 1)`; `language` (v17, ADR-043), `nickname`/`avatar_path` nullable (v18, ADR-044), `theme_mode` default 'system' (v25, ADR-053) | нет |
 | `daily_stats` | `DailyStatsRow` | `dateEpochDays` (`LocalDate.daysSinceEpoch`) | нет |
 | `frozen_days` | `FrozenDayRow` | `dateEpochDays` (`LocalDate.daysSinceEpoch`), схема v2 | нет |
 | `word_hints` | `WordHintRow` | `wordId` → `words.id` ON DELETE CASCADE, схема v4 | нет |
@@ -244,8 +250,9 @@ Dart-код в документе не приводится: сигнатуры 
 | `chat_messages` | `ChatMessageRow` | `id` (autoIncrement); колонки `sessionId` → `chat_sessions.id` ON DELETE CASCADE (v23, ADR-046), `role` ('user'/'assistant'), `content`, `createdAtUtc`; схема v15 | `idx_chat_messages_created`, `idx_chat_messages_session` |
 | `word_translations` | `WordTranslationRow` | `term` (TEXT PK); колонки `translation`, `partOfSpeech`/`transcription`/`example` nullable, `createdAtUtc`; схема v20 (BL-96); без FK на `words` — кэш переживает удаление слова | нет |
 | `app_meta` | `AppMetaData` | `key` (TEXT PK); колонка `value`; схема v22 (ADR-045); служебные метаданные устройства (версия seed), не экспортируется | нет |
-| `user_wallet` | `UserWalletRow` | `id` (PK, CHECK id=1); `coins` (default 0, CHECK coins≥0); схема v24 (ADR-050); создаётся с 50 монет; не экспортируется | нет |
+| `user_wallet` | `UserWalletRow` | `id` (PK, CHECK id=1); `coins` (default 0, CHECK coins≥0), `total_earned` (default 0, v25 ADR-053); схема v24 (ADR-050); создаётся с 50 монет; не экспортируется | нет |
 | `user_inventory` | `UserInventoryRow` | `itemId` (TEXT PK); `isEquipped` (default false), `purchasedAtUtc`; схема v24 (ADR-050); покупка/экипировка через InventoryRepository (ADR-051) | нет |
+| `game_sessions` | `GameSessionRow` | `id` (autoIncrement); `gameType`, `completedAtUtc`, `accuracyPercent` nullable, `level` nullable; схема v25 (ADR-053); журнал сессий для достижений, append-only | нет |
 
 **Mapping domain↔data.** `CardState` раскладывается на колонки `easePermille`, `intervalDays`, `repetitions`, `lapses`, `dueAtUtc` в двух местах: в `word_progresses` (текущее состояние) и в `review_logs` (два снимка — `prev*` и `new*`). Обратное свёртывание — задача маппера 2a.2.
 
@@ -278,6 +285,7 @@ Providers — `lib/core/di/providers.dart`, Riverpod 3.x без codegen (`riverp
 | Экономика (ADR-050) | `walletRepositoryProvider`, `awardCoinsProvider`, `userWalletProvider` (`StreamProvider<int>` — реактивный баланс) |
 | Магазин (ADR-051) | `inventoryRepositoryProvider`, `purchaseShopItemProvider`, `inventoryProvider` (`StreamProvider<List<String>>`), `equippedItemsProvider` (`StreamProvider<Map<ShopItemType, ShopItem>>`, itemId → товар каталога) |
 | Кастомизация (ADR-052) | `appThemeProvider`, `appDarkThemeProvider` (`Provider<ThemeData>` — seed/font/textColor из экипировки; `EnglishEduApp` через ref.watch) |
+| Экономика достижений (ADR-053) | `gameSessionRepositoryProvider`, `checkAchievementsProvider` (с wallet/inventory/gameSessions/settings/awardCoins), `achievementsProvider` |
 | Прочее | `seedLoaderProvider` |
 
 Async-данные — `FutureProvider`: состоянием владеет провайдер, поэтому `ref.invalidate` действительно запускает пересчёт. Использовать `AsyncValue.when` в UI, не `FutureBuilder` с future из `build` — иначе кэш живёт до следующего rebuild и главный экран показывает прогресс до урока (BL-41, исправлено в 4b.1). UseCase-провайдеры оставлены отдельно: тесты подменяют реализацию через `overrideWithValue`, не трогая async-состояние. `LessonScreen` инвалидирует все три после сессии и при закрытии.
@@ -359,14 +367,14 @@ Android: в `AndroidManifest.xml` добавлен `<queries>` с `android.inten
 - `lib/core/` — `logger.dart`, `crash_reporter.dart` (`SentryCrashReporter` / `NoOpCrashReporter`, ADR-016), `tts/`, `notifications/`, `avatar/`, `localization/`, `text/plural.dart`
 - `lib/core/di/providers.dart` — Riverpod-провайдеры (100), без codegen (BL-26)
 - `lib/domain/entities/` — 9 сущностей: `word`, `word_progress`, `review_log`, `user_settings`, `daily_stats`, `phrase`, `story`, `chat_message`, `chat_session`
-- `lib/domain/value_objects/` — 43 VO: `card_state`, `local_date`, `cefr_level`, `streak_info`, `streak_rule`, `today_queue`, `export_payload`, `word_hint`, `cloze_task`, `scramble_puzzle`, `error_hunter_task`, `analytics`, `daily_goal`, `dictionary_entry`, `daily_challenge`, `daily_challenge_type`, `challenge_streak`, `smart_review_item`, `review_grade`, `review_outcome`, `review_log_id`, `word_id`, `word_status`, `xp_rules`, `user_category`, `achievement`, `achievement_type`, `memory_card`, `memory_game`, `typing_record`, `typing_result`, `typing_session`, `chat_role`, `app_language`, `word_translation`, `word_category`, `sentence_analysis`, `sentence_puzzle`, `chat_session_group`, `shop_item`, `shop_item_type`, `shop_catalog`, `purchase_result`
-- `lib/domain/repositories/` — 21 контракт репозиториев
+- `lib/domain/value_objects/` — 45 VO: `card_state`, `local_date`, `cefr_level`, `streak_info`, `streak_rule`, `today_queue`, `export_payload`, `word_hint`, `cloze_task`, `scramble_puzzle`, `error_hunter_task`, `analytics`, `daily_goal`, `dictionary_entry`, `daily_challenge`, `daily_challenge_type`, `challenge_streak`, `smart_review_item`, `review_grade`, `review_outcome`, `review_log_id`, `word_id`, `word_status`, `xp_rules`, `user_category`, `achievement`, `achievement_type`, `memory_card`, `memory_game`, `typing_record`, `typing_result`, `typing_session`, `chat_role`, `app_language`, `word_translation`, `word_category`, `sentence_analysis`, `sentence_puzzle`, `chat_session_group`, `shop_item`, `shop_item_type`, `shop_catalog`, `purchase_result`, `app_theme_mode`, `game_session`
+- `lib/domain/repositories/` — 22 контракта репозиториев
 - `lib/domain/services/` — 9 контрактов: `hint_generator`, `cloze_generator`, `error_task_generator`, `chat_generator`, `error_explainer`, `word_translator`, `sentence_generator`, `cloud_auth_service`, `cloud_sync_service`
 - `lib/domain/srs/` — `srs_calculator.dart`, `sm2_srs_calculator.dart`
 - `lib/domain/usecases/` — 37 use case
-- `lib/data/db/` — Drift: 21 таблица (`tables.dart`), `AppDatabase`, миграции v1→v24, `app_database.g.dart` коммитится (ADR-008)
+- `lib/data/db/` — Drift: 22 таблицы (`tables.dart`), `AppDatabase`, миграции v1→v25, `app_database.g.dart` коммитится (ADR-008)
 - `lib/data/mappers/` — 6 мапперов domain↔data
-- `lib/data/repositories/` — 21 Drift-реализация контрактов
+- `lib/data/repositories/` — 22 Drift-реализации контрактов
 - `lib/data/ai/ai_client.dart` — клиент прокси DeepSeek (ADR-019)
 - `lib/data/sync/` — Supabase: `CloudAuthService`, `CloudSyncService`, `RemoteProgressStore` (ADR-022)
 - `lib/data/seed_loader.dart`, `lib/data/export_payload_codec.dart` — seed и JSON-снимок

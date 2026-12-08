@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-57c закрыта (Применение кастомизации к UI: тема/шрифт/цвет текста из экипированных предметов, рамка аватара в профиле и чате). Схема v24, 21 таблица; 1332 теста, 52 ADR (ADR-046…052 Proposed). Следующая: по плану владельца.
+57d закрыта (Экономика достижений: 40 достижений с наградами монетами once-only, журнал сессий 12 игр, totalEarned, явный режим темы, экран достижений с фильтром). Схема v25, 22 таблицы; 1353 теста, 53 ADR (ADR-046…053 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -73,6 +73,7 @@
 - Phase 57a — Фундамент экономики (BL-124, ADR-050 Proposed): схема v24 (user_wallet + user_inventory, стартовый бонус 50), ShopItem/ShopCatalog (11 товаров), AwardCoins (+1 верный ответ Cloze/Scramble/Typing, +5 финиш SRS-сессии), userWalletProvider StreamProvider, бейдж монет в профиле + «Магазин» → заглушка /shop. 1298 тестов.
 - Phase 57b — Витрина магазина (BL-125, ADR-051 Proposed): InventoryRepository (equip один-на-тип транзакцией), trySpendCoins (атомарное списание), PurchaseShopItem (3 исхода + компенсация), ShopScreen (бейдж, TabBar ×4, сетка, покупка/экипировка, SnackBar). 1320 тестов.
 - Phase 57c — Применение кастомизации к UI (BL-127, ADR-052 Proposed): appThemeProvider/appDarkThemeProvider (seed/font/textColor из экипировки), AppColors.fromHex, AvatarFrame в профиле и чате; фикс drift-таймеров в тестах с EnglishEduApp. 1332 теста.
+- Phase 57d — Экономика достижений (BL-128, ADR-053 Proposed): 40 достижений с rewardCoins (once-only через AwardCoins), схема v25 (total_earned, game_sessions, theme_mode), запись сессий в 12 играх, AppThemeMode + переключатель, экран достижений с фильтром/наградами. 1353 теста.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

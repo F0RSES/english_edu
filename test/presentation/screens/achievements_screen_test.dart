@@ -2,7 +2,6 @@ import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/value_objects/achievement.dart';
 import 'package:english_edu/domain/value_objects/achievement_type.dart';
-import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/presentation/screens/achievements_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +31,9 @@ Widget host(List<Achievement> items, {UserSettings? settings}) => ProviderScope(
 );
 
 void main() {
-  testWidgets('renders grid of achievements', (tester) async {
+  testWidgets('should_show_filters_titles_descriptions_and_rewards', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host([
         item(AchievementType.words100, progress: 40),
@@ -41,33 +42,61 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Все'), findsOneWidget);
+    expect(find.text('Разблокированные'), findsOneWidget);
+    expect(find.text('Заблокированные'), findsOneWidget);
     expect(find.text('100 слов'), findsOneWidget);
     expect(find.text('7 дней подряд'), findsOneWidget);
+    expect(find.text('Изучил 100 слов'), findsOneWidget);
+    expect(find.text('Заходил 7 дней подряд'), findsOneWidget);
+    expect(find.text('+20 монет'), findsOneWidget);
+    expect(find.text('+10 монет'), findsOneWidget);
     expect(find.text('40/100'), findsOneWidget);
-    expect(find.text('✓'), findsOneWidget);
+    // Дата открытия разблокированного достижения.
+    expect(find.textContaining('15.05.2024'), findsOneWidget);
   });
 
-  testWidgets('splits unlocked and in-progress sections', (tester) async {
+  testWidgets('should_filter_unlocked_only', (tester) async {
     await tester.pumpWidget(
       host([
+        item(AchievementType.words100, progress: 40),
         item(AchievementType.streak7, progress: 7, open: true),
-        item(AchievementType.words500, progress: 10),
       ]),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Разблокировано (1)'), findsOneWidget);
-    expect(find.text('В процессе (1)'), findsOneWidget);
+    await tester.tap(find.text('Разблокированные'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('7 дней подряд'), findsOneWidget);
+    expect(find.text('100 слов'), findsNothing);
   });
 
-  testWidgets('renders 30 achievement slots from empty storage', (
-    tester,
-  ) async {
+  testWidgets('should_filter_locked_only', (tester) async {
+    await tester.pumpWidget(
+      host([
+        item(AchievementType.words100, progress: 40),
+        item(AchievementType.streak7, progress: 7, open: true),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Заблокированные'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('100 слов'), findsOneWidget);
+    expect(find.text('7 дней подряд'), findsNothing);
+  });
+
+  testWidgets('should_render_40_slots_from_empty_storage', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           achievementRepositoryProvider.overrideWithValue(
             FakeAchievementRepository(),
+          ),
+          settingsRepositoryProvider.overrideWithValue(
+            FakeSettingsRepository(),
           ),
         ],
         child: const MaterialApp(home: AchievementsScreen()),
@@ -75,23 +104,37 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Разблокировано (0)'), findsOneWidget);
-    expect(find.text('В процессе (30)'), findsOneWidget);
+    final list = tester.widget<ListView>(
+      find.byKey(const Key('achievements-list')),
+    );
+    expect(list.semanticChildCount, 40);
   });
 
-  testWidgets('switches to EN labels when lang=en', (tester) async {
+  testWidgets('should_grey_locked_and_color_unlocked_cards', (tester) async {
     await tester.pumpWidget(
       host([
+        item(AchievementType.words100, progress: 40),
         item(AchievementType.streak7, progress: 7, open: true),
-        item(AchievementType.words500, progress: 10),
-      ], settings: const UserSettings(language: AppLanguage.en)),
+      ]),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Achievements'), findsOneWidget);
-    expect(find.text('Unlocked (1)'), findsOneWidget);
-    expect(find.text('In progress (1)'), findsOneWidget);
-    expect(find.text('7-day streak'), findsOneWidget);
-    expect(find.text('500 words'), findsOneWidget);
+    final scheme = Theme.of(
+      tester.element(find.byKey(const Key('achievement-streak_7'))),
+    ).colorScheme;
+    final unlocked = tester.widget<Container>(
+      find.byKey(const Key('achievement-streak_7')),
+    );
+    final locked = tester.widget<Container>(
+      find.byKey(const Key('achievement-words_100')),
+    );
+    expect(
+      (unlocked.decoration! as BoxDecoration).color,
+      scheme.primaryContainer,
+    );
+    expect(
+      (locked.decoration! as BoxDecoration).color,
+      scheme.surfaceContainer,
+    );
   });
 }

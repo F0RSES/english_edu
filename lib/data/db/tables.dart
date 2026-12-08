@@ -251,6 +251,9 @@ class UserSettingsTable extends Table {
   /// (schema v18, ADR-044).
   TextColumn get avatarPath => text().nullable()();
 
+  /// Режим темы: 'system'/'light'/'dark' (schema v25, ADR-053).
+  TextColumn get themeMode => text().withDefault(const Constant('system'))();
+
   /// Момент последнего изменения, миллисекунды UTC.
   IntColumn get updatedAtUtc => integer()();
 
@@ -643,6 +646,10 @@ class UserWallet extends Table {
   /// Баланс монет; отрицательным быть не может (начисление — AwardCoins).
   IntColumn get coins => integer().withDefault(const Constant(0))();
 
+  /// Всего заработано монет (schema v25, ADR-053): растёт при начислении,
+  /// не уменьшается при тратах. Стартовый бонус — не заработок.
+  IntColumn get totalEarned => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 
@@ -674,4 +681,29 @@ class UserInventory extends Table {
 
   @override
   Set<Column> get primaryKey => {itemId};
+}
+
+/// Журнал завершённых игровых сессий (Phase 57d, ADR-053).
+///
+/// Источник метрик достижений: «Чемпион» (разные gameType), «Полиглот»
+/// (lesson + level b1), «Перфекционист» (cloze + accuracy 100).
+@DataClassName('GameSessionRow')
+class GameSessions extends Table {
+  @override
+  String get tableName => 'game_sessions';
+
+  /// Автоинкремент: сессии только добавляются.
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Тип игры: 'lesson', 'cloze', 'scramble', 'typing' и т.д.
+  TextColumn get gameType => text()();
+
+  /// Момент завершения, миллисекунды UTC.
+  IntColumn get completedAtUtc => integer()();
+
+  /// Точность 0..100, если игра её считает; null — не применимо.
+  IntColumn get accuracyPercent => integer().nullable()();
+
+  /// Уровень CEFR сессии ('b1'), если применимо; null — нет.
+  TextColumn get level => text().nullable()();
 }

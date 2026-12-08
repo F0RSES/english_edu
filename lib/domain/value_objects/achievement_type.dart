@@ -2,6 +2,9 @@
 ///
 /// Ключ ([key]) — то, что лежит в БД. Он не выводится из имени значения: enum
 /// можно переименовать, а данные в базе останутся прежними.
+///
+/// [rewardCoins] — награда монетами при открытии (Phase 57d, ADR-053);
+/// выдаётся один раз, по факту перехода locked → unlocked.
 enum AchievementType {
   /// Семь дней подряд.
   streak7(
@@ -10,6 +13,7 @@ enum AchievementType {
     description: 'Заходил 7 дней подряд',
     icon: '🔥',
     goal: 7,
+    rewardCoins: 10,
   ),
 
   /// Тридцать дней подряд.
@@ -19,6 +23,7 @@ enum AchievementType {
     description: 'Месяц без пропусков',
     icon: '🌟',
     goal: 30,
+    rewardCoins: 30,
   ),
 
   /// Сто дней подряд.
@@ -28,6 +33,7 @@ enum AchievementType {
     description: 'Легенда',
     icon: '👑',
     goal: 100,
+    rewardCoins: 100,
   ),
 
   /// Сто выученных слов.
@@ -37,6 +43,7 @@ enum AchievementType {
     description: 'Изучил 100 слов',
     icon: '📚',
     goal: 100,
+    rewardCoins: 20,
   ),
 
   /// Пятьсот выученных слов.
@@ -46,6 +53,7 @@ enum AchievementType {
     description: 'Половина пути до 1000',
     icon: '📖',
     goal: 500,
+    rewardCoins: 50,
   ),
 
   /// Тысяча выученных слов.
@@ -55,6 +63,7 @@ enum AchievementType {
     description: 'Мастер словаря',
     icon: '🎓',
     goal: 1000,
+    rewardCoins: 100,
   ),
 
   /// Десять верных ответов подряд.
@@ -64,6 +73,7 @@ enum AchievementType {
     description: 'Без ошибок',
     icon: '🎯',
     goal: 10,
+    rewardCoins: 10,
   ),
 
   /// Пятьдесят верных ответов подряд.
@@ -73,6 +83,7 @@ enum AchievementType {
     description: 'Идеальная серия',
     icon: '💎',
     goal: 50,
+    rewardCoins: 30,
   ),
 
   /// Семь выполненных заданий дня подряд.
@@ -82,6 +93,7 @@ enum AchievementType {
     description: 'Неделя челленджей',
     icon: '🏅',
     goal: 7,
+    rewardCoins: 15,
   ),
 
   /// Первый урок завершён.
@@ -91,6 +103,7 @@ enum AchievementType {
     description: 'Начало пути',
     icon: '🌱',
     goal: 1,
+    rewardCoins: 5,
   ),
 
   /// Сто ответов всего.
@@ -100,6 +113,7 @@ enum AchievementType {
     description: 'Сотня позади',
     icon: '💬',
     goal: 100,
+    rewardCoins: 10,
   ),
 
   /// Пятьсот ответов всего.
@@ -109,6 +123,7 @@ enum AchievementType {
     description: 'Полтысячи!',
     icon: '🗣️',
     goal: 500,
+    rewardCoins: 25,
   ),
 
   /// Тысяча ответов всего.
@@ -118,6 +133,7 @@ enum AchievementType {
     description: 'Тысяча слов сказано',
     icon: '🏆',
     goal: 1000,
+    rewardCoins: 50,
   ),
 
   /// Пять тысяч ответов всего.
@@ -127,6 +143,7 @@ enum AchievementType {
     description: 'Неудержимый',
     icon: '⚡',
     goal: 5000,
+    rewardCoins: 100,
   ),
 
   /// Сто верных ответов всего.
@@ -136,6 +153,7 @@ enum AchievementType {
     description: 'Сотня правильных',
     icon: '✅',
     goal: 100,
+    rewardCoins: 10,
   ),
 
   /// Пятьсот верных ответов всего.
@@ -145,6 +163,7 @@ enum AchievementType {
     description: 'Меткий стрелок',
     icon: '🎯',
     goal: 500,
+    rewardCoins: 30,
   ),
 
   /// Четырнадцать дней подряд.
@@ -154,6 +173,7 @@ enum AchievementType {
     description: 'Две недели без пропусков',
     icon: '🔥',
     goal: 14,
+    rewardCoins: 15,
   ),
 
   /// Шестьдесят дней подряд.
@@ -163,6 +183,7 @@ enum AchievementType {
     description: 'Два месяца!',
     icon: '💪',
     goal: 60,
+    rewardCoins: 50,
   ),
 
   /// Год подряд.
@@ -172,6 +193,7 @@ enum AchievementType {
     description: 'Целый год',
     icon: '🏅',
     goal: 365,
+    rewardCoins: 200,
   ),
 
   /// Две тысячи выученных слов.
@@ -181,6 +203,7 @@ enum AchievementType {
     description: 'Две тысячи!',
     icon: '📚',
     goal: 2000,
+    rewardCoins: 150,
   ),
 
   /// Пять тысяч выученных слов.
@@ -190,6 +213,7 @@ enum AchievementType {
     description: 'Полиглот',
     icon: '🌍',
     goal: 5000,
+    rewardCoins: 300,
   ),
 
   /// Сто верных ответов подряд.
@@ -199,6 +223,7 @@ enum AchievementType {
     description: 'Безупречно',
     icon: '💎',
     goal: 100,
+    rewardCoins: 50,
   ),
 
   /// Тридцать челленджей (лучшая серия).
@@ -208,6 +233,7 @@ enum AchievementType {
     description: 'Месяц заданий',
     icon: '🏅',
     goal: 30,
+    rewardCoins: 50,
   ),
 
   /// Тысяча XP заработано.
@@ -217,6 +243,7 @@ enum AchievementType {
     description: 'Первая тысяча опыта',
     icon: '⭐',
     goal: 1000,
+    rewardCoins: 15,
   ),
 
   /// Пять тысяч XP заработано.
@@ -226,6 +253,7 @@ enum AchievementType {
     description: 'Опытный боец',
     icon: '🌟',
     goal: 5000,
+    rewardCoins: 40,
   ),
 
   /// Десять тысяч XP заработано.
@@ -235,6 +263,7 @@ enum AchievementType {
     description: 'Легенда опыта',
     icon: '👑',
     goal: 10000,
+    rewardCoins: 80,
   ),
 
   /// Десять сообщений в чате.
@@ -244,6 +273,7 @@ enum AchievementType {
     description: 'Первый диалог',
     icon: '💬',
     goal: 10,
+    rewardCoins: 5,
   ),
 
   /// Пятьдесят сообщений в чате.
@@ -253,6 +283,7 @@ enum AchievementType {
     description: 'Общительный',
     icon: '🗨️',
     goal: 50,
+    rewardCoins: 15,
   ),
 
   /// Сто сообщений в чате.
@@ -262,6 +293,7 @@ enum AchievementType {
     description: 'Душа компании',
     icon: '🎙️',
     goal: 100,
+    rewardCoins: 30,
   ),
 
   /// Десять заездов Typing Speed.
@@ -271,6 +303,107 @@ enum AchievementType {
     description: 'Быстрые пальцы',
     icon: '⌨️',
     goal: 10,
+    rewardCoins: 15,
+  ),
+
+  /// Первая заработанная монета (Phase 57d).
+  firstCoin(
+    key: 'first_coin',
+    title: 'Первая монета',
+    description: 'Заработал первую монету',
+    icon: '🪙',
+    goal: 1,
+    rewardCoins: 10,
+  ),
+
+  /// Пять покупок в магазине (Phase 57d).
+  shopaholic(
+    key: 'shopaholic',
+    title: 'Шопоголик',
+    description: 'Купил 5 предметов в магазине',
+    icon: '🛍️',
+    goal: 5,
+    rewardCoins: 25,
+  ),
+
+  /// Экипированная рамка аватара (Phase 57d).
+  stylish(
+    key: 'stylish',
+    title: 'Стильный',
+    description: 'Экипировал рамку аватара',
+    icon: '🖼️',
+    goal: 1,
+    rewardCoins: 15,
+  ),
+
+  /// Явный переход на тёмную тему (Phase 57d).
+  darkSide(
+    key: 'dark_side',
+    title: 'Тёмная сторона',
+    description: 'Переключился на тёмную тему',
+    icon: '🌙',
+    goal: 1,
+    rewardCoins: 10,
+  ),
+
+  /// Сессия SRS на уровне B1 (Phase 57d).
+  polyglotB1(
+    key: 'polyglot_b1',
+    title: 'Полиглот',
+    description: 'Прошёл сессию SRS на уровне B1',
+    icon: '🎓',
+    goal: 1,
+    rewardCoins: 30,
+  ),
+
+  /// Typing Speed со 100% точностью (Phase 57d).
+  speedster(
+    key: 'speedster',
+    title: 'Скоростной',
+    description: 'Typing Speed без ошибок',
+    icon: '⚡',
+    goal: 1,
+    rewardCoins: 25,
+  ),
+
+  /// Пятьдесят сообщений Маффину (Phase 57d).
+  muffinFan(
+    key: 'muffin_fan',
+    title: 'Маффин-фанат',
+    description: 'Отправил 50 сообщений в чат',
+    icon: '🧁',
+    goal: 50,
+    rewardCoins: 20,
+  ),
+
+  /// Накоплено 500 монет (Phase 57d).
+  collector(
+    key: 'collector',
+    title: 'Коллекционер',
+    description: 'Накопил 500 монет',
+    icon: '💰',
+    goal: 500,
+    rewardCoins: 50,
+  ),
+
+  /// Cloze Test без ошибок (Phase 57d).
+  perfectionist(
+    key: 'perfectionist',
+    title: 'Перфекционист',
+    description: 'Cloze Test без ошибок',
+    icon: '🎯',
+    goal: 1,
+    rewardCoins: 25,
+  ),
+
+  /// Все 12 игр пройдены хотя бы раз (Phase 57d).
+  champion(
+    key: 'champion',
+    title: 'Чемпион',
+    description: 'Прошёл все 12 игр',
+    icon: '🏆',
+    goal: 12,
+    rewardCoins: 100,
   );
 
   const AchievementType({
@@ -279,6 +412,7 @@ enum AchievementType {
     required this.description,
     required this.icon,
     required this.goal,
+    required this.rewardCoins,
   });
 
   /// Ключ в БД.
@@ -295,6 +429,9 @@ enum AchievementType {
 
   /// Порог метрики, при котором достижение открывается.
   final int goal;
+
+  /// Награда монетами при открытии; выдаётся один раз (ADR-053).
+  final int rewardCoins;
 
   /// Восстанавливает тип по ключу из БД; null — ключ неизвестен.
   ///

@@ -18,6 +18,7 @@ import 'package:english_edu/data/repositories/drift_chat_session_repository.dart
 import 'package:english_edu/data/repositories/drift_cloze_task_repository.dart';
 import 'package:english_edu/data/repositories/drift_daily_challenge_repository.dart';
 import 'package:english_edu/data/repositories/drift_frozen_days_repository.dart';
+import 'package:english_edu/data/repositories/drift_game_session_repository.dart';
 import 'package:english_edu/data/repositories/drift_inventory_repository.dart';
 import 'package:english_edu/data/repositories/drift_phrase_repository.dart';
 import 'package:english_edu/data/repositories/drift_progress_repository.dart';
@@ -49,6 +50,7 @@ import 'package:english_edu/domain/repositories/chat_session_repository.dart';
 import 'package:english_edu/domain/repositories/cloze_task_repository.dart';
 import 'package:english_edu/domain/repositories/daily_challenge_repository.dart';
 import 'package:english_edu/domain/repositories/frozen_days_repository.dart';
+import 'package:english_edu/domain/repositories/game_session_repository.dart';
 import 'package:english_edu/domain/repositories/inventory_repository.dart';
 import 'package:english_edu/domain/repositories/phrase_repository.dart';
 import 'package:english_edu/domain/repositories/progress_repository.dart';
@@ -415,6 +417,11 @@ final inventoryRepositoryProvider = Provider<InventoryRepository>(
     ref.watch(appDatabaseProvider),
     clock: ref.watch(clockProvider),
   ),
+);
+
+/// Журнал игровых сессий для достижений (Phase 57d, ADR-053).
+final gameSessionRepositoryProvider = Provider<GameSessionRepository>(
+  (ref) => DriftGameSessionRepository(ref.watch(appDatabaseProvider)),
 );
 
 /// Покупка предмета магазина: проверка, списание, запись.
@@ -935,7 +942,7 @@ final achievementRepositoryProvider = Provider<AchievementRepository>(
   (ref) => DriftAchievementRepository(ref.watch(appDatabaseProvider)),
 );
 
-/// Пересчёт достижений после ответа или награды (ADR-035).
+/// Пересчёт достижений после ответа или награды (ADR-035, ADR-053).
 final checkAchievementsProvider = Provider<CheckAchievements>(
   (ref) => CheckAchievements(
     achievements: ref.watch(achievementRepositoryProvider),
@@ -946,6 +953,11 @@ final checkAchievementsProvider = Provider<CheckAchievements>(
     reviewLogs: ref.watch(reviewLogRepositoryProvider),
     chat: ref.watch(chatRepositoryProvider),
     typing: ref.watch(typingRecordRepositoryProvider),
+    wallet: ref.watch(walletRepositoryProvider),
+    inventory: ref.watch(inventoryRepositoryProvider),
+    gameSessions: ref.watch(gameSessionRepositoryProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    awardCoins: ref.watch(awardCoinsProvider),
     clock: ref.watch(clockProvider),
   ),
 );
@@ -953,7 +965,7 @@ final checkAchievementsProvider = Provider<CheckAchievements>(
 /// Достижения как async-данные экрана: всегда все типы (ADR-035, Phase 30a).
 ///
 /// БД хранит только достижения с ненулевым прогрессом; недостающие
-/// дополняются нулевыми в памяти, чтобы UI показывал «N/30» и заблокированные
+/// дополняются нулевыми в памяти, чтобы UI показывал «N/40» и заблокированные
 /// карточки, а не «0/0» на пустой базе. Один запрос + мерж в памяти, без N+1.
 final achievementsProvider = FutureProvider<List<Achievement>>((ref) async {
   final stored = await ref.watch(achievementRepositoryProvider).getAll();

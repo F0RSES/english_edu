@@ -612,6 +612,7 @@ void main() {
     expect(await db.select(db.chatMessages).get(), isEmpty);
     expect(await db.select(db.wordTranslations).get(), isEmpty);
     expect(await db.select(db.userInventory).get(), isEmpty);
+    expect(await db.select(db.gameSessions).get(), isEmpty);
     // Кошелёк создаётся со стартовым бонусом (Phase 57a, ADR-050).
     final wallet = (await db.select(db.userWallet).get()).single;
     expect(wallet.id, 1);
@@ -995,5 +996,37 @@ void main() {
     expect(row.itemId, 'frame_gold');
     expect(row.isEquipped, isFalse);
     expect(row.purchasedAtUtc, _nowMs);
+  });
+
+  test('migration v24 to v25 adds economy columns and game sessions', () async {
+    final dir = Directory.systemTemp.createTempSync(
+      'english_edu_migration_v25',
+    );
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/app.sqlite');
+
+    // v24 = текущая схема без колонок и таблицы v25.
+    final v24 = AppDatabase.forTesting(NativeDatabase(file));
+    await v24.customStatement('DROP TABLE game_sessions');
+    await v24.customStatement(
+      'ALTER TABLE user_wallet DROP COLUMN total_earned',
+    );
+    await v24.customStatement(
+      'ALTER TABLE user_settings DROP COLUMN theme_mode',
+    );
+    await v24.customStatement('PRAGMA user_version = 24');
+    await v24.close();
+
+    final v25 = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(v25.close);
+
+    expect(await v25.select(v25.gameSessions).get(), isEmpty);
+    final wallet = (await v25.select(v25.userWallet).get()).single;
+    // Заработок существующих пользователей оценён по балансу.
+    expect(wallet.totalEarned, wallet.coins);
+    final info = await v25
+        .customSelect("PRAGMA table_info('user_settings')")
+        .get();
+    expect(info.any((row) => row.read<String>('name') == 'theme_mode'), isTrue);
   });
 }

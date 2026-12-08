@@ -6,6 +6,7 @@ import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/theme/app_colors.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/error_hunter_task.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:english_edu/presentation/widgets/ai_word_helper.dart';
 import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
 import 'package:flutter/material.dart';
@@ -113,6 +114,8 @@ class _ErrorHunterScreenState extends ConsumerState<ErrorHunterScreen> {
       return;
     }
     setState(() => _solved = true);
+    unawaited(recordGameSession(ref, gameType: 'errorHunter'));
+    unawaited(checkAndShowAchievements(context, ref));
   }
 
   @override

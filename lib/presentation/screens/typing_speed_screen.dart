@@ -7,6 +7,7 @@ import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/typing_record.dart';
 import 'package:english_edu/domain/value_objects/typing_result.dart';
 import 'package:english_edu/domain/value_objects/typing_session.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:english_edu/presentation/screens/typing_results_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -164,6 +165,16 @@ class _TypingSpeedScreenState extends ConsumerState<TypingSpeedScreen> {
         durationSeconds: _watch.elapsed.inSeconds,
       );
       ref.invalidate(bestTypingRecordProvider);
+      unawaited(
+        recordGameSession(
+          ref,
+          gameType: 'typing',
+          accuracyPercent: record.accuracyPercent,
+        ),
+      );
+      if (mounted) {
+        unawaited(checkAndShowAchievements(context, ref));
+      }
     } on Object {
       if (mounted) {
         setState(() => _finishing = false);

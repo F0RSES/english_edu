@@ -2205,6 +2205,18 @@ class $UserSettingsTableTable extends UserSettingsTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _themeModeMeta = const VerificationMeta(
+    'themeMode',
+  );
+  @override
+  late final GeneratedColumn<String> themeMode = GeneratedColumn<String>(
+    'theme_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('system'),
+  );
   static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
     'updatedAtUtc',
   );
@@ -2231,6 +2243,7 @@ class $UserSettingsTableTable extends UserSettingsTable
     language,
     nickname,
     avatarPath,
+    themeMode,
     updatedAtUtc,
   ];
   @override
@@ -2341,6 +2354,12 @@ class $UserSettingsTableTable extends UserSettingsTable
         avatarPath.isAcceptableOrUnknown(data['avatar_path']!, _avatarPathMeta),
       );
     }
+    if (data.containsKey('theme_mode')) {
+      context.handle(
+        _themeModeMeta,
+        themeMode.isAcceptableOrUnknown(data['theme_mode']!, _themeModeMeta),
+      );
+    }
     if (data.containsKey('updated_at_utc')) {
       context.handle(
         _updatedAtUtcMeta,
@@ -2413,6 +2432,10 @@ class $UserSettingsTableTable extends UserSettingsTable
         DriftSqlType.string,
         data['${effectivePrefix}avatar_path'],
       ),
+      themeMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_mode'],
+      )!,
       updatedAtUtc: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}updated_at_utc'],
@@ -2471,6 +2494,9 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
   /// (schema v18, ADR-044).
   final String? avatarPath;
 
+  /// Режим темы: 'system'/'light'/'dark' (schema v25, ADR-053).
+  final String themeMode;
+
   /// Момент последнего изменения, миллисекунды UTC.
   final int updatedAtUtc;
   const UserSettingsRow({
@@ -2487,6 +2513,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     required this.language,
     this.nickname,
     this.avatarPath,
+    required this.themeMode,
     required this.updatedAtUtc,
   });
   @override
@@ -2509,6 +2536,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     if (!nullToAbsent || avatarPath != null) {
       map['avatar_path'] = Variable<String>(avatarPath);
     }
+    map['theme_mode'] = Variable<String>(themeMode);
     map['updated_at_utc'] = Variable<int>(updatedAtUtc);
     return map;
   }
@@ -2532,6 +2560,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       avatarPath: avatarPath == null && nullToAbsent
           ? const Value.absent()
           : Value(avatarPath),
+      themeMode: Value(themeMode),
       updatedAtUtc: Value(updatedAtUtc),
     );
   }
@@ -2555,6 +2584,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       language: serializer.fromJson<String>(json['language']),
       nickname: serializer.fromJson<String?>(json['nickname']),
       avatarPath: serializer.fromJson<String?>(json['avatarPath']),
+      themeMode: serializer.fromJson<String>(json['themeMode']),
       updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
     );
   }
@@ -2575,6 +2605,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       'language': serializer.toJson<String>(language),
       'nickname': serializer.toJson<String?>(nickname),
       'avatarPath': serializer.toJson<String?>(avatarPath),
+      'themeMode': serializer.toJson<String>(themeMode),
       'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
     };
   }
@@ -2593,6 +2624,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     String? language,
     Value<String?> nickname = const Value.absent(),
     Value<String?> avatarPath = const Value.absent(),
+    String? themeMode,
     int? updatedAtUtc,
   }) => UserSettingsRow(
     id: id ?? this.id,
@@ -2608,6 +2640,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     language: language ?? this.language,
     nickname: nickname.present ? nickname.value : this.nickname,
     avatarPath: avatarPath.present ? avatarPath.value : this.avatarPath,
+    themeMode: themeMode ?? this.themeMode,
     updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
   );
   UserSettingsRow copyWithCompanion(UserSettingsTableCompanion data) {
@@ -2641,6 +2674,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       avatarPath: data.avatarPath.present
           ? data.avatarPath.value
           : this.avatarPath,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
       updatedAtUtc: data.updatedAtUtc.present
           ? data.updatedAtUtc.value
           : this.updatedAtUtc,
@@ -2663,6 +2697,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
           ..write('language: $language, ')
           ..write('nickname: $nickname, ')
           ..write('avatarPath: $avatarPath, ')
+          ..write('themeMode: $themeMode, ')
           ..write('updatedAtUtc: $updatedAtUtc')
           ..write(')'))
         .toString();
@@ -2683,6 +2718,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     language,
     nickname,
     avatarPath,
+    themeMode,
     updatedAtUtc,
   );
   @override
@@ -2702,6 +2738,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
           other.language == this.language &&
           other.nickname == this.nickname &&
           other.avatarPath == this.avatarPath &&
+          other.themeMode == this.themeMode &&
           other.updatedAtUtc == this.updatedAtUtc);
 }
 
@@ -2719,6 +2756,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
   final Value<String> language;
   final Value<String?> nickname;
   final Value<String?> avatarPath;
+  final Value<String> themeMode;
   final Value<int> updatedAtUtc;
   const UserSettingsTableCompanion({
     this.id = const Value.absent(),
@@ -2734,6 +2772,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     this.language = const Value.absent(),
     this.nickname = const Value.absent(),
     this.avatarPath = const Value.absent(),
+    this.themeMode = const Value.absent(),
     this.updatedAtUtc = const Value.absent(),
   });
   UserSettingsTableCompanion.insert({
@@ -2750,6 +2789,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     this.language = const Value.absent(),
     this.nickname = const Value.absent(),
     this.avatarPath = const Value.absent(),
+    this.themeMode = const Value.absent(),
     required int updatedAtUtc,
   }) : updatedAtUtc = Value(updatedAtUtc);
   static Insertable<UserSettingsRow> custom({
@@ -2766,6 +2806,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     Expression<String>? language,
     Expression<String>? nickname,
     Expression<String>? avatarPath,
+    Expression<String>? themeMode,
     Expression<int>? updatedAtUtc,
   }) {
     return RawValuesInsertable({
@@ -2782,6 +2823,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
       if (language != null) 'language': language,
       if (nickname != null) 'nickname': nickname,
       if (avatarPath != null) 'avatar_path': avatarPath,
+      if (themeMode != null) 'theme_mode': themeMode,
       if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
     });
   }
@@ -2800,6 +2842,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     Value<String>? language,
     Value<String?>? nickname,
     Value<String?>? avatarPath,
+    Value<String>? themeMode,
     Value<int>? updatedAtUtc,
   }) {
     return UserSettingsTableCompanion(
@@ -2816,6 +2859,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
       language: language ?? this.language,
       nickname: nickname ?? this.nickname,
       avatarPath: avatarPath ?? this.avatarPath,
+      themeMode: themeMode ?? this.themeMode,
       updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
     );
   }
@@ -2862,6 +2906,9 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     if (avatarPath.present) {
       map['avatar_path'] = Variable<String>(avatarPath.value);
     }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(themeMode.value);
+    }
     if (updatedAtUtc.present) {
       map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
     }
@@ -2884,6 +2931,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
           ..write('language: $language, ')
           ..write('nickname: $nickname, ')
           ..write('avatarPath: $avatarPath, ')
+          ..write('themeMode: $themeMode, ')
           ..write('updatedAtUtc: $updatedAtUtc')
           ..write(')'))
         .toString();
@@ -8547,8 +8595,20 @@ class $UserWalletTable extends UserWallet
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _totalEarnedMeta = const VerificationMeta(
+    'totalEarned',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, coins];
+  late final GeneratedColumn<int> totalEarned = GeneratedColumn<int>(
+    'total_earned',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, coins, totalEarned];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8570,6 +8630,15 @@ class $UserWalletTable extends UserWallet
         coins.isAcceptableOrUnknown(data['coins']!, _coinsMeta),
       );
     }
+    if (data.containsKey('total_earned')) {
+      context.handle(
+        _totalEarnedMeta,
+        totalEarned.isAcceptableOrUnknown(
+          data['total_earned']!,
+          _totalEarnedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -8587,6 +8656,10 @@ class $UserWalletTable extends UserWallet
         DriftSqlType.int,
         data['${effectivePrefix}coins'],
       )!,
+      totalEarned: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_earned'],
+      )!,
     );
   }
 
@@ -8602,17 +8675,30 @@ class UserWalletRow extends DataClass implements Insertable<UserWalletRow> {
 
   /// Баланс монет; отрицательным быть не может (начисление — AwardCoins).
   final int coins;
-  const UserWalletRow({required this.id, required this.coins});
+
+  /// Всего заработано монет (schema v25, ADR-053): растёт при начислении,
+  /// не уменьшается при тратах. Стартовый бонус — не заработок.
+  final int totalEarned;
+  const UserWalletRow({
+    required this.id,
+    required this.coins,
+    required this.totalEarned,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['coins'] = Variable<int>(coins);
+    map['total_earned'] = Variable<int>(totalEarned);
     return map;
   }
 
   UserWalletCompanion toCompanion(bool nullToAbsent) {
-    return UserWalletCompanion(id: Value(id), coins: Value(coins));
+    return UserWalletCompanion(
+      id: Value(id),
+      coins: Value(coins),
+      totalEarned: Value(totalEarned),
+    );
   }
 
   factory UserWalletRow.fromJson(
@@ -8623,6 +8709,7 @@ class UserWalletRow extends DataClass implements Insertable<UserWalletRow> {
     return UserWalletRow(
       id: serializer.fromJson<int>(json['id']),
       coins: serializer.fromJson<int>(json['coins']),
+      totalEarned: serializer.fromJson<int>(json['totalEarned']),
     );
   }
   @override
@@ -8631,15 +8718,23 @@ class UserWalletRow extends DataClass implements Insertable<UserWalletRow> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'coins': serializer.toJson<int>(coins),
+      'totalEarned': serializer.toJson<int>(totalEarned),
     };
   }
 
-  UserWalletRow copyWith({int? id, int? coins}) =>
-      UserWalletRow(id: id ?? this.id, coins: coins ?? this.coins);
+  UserWalletRow copyWith({int? id, int? coins, int? totalEarned}) =>
+      UserWalletRow(
+        id: id ?? this.id,
+        coins: coins ?? this.coins,
+        totalEarned: totalEarned ?? this.totalEarned,
+      );
   UserWalletRow copyWithCompanion(UserWalletCompanion data) {
     return UserWalletRow(
       id: data.id.present ? data.id.value : this.id,
       coins: data.coins.present ? data.coins.value : this.coins,
+      totalEarned: data.totalEarned.present
+          ? data.totalEarned.value
+          : this.totalEarned,
     );
   }
 
@@ -8647,44 +8742,59 @@ class UserWalletRow extends DataClass implements Insertable<UserWalletRow> {
   String toString() {
     return (StringBuffer('UserWalletRow(')
           ..write('id: $id, ')
-          ..write('coins: $coins')
+          ..write('coins: $coins, ')
+          ..write('totalEarned: $totalEarned')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, coins);
+  int get hashCode => Object.hash(id, coins, totalEarned);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is UserWalletRow &&
           other.id == this.id &&
-          other.coins == this.coins);
+          other.coins == this.coins &&
+          other.totalEarned == this.totalEarned);
 }
 
 class UserWalletCompanion extends UpdateCompanion<UserWalletRow> {
   final Value<int> id;
   final Value<int> coins;
+  final Value<int> totalEarned;
   const UserWalletCompanion({
     this.id = const Value.absent(),
     this.coins = const Value.absent(),
+    this.totalEarned = const Value.absent(),
   });
   UserWalletCompanion.insert({
     this.id = const Value.absent(),
     this.coins = const Value.absent(),
+    this.totalEarned = const Value.absent(),
   });
   static Insertable<UserWalletRow> custom({
     Expression<int>? id,
     Expression<int>? coins,
+    Expression<int>? totalEarned,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (coins != null) 'coins': coins,
+      if (totalEarned != null) 'total_earned': totalEarned,
     });
   }
 
-  UserWalletCompanion copyWith({Value<int>? id, Value<int>? coins}) {
-    return UserWalletCompanion(id: id ?? this.id, coins: coins ?? this.coins);
+  UserWalletCompanion copyWith({
+    Value<int>? id,
+    Value<int>? coins,
+    Value<int>? totalEarned,
+  }) {
+    return UserWalletCompanion(
+      id: id ?? this.id,
+      coins: coins ?? this.coins,
+      totalEarned: totalEarned ?? this.totalEarned,
+    );
   }
 
   @override
@@ -8696,6 +8806,9 @@ class UserWalletCompanion extends UpdateCompanion<UserWalletRow> {
     if (coins.present) {
       map['coins'] = Variable<int>(coins.value);
     }
+    if (totalEarned.present) {
+      map['total_earned'] = Variable<int>(totalEarned.value);
+    }
     return map;
   }
 
@@ -8703,7 +8816,8 @@ class UserWalletCompanion extends UpdateCompanion<UserWalletRow> {
   String toString() {
     return (StringBuffer('UserWalletCompanion(')
           ..write('id: $id, ')
-          ..write('coins: $coins')
+          ..write('coins: $coins, ')
+          ..write('totalEarned: $totalEarned')
           ..write(')'))
         .toString();
   }
@@ -8990,6 +9104,380 @@ class UserInventoryCompanion extends UpdateCompanion<UserInventoryRow> {
   }
 }
 
+class $GameSessionsTable extends GameSessions
+    with TableInfo<$GameSessionsTable, GameSessionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GameSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _gameTypeMeta = const VerificationMeta(
+    'gameType',
+  );
+  @override
+  late final GeneratedColumn<String> gameType = GeneratedColumn<String>(
+    'game_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedAtUtcMeta = const VerificationMeta(
+    'completedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> completedAtUtc = GeneratedColumn<int>(
+    'completed_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _accuracyPercentMeta = const VerificationMeta(
+    'accuracyPercent',
+  );
+  @override
+  late final GeneratedColumn<int> accuracyPercent = GeneratedColumn<int>(
+    'accuracy_percent',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<String> level = GeneratedColumn<String>(
+    'level',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    gameType,
+    completedAtUtc,
+    accuracyPercent,
+    level,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'game_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GameSessionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('game_type')) {
+      context.handle(
+        _gameTypeMeta,
+        gameType.isAcceptableOrUnknown(data['game_type']!, _gameTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gameTypeMeta);
+    }
+    if (data.containsKey('completed_at_utc')) {
+      context.handle(
+        _completedAtUtcMeta,
+        completedAtUtc.isAcceptableOrUnknown(
+          data['completed_at_utc']!,
+          _completedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_completedAtUtcMeta);
+    }
+    if (data.containsKey('accuracy_percent')) {
+      context.handle(
+        _accuracyPercentMeta,
+        accuracyPercent.isAcceptableOrUnknown(
+          data['accuracy_percent']!,
+          _accuracyPercentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GameSessionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GameSessionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      gameType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}game_type'],
+      )!,
+      completedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completed_at_utc'],
+      )!,
+      accuracyPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}accuracy_percent'],
+      ),
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}level'],
+      ),
+    );
+  }
+
+  @override
+  $GameSessionsTable createAlias(String alias) {
+    return $GameSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class GameSessionRow extends DataClass implements Insertable<GameSessionRow> {
+  /// Автоинкремент: сессии только добавляются.
+  final int id;
+
+  /// Тип игры: 'lesson', 'cloze', 'scramble', 'typing' и т.д.
+  final String gameType;
+
+  /// Момент завершения, миллисекунды UTC.
+  final int completedAtUtc;
+
+  /// Точность 0..100, если игра её считает; null — не применимо.
+  final int? accuracyPercent;
+
+  /// Уровень CEFR сессии ('b1'), если применимо; null — нет.
+  final String? level;
+  const GameSessionRow({
+    required this.id,
+    required this.gameType,
+    required this.completedAtUtc,
+    this.accuracyPercent,
+    this.level,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['game_type'] = Variable<String>(gameType);
+    map['completed_at_utc'] = Variable<int>(completedAtUtc);
+    if (!nullToAbsent || accuracyPercent != null) {
+      map['accuracy_percent'] = Variable<int>(accuracyPercent);
+    }
+    if (!nullToAbsent || level != null) {
+      map['level'] = Variable<String>(level);
+    }
+    return map;
+  }
+
+  GameSessionsCompanion toCompanion(bool nullToAbsent) {
+    return GameSessionsCompanion(
+      id: Value(id),
+      gameType: Value(gameType),
+      completedAtUtc: Value(completedAtUtc),
+      accuracyPercent: accuracyPercent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accuracyPercent),
+      level: level == null && nullToAbsent
+          ? const Value.absent()
+          : Value(level),
+    );
+  }
+
+  factory GameSessionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GameSessionRow(
+      id: serializer.fromJson<int>(json['id']),
+      gameType: serializer.fromJson<String>(json['gameType']),
+      completedAtUtc: serializer.fromJson<int>(json['completedAtUtc']),
+      accuracyPercent: serializer.fromJson<int?>(json['accuracyPercent']),
+      level: serializer.fromJson<String?>(json['level']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'gameType': serializer.toJson<String>(gameType),
+      'completedAtUtc': serializer.toJson<int>(completedAtUtc),
+      'accuracyPercent': serializer.toJson<int?>(accuracyPercent),
+      'level': serializer.toJson<String?>(level),
+    };
+  }
+
+  GameSessionRow copyWith({
+    int? id,
+    String? gameType,
+    int? completedAtUtc,
+    Value<int?> accuracyPercent = const Value.absent(),
+    Value<String?> level = const Value.absent(),
+  }) => GameSessionRow(
+    id: id ?? this.id,
+    gameType: gameType ?? this.gameType,
+    completedAtUtc: completedAtUtc ?? this.completedAtUtc,
+    accuracyPercent: accuracyPercent.present
+        ? accuracyPercent.value
+        : this.accuracyPercent,
+    level: level.present ? level.value : this.level,
+  );
+  GameSessionRow copyWithCompanion(GameSessionsCompanion data) {
+    return GameSessionRow(
+      id: data.id.present ? data.id.value : this.id,
+      gameType: data.gameType.present ? data.gameType.value : this.gameType,
+      completedAtUtc: data.completedAtUtc.present
+          ? data.completedAtUtc.value
+          : this.completedAtUtc,
+      accuracyPercent: data.accuracyPercent.present
+          ? data.accuracyPercent.value
+          : this.accuracyPercent,
+      level: data.level.present ? data.level.value : this.level,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GameSessionRow(')
+          ..write('id: $id, ')
+          ..write('gameType: $gameType, ')
+          ..write('completedAtUtc: $completedAtUtc, ')
+          ..write('accuracyPercent: $accuracyPercent, ')
+          ..write('level: $level')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, gameType, completedAtUtc, accuracyPercent, level);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GameSessionRow &&
+          other.id == this.id &&
+          other.gameType == this.gameType &&
+          other.completedAtUtc == this.completedAtUtc &&
+          other.accuracyPercent == this.accuracyPercent &&
+          other.level == this.level);
+}
+
+class GameSessionsCompanion extends UpdateCompanion<GameSessionRow> {
+  final Value<int> id;
+  final Value<String> gameType;
+  final Value<int> completedAtUtc;
+  final Value<int?> accuracyPercent;
+  final Value<String?> level;
+  const GameSessionsCompanion({
+    this.id = const Value.absent(),
+    this.gameType = const Value.absent(),
+    this.completedAtUtc = const Value.absent(),
+    this.accuracyPercent = const Value.absent(),
+    this.level = const Value.absent(),
+  });
+  GameSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String gameType,
+    required int completedAtUtc,
+    this.accuracyPercent = const Value.absent(),
+    this.level = const Value.absent(),
+  }) : gameType = Value(gameType),
+       completedAtUtc = Value(completedAtUtc);
+  static Insertable<GameSessionRow> custom({
+    Expression<int>? id,
+    Expression<String>? gameType,
+    Expression<int>? completedAtUtc,
+    Expression<int>? accuracyPercent,
+    Expression<String>? level,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (gameType != null) 'game_type': gameType,
+      if (completedAtUtc != null) 'completed_at_utc': completedAtUtc,
+      if (accuracyPercent != null) 'accuracy_percent': accuracyPercent,
+      if (level != null) 'level': level,
+    });
+  }
+
+  GameSessionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? gameType,
+    Value<int>? completedAtUtc,
+    Value<int?>? accuracyPercent,
+    Value<String?>? level,
+  }) {
+    return GameSessionsCompanion(
+      id: id ?? this.id,
+      gameType: gameType ?? this.gameType,
+      completedAtUtc: completedAtUtc ?? this.completedAtUtc,
+      accuracyPercent: accuracyPercent ?? this.accuracyPercent,
+      level: level ?? this.level,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (gameType.present) {
+      map['game_type'] = Variable<String>(gameType.value);
+    }
+    if (completedAtUtc.present) {
+      map['completed_at_utc'] = Variable<int>(completedAtUtc.value);
+    }
+    if (accuracyPercent.present) {
+      map['accuracy_percent'] = Variable<int>(accuracyPercent.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<String>(level.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GameSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('gameType: $gameType, ')
+          ..write('completedAtUtc: $completedAtUtc, ')
+          ..write('accuracyPercent: $accuracyPercent, ')
+          ..write('level: $level')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9023,6 +9511,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AppMetaTable appMeta = $AppMetaTable(this);
   late final $UserWalletTable userWallet = $UserWalletTable(this);
   late final $UserInventoryTable userInventory = $UserInventoryTable(this);
+  late final $GameSessionsTable gameSessions = $GameSessionsTable(this);
   late final Index idxWordsTerm = Index(
     'idx_words_term',
     'CREATE INDEX idx_words_term ON words (term)',
@@ -9077,6 +9566,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appMeta,
     userWallet,
     userInventory,
+    gameSessions,
     idxWordsTerm,
     idxWordProgressDue,
     idxWordProgressStatus,
@@ -10497,6 +10987,7 @@ typedef $$UserSettingsTableTableCreateCompanionBuilder =
       Value<String> language,
       Value<String?> nickname,
       Value<String?> avatarPath,
+      Value<String> themeMode,
       required int updatedAtUtc,
     });
 typedef $$UserSettingsTableTableUpdateCompanionBuilder =
@@ -10514,6 +11005,7 @@ typedef $$UserSettingsTableTableUpdateCompanionBuilder =
       Value<String> language,
       Value<String?> nickname,
       Value<String?> avatarPath,
+      Value<String> themeMode,
       Value<int> updatedAtUtc,
     });
 
@@ -10588,6 +11080,11 @@ class $$UserSettingsTableTableFilterComposer
 
   ColumnFilters<String> get avatarPath => $composableBuilder(
     column: $table.avatarPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10671,6 +11168,11 @@ class $$UserSettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
     column: $table.updatedAtUtc,
     builder: (column) => ColumnOrderings(column),
@@ -10741,6 +11243,9 @@ class $$UserSettingsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
+
   GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
     column: $table.updatedAtUtc,
     builder: (column) => column,
@@ -10800,6 +11305,7 @@ class $$UserSettingsTableTableTableManager
                 Value<String> language = const Value.absent(),
                 Value<String?> nickname = const Value.absent(),
                 Value<String?> avatarPath = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
                 Value<int> updatedAtUtc = const Value.absent(),
               }) => UserSettingsTableCompanion(
                 id: id,
@@ -10815,6 +11321,7 @@ class $$UserSettingsTableTableTableManager
                 language: language,
                 nickname: nickname,
                 avatarPath: avatarPath,
+                themeMode: themeMode,
                 updatedAtUtc: updatedAtUtc,
               ),
           createCompanionCallback:
@@ -10832,6 +11339,7 @@ class $$UserSettingsTableTableTableManager
                 Value<String> language = const Value.absent(),
                 Value<String?> nickname = const Value.absent(),
                 Value<String?> avatarPath = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
                 required int updatedAtUtc,
               }) => UserSettingsTableCompanion.insert(
                 id: id,
@@ -10847,6 +11355,7 @@ class $$UserSettingsTableTableTableManager
                 language: language,
                 nickname: nickname,
                 avatarPath: avatarPath,
+                themeMode: themeMode,
                 updatedAtUtc: updatedAtUtc,
               ),
           withReferenceMapper: (p0) => p0
@@ -14429,10 +14938,12 @@ typedef $$AppMetaTableProcessedTableManager =
 typedef $$UserWalletTableCreateCompanionBuilder = UserWalletCompanion Function({
   Value<int> id,
   Value<int> coins,
+  Value<int> totalEarned,
 });
 typedef $$UserWalletTableUpdateCompanionBuilder = UserWalletCompanion Function({
   Value<int> id,
   Value<int> coins,
+  Value<int> totalEarned,
 });
 
 class $$UserWalletTableFilterComposer
@@ -14451,6 +14962,11 @@ class $$UserWalletTableFilterComposer
 
   ColumnFilters<int> get coins => $composableBuilder(
     column: $table.coins,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalEarned => $composableBuilder(
+    column: $table.totalEarned,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -14473,6 +14989,11 @@ class $$UserWalletTableOrderingComposer
     column: $table.coins,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get totalEarned => $composableBuilder(
+    column: $table.totalEarned,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserWalletTableAnnotationComposer
@@ -14489,6 +15010,11 @@ class $$UserWalletTableAnnotationComposer
 
   GeneratedColumn<int> get coins =>
       $composableBuilder(column: $table.coins, builder: (column) => column);
+
+  GeneratedColumn<int> get totalEarned => $composableBuilder(
+    column: $table.totalEarned,
+    builder: (column) => column,
+  );
 }
 
 class $$UserWalletTableTableManager
@@ -14520,14 +15046,26 @@ class $$UserWalletTableTableManager
               $$UserWalletTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$UserWalletTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<int> coins = const Value.absent(),
-          }) => UserWalletCompanion(id: id, coins: coins),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<int> coins = const Value.absent(),
-          }) => UserWalletCompanion.insert(id: id, coins: coins),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> coins = const Value.absent(),
+                Value<int> totalEarned = const Value.absent(),
+              }) => UserWalletCompanion(
+                id: id,
+                coins: coins,
+                totalEarned: totalEarned,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> coins = const Value.absent(),
+                Value<int> totalEarned = const Value.absent(),
+              }) => UserWalletCompanion.insert(
+                id: id,
+                coins: coins,
+                totalEarned: totalEarned,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
@@ -14741,6 +15279,213 @@ typedef $$UserInventoryTableProcessedTableManager =
       UserInventoryRow,
       PrefetchHooks Function()
     >;
+typedef $$GameSessionsTableCreateCompanionBuilder =
+    GameSessionsCompanion Function({
+      Value<int> id,
+      required String gameType,
+      required int completedAtUtc,
+      Value<int?> accuracyPercent,
+      Value<String?> level,
+    });
+typedef $$GameSessionsTableUpdateCompanionBuilder =
+    GameSessionsCompanion Function({
+      Value<int> id,
+      Value<String> gameType,
+      Value<int> completedAtUtc,
+      Value<int?> accuracyPercent,
+      Value<String?> level,
+    });
+
+class $$GameSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $GameSessionsTable> {
+  $$GameSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gameType => $composableBuilder(
+    column: $table.gameType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get completedAtUtc => $composableBuilder(
+    column: $table.completedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get accuracyPercent => $composableBuilder(
+    column: $table.accuracyPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GameSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GameSessionsTable> {
+  $$GameSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gameType => $composableBuilder(
+    column: $table.gameType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get completedAtUtc => $composableBuilder(
+    column: $table.completedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get accuracyPercent => $composableBuilder(
+    column: $table.accuracyPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GameSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GameSessionsTable> {
+  $$GameSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get gameType =>
+      $composableBuilder(column: $table.gameType, builder: (column) => column);
+
+  GeneratedColumn<int> get completedAtUtc => $composableBuilder(
+    column: $table.completedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get accuracyPercent => $composableBuilder(
+    column: $table.accuracyPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+}
+
+class $$GameSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GameSessionsTable,
+          GameSessionRow,
+          $$GameSessionsTableFilterComposer,
+          $$GameSessionsTableOrderingComposer,
+          $$GameSessionsTableAnnotationComposer,
+          $$GameSessionsTableCreateCompanionBuilder,
+          $$GameSessionsTableUpdateCompanionBuilder,
+          (
+            GameSessionRow,
+            BaseReferences<_$AppDatabase, $GameSessionsTable, GameSessionRow>,
+          ),
+          GameSessionRow,
+          PrefetchHooks Function()
+        > {
+  $$GameSessionsTableTableManager(_$AppDatabase db, $GameSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GameSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GameSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GameSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> gameType = const Value.absent(),
+                Value<int> completedAtUtc = const Value.absent(),
+                Value<int?> accuracyPercent = const Value.absent(),
+                Value<String?> level = const Value.absent(),
+              }) => GameSessionsCompanion(
+                id: id,
+                gameType: gameType,
+                completedAtUtc: completedAtUtc,
+                accuracyPercent: accuracyPercent,
+                level: level,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String gameType,
+                required int completedAtUtc,
+                Value<int?> accuracyPercent = const Value.absent(),
+                Value<String?> level = const Value.absent(),
+              }) => GameSessionsCompanion.insert(
+                id: id,
+                gameType: gameType,
+                completedAtUtc: completedAtUtc,
+                accuracyPercent: accuracyPercent,
+                level: level,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GameSessionsTable, GameSessionRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $GameSessionsTable,
+                    GameSessionRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GameSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GameSessionsTable,
+      GameSessionRow,
+      $$GameSessionsTableFilterComposer,
+      $$GameSessionsTableOrderingComposer,
+      $$GameSessionsTableAnnotationComposer,
+      $$GameSessionsTableCreateCompanionBuilder,
+      $$GameSessionsTableUpdateCompanionBuilder,
+      (
+        GameSessionRow,
+        BaseReferences<_$AppDatabase, $GameSessionsTable, GameSessionRow>,
+      ),
+      GameSessionRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -14787,4 +15532,6 @@ class $AppDatabaseManager {
       $$UserWalletTableTableManager(_db, _db.userWallet);
   $$UserInventoryTableTableManager get userInventory =>
       $$UserInventoryTableTableManager(_db, _db.userInventory);
+  $$GameSessionsTableTableManager get gameSessions =>
+      $$GameSessionsTableTableManager(_db, _db.gameSessions);
 }

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:english_edu/data/db/app_database.dart';
 import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
+import 'package:english_edu/domain/value_objects/app_theme_mode.dart';
 import 'package:english_edu/domain/value_objects/cefr_level.dart';
 
 /// Domain `UserSettings` ↔ Drift `UserSettingsRow`.
@@ -23,6 +24,7 @@ final class UserSettingsMapper {
     hasSeenOnboarding: row.hasSeenOnboarding,
     preferredLevel: CefrLevel.fromLabel(row.preferredLevel),
     language: AppLanguage.fromCode(row.language),
+    appThemeMode: AppThemeMode.fromKey(row.themeMode),
     nickname: row.nickname,
     avatarPath: row.avatarPath,
   );
@@ -48,6 +50,7 @@ final class UserSettingsMapper {
     // Нижний регистр — как DDL-дефолт 'a1' (см. WordMapper).
     preferredLevel: Value(settings.preferredLevel.label.toLowerCase()),
     language: Value(settings.language.code),
+    themeMode: Value(settings.appThemeMode.key),
     nickname: Value(settings.nickname),
     avatarPath: Value(settings.avatarPath),
     updatedAtUtc: Value(updatedAt.toUtc().millisecondsSinceEpoch),

@@ -1,4 +1,5 @@
 import 'package:english_edu/domain/value_objects/app_language.dart';
+import 'package:english_edu/domain/value_objects/app_theme_mode.dart';
 import 'package:english_edu/domain/value_objects/cefr_level.dart';
 import 'package:meta/meta.dart';
 
@@ -29,6 +30,7 @@ final class UserSettings {
     this.hasSeenOnboarding = false,
     this.preferredLevel = CefrLevel.a1,
     this.language = AppLanguage.ru,
+    this.appThemeMode = AppThemeMode.system,
     this.nickname,
     this.avatarPath,
   }) : assert(dailyNewLimit >= 0, 'dailyNewLimit must be >= 0'),
@@ -83,6 +85,9 @@ final class UserSettings {
   /// Язык интерфейса (Phase 27b). Учебный контент не переводится.
   final AppLanguage language;
 
+  /// Режим темы приложения (Phase 57d, ADR-053); system — как в ОС.
+  final AppThemeMode appThemeMode;
+
   /// Никнейм в профиле; null — fallback «Learner» (ADR-044).
   final String? nickname;
 
@@ -107,6 +112,7 @@ final class UserSettings {
     bool? hasSeenOnboarding,
     CefrLevel? preferredLevel,
     AppLanguage? language,
+    AppThemeMode? appThemeMode,
     Object? nickname = _unset,
     Object? avatarPath = _unset,
   }) => UserSettings(
@@ -120,6 +126,7 @@ final class UserSettings {
     hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
     preferredLevel: preferredLevel ?? this.preferredLevel,
     language: language ?? this.language,
+    appThemeMode: appThemeMode ?? this.appThemeMode,
     nickname: _resolveText(nickname, this.nickname),
     avatarPath: _resolveText(avatarPath, this.avatarPath),
   );
@@ -138,6 +145,7 @@ final class UserSettings {
           hasSeenOnboarding == other.hasSeenOnboarding &&
           preferredLevel == other.preferredLevel &&
           language == other.language &&
+          appThemeMode == other.appThemeMode &&
           nickname == other.nickname &&
           avatarPath == other.avatarPath;
 
@@ -153,6 +161,7 @@ final class UserSettings {
     hasSeenOnboarding,
     preferredLevel,
     language,
+    appThemeMode,
     nickname,
     avatarPath,
   );

@@ -49,6 +49,8 @@ void main() {
       (l) => S.chatSelectedCount(2, l),
       (l) => S.chatDeleteBulkTitle(2, l),
       (l) => S.shopNotEnough(30, l),
+      (l) => S.achievementReward('Тест', 10, l),
+      (l) => S.achievementRewardLabel(10, l),
     ];
 
     test('parameterized strings leave no placeholders in either language', () {
@@ -402,6 +404,13 @@ void main() {
         'shop.applied': S.shopApplied,
         'shop.alreadyOwned': S.shopAlreadyOwned,
         'shop.insufficientFunds': S.shopInsufficientFunds,
+        'achievements.filterAll': S.achievementsFilterAll,
+        'achievements.filterUnlocked': S.achievementsFilterUnlocked,
+        'achievements.filterLocked': S.achievementsFilterLocked,
+        'settings.theme': S.themeSetting,
+        'settings.themeSystem': S.themeSystem,
+        'settings.themeLight': S.themeLight,
+        'settings.themeDark': S.themeDark,
         'game.memory.victory': S.memoryVictory,
         'game.memory.victoryBody': (l) => S.memoryVictoryBody(12, l),
         'game.memory.moves': (l) => S.memoryMoves(7, l),

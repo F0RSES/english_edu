@@ -5,6 +5,7 @@ import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/theme/app_colors.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/sentence_puzzle.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -161,6 +162,14 @@ class _SentenceBuilderScreenState extends ConsumerState<SentenceBuilderScreen> {
   /// После пятого предложения — итоги, иначе следующее задание.
   void _next() {
     if (_solvedCount >= _sessionLength) {
+      unawaited(
+        recordGameSession(
+          ref,
+          gameType: 'sentenceBuilder',
+          accuracyPercent: (_solvedCount / _sessionLength * 100).round(),
+        ),
+      );
+      unawaited(checkAndShowAchievements(context, ref));
       unawaited(_showSummary());
       return;
     }

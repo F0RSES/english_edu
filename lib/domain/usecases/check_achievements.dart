@@ -3,25 +3,32 @@ import 'package:english_edu/domain/repositories/achievement_repository.dart';
 import 'package:english_edu/domain/repositories/challenge_streak_repository.dart';
 import 'package:english_edu/domain/repositories/chat_repository.dart';
 import 'package:english_edu/domain/repositories/frozen_days_repository.dart';
+import 'package:english_edu/domain/repositories/game_session_repository.dart';
+import 'package:english_edu/domain/repositories/inventory_repository.dart';
 import 'package:english_edu/domain/repositories/progress_repository.dart';
 import 'package:english_edu/domain/repositories/review_log_repository.dart';
+import 'package:english_edu/domain/repositories/settings_repository.dart';
 import 'package:english_edu/domain/repositories/stats_repository.dart';
 import 'package:english_edu/domain/repositories/typing_record_repository.dart';
+import 'package:english_edu/domain/repositories/wallet_repository.dart';
+import 'package:english_edu/domain/usecases/award_coins.dart';
 import 'package:english_edu/domain/usecases/compute_streak.dart';
 import 'package:english_edu/domain/value_objects/achievement.dart';
 import 'package:english_edu/domain/value_objects/achievement_type.dart';
+import 'package:english_edu/domain/value_objects/app_theme_mode.dart';
 import 'package:english_edu/domain/value_objects/chat_role.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/word_status.dart';
 
-/// Пересчитывает достижения и открывает новые (ADR-035).
+/// Пересчитывает достижения и открывает новые (ADR-035, ADR-053).
 ///
-/// Вызывается после ответа (`RecordReview`) и после награды за задание дня:
-/// метрики меняются именно там. Возвращает только **только что** открытые
-/// достижения — по ним показывается тост; остальные уже известны.
+/// Вызывается после событий, меняющих метрики: ответ урока, покупка,
+/// экипировка, финиш игры, смена темы. Возвращает только **только что**
+/// открытые достижения — по ним показывается тост/SnackBar.
 ///
-/// Метрики берутся из существующих источников, а не хранятся отдельно:
-/// серия — `ComputeStreak`, выученные слова — статус прогресса, серия верных
-/// ответов — журнал, челленджи — `ChallengeStreak`.
+/// При открытии начисляет награду [AchievementType.rewardCoins] через
+/// [AwardCoins] — строго один раз: уже открытые достижения пропускаются
+/// до начисления. Сбой награды не откатывает открытие (паттерн ADR-035).
 final class CheckAchievements {
   /// Создаёт use case.
   const CheckAchievements({
@@ -33,6 +40,11 @@ final class CheckAchievements {
     required ReviewLogRepository reviewLogs,
     required ChatRepository chat,
     required TypingRecordRepository typing,
+    required WalletRepository wallet,
+    required InventoryRepository inventory,
+    required GameSessionRepository gameSessions,
+    required SettingsRepository settings,
+    required AwardCoins awardCoins,
     required DateTime Function() clock,
   }) : _achievements = achievements,
        _stats = stats,
@@ -42,6 +54,11 @@ final class CheckAchievements {
        _reviewLogs = reviewLogs,
        _chat = chat,
        _typing = typing,
+       _wallet = wallet,
+       _inventory = inventory,
+       _gameSessions = gameSessions,
+       _settings = settings,
+       _awardCoins = awardCoins,
        _clock = clock;
 
   final AchievementRepository _achievements;
@@ -52,6 +69,11 @@ final class CheckAchievements {
   final ReviewLogRepository _reviewLogs;
   final ChatRepository _chat;
   final TypingRecordRepository _typing;
+  final WalletRepository _wallet;
+  final InventoryRepository _inventory;
+  final GameSessionRepository _gameSessions;
+  final SettingsRepository _settings;
+  final AwardCoins _awardCoins;
   final DateTime Function() _clock;
 
   /// Возвращает достижения, открытые этим вызовом.
@@ -78,7 +100,28 @@ final class CheckAchievements {
     final chatCount = (await _chat.getAll())
         .where((m) => m.role == ChatRole.user)
         .length;
-    final typingCount = (await _typing.getTop(limit: 10000)).length;
+    final typingRecords = await _typing.getTop(limit: 10000);
+    final typingCount = typingRecords.length;
+    final typingPerfect = typingRecords
+        .where((r) => r.accuracyPercent == 100)
+        .length;
+    // Метрики экономики и кастомизации (Phase 57d, ADR-053).
+    final totalEarned = await _wallet.getTotalEarned();
+    final balance = await _wallet.getCoins();
+    final purchased = (await _inventory.getAllPurchased()).length;
+    final frameEquipped =
+        await _inventory.getEquipped(ShopItemType.avatarFrame) != null ? 1 : 0;
+    final themeDark = (await _settings.get()).appThemeMode == AppThemeMode.dark
+        ? 1
+        : 0;
+    final sessions = await _gameSessions.getAll();
+    final b1Sessions = sessions
+        .where((s) => s.gameType == 'lesson' && s.level == 'b1')
+        .length;
+    final clozePerfect = sessions
+        .where((s) => s.gameType == 'cloze' && s.accuracyPercent == 100)
+        .length;
+    final playedTypes = sessions.map((s) => s.gameType).toSet().length;
 
     final unlocked = <Achievement>[];
     for (final type in AchievementType.values) {
@@ -93,6 +136,15 @@ final class CheckAchievements {
         totalXp: totalXp,
         chatCount: chatCount,
         typingCount: typingCount,
+        typingPerfect: typingPerfect,
+        totalEarned: totalEarned,
+        balance: balance,
+        purchased: purchased,
+        frameEquipped: frameEquipped,
+        themeDark: themeDark,
+        b1Sessions: b1Sessions,
+        clozePerfect: clozePerfect,
+        playedTypes: playedTypes,
       );
       final existing = byKey[type.key];
 
@@ -114,6 +166,12 @@ final class CheckAchievements {
       await _achievements.save(updated);
       if (reached) {
         unlocked.add(updated);
+        // Награда строго один раз: открытые достижения отсечены выше.
+        try {
+          await _awardCoins(type.rewardCoins, 'achievement_${type.key}');
+        } on Object {
+          // Сбой начисления не откатывает открытие достижения.
+        }
       }
     }
     return unlocked;
@@ -130,6 +188,15 @@ final class CheckAchievements {
     required int totalXp,
     required int chatCount,
     required int typingCount,
+    required int typingPerfect,
+    required int totalEarned,
+    required int balance,
+    required int purchased,
+    required int frameEquipped,
+    required int themeDark,
+    required int b1Sessions,
+    required int clozePerfect,
+    required int playedTypes,
   }) => switch (type) {
     AchievementType.streak7 ||
     AchievementType.streak30 ||
@@ -157,8 +224,18 @@ final class CheckAchievements {
     AchievementType.xp10000 => totalXp,
     AchievementType.chat10 ||
     AchievementType.chat50 ||
-    AchievementType.chat100 => chatCount,
+    AchievementType.chat100 ||
+    AchievementType.muffinFan => chatCount,
     AchievementType.typing10 => typingCount,
+    AchievementType.firstCoin => totalEarned,
+    AchievementType.shopaholic => purchased,
+    AchievementType.stylish => frameEquipped,
+    AchievementType.darkSide => themeDark,
+    AchievementType.polyglotB1 => b1Sessions,
+    AchievementType.speedster => typingPerfect,
+    AchievementType.collector => balance,
+    AchievementType.perfectionist => clozePerfect,
+    AchievementType.champion => playedTypes,
   };
 
   /// Самая длинная серия верных ответов в журнале.

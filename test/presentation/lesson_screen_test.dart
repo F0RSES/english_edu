@@ -5,6 +5,7 @@ import 'package:english_edu/domain/entities/word.dart';
 import 'package:english_edu/domain/entities/word_progress.dart';
 import 'package:english_edu/domain/repositories/settings_repository.dart';
 import 'package:english_edu/domain/srs/srs_calculator.dart';
+import 'package:english_edu/domain/usecases/award_coins.dart';
 import 'package:english_edu/domain/usecases/check_achievements.dart';
 import 'package:english_edu/domain/usecases/get_smart_review_queue.dart';
 import 'package:english_edu/domain/usecases/get_today_queue.dart';
@@ -31,6 +32,8 @@ import '../domain/usecases/fakes/fake_challenge_streak_repository.dart';
 import '../domain/usecases/fakes/fake_chat_repository.dart';
 import '../domain/usecases/fakes/fake_daily_challenge_repository.dart';
 import '../domain/usecases/fakes/fake_frozen_days_repository.dart';
+import '../domain/usecases/fakes/fake_game_session_repository.dart';
+import '../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../domain/usecases/fakes/fake_progress_repository.dart';
 import '../domain/usecases/fakes/fake_review_log_repository.dart';
 import '../domain/usecases/fakes/fake_settings_repository.dart';
@@ -121,6 +124,11 @@ final class Harness {
     reviewLogs: logRepo,
     chat: FakeChatRepository(),
     typing: FakeTypingRecordRepository(),
+    wallet: wallet,
+    inventory: FakeInventoryRepository(),
+    gameSessions: FakeGameSessionRepository(),
+    settings: settingsRepo,
+    awardCoins: AwardCoins(wallet: wallet),
     clock: () => now,
   );
 

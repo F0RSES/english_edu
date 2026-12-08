@@ -6,6 +6,7 @@ import 'package:english_edu/core/theme/app_colors.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/memory_card.dart';
 import 'package:english_edu/domain/value_objects/memory_game.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,6 +85,8 @@ class _WordMatchScreenState extends ConsumerState<WordMatchScreen> {
 
   Future<void> _showWin(MemoryGame game) async {
     unawaited(HapticFeedback.mediumImpact());
+    unawaited(recordGameSession(ref, gameType: 'memory'));
+    unawaited(checkAndShowAchievements(context, ref));
     final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
     final restart = await showDialog<bool>(
       context: context,

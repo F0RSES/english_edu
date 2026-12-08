@@ -288,11 +288,11 @@ void main() {
     expect(find.text('Галерея'), findsOneWidget);
   });
 
-  testWidgets('renders 0/30 if none unlocked', (tester) async {
+  testWidgets('renders 0/40 if none unlocked', (tester) async {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
 
-    expect(find.text('Достижения (0/30)'), findsOneWidget);
+    expect(find.text('Достижения (0/40)'), findsOneWidget);
     expect(find.text('Пока нет достижений. Выполняй задания!'), findsOneWidget);
   });
 }

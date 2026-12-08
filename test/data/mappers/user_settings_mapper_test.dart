@@ -97,6 +97,7 @@ void main() {
       final restored = UserSettingsMapper.toDomain(
         UserSettingsRow(
           id: 1,
+          themeMode: 'system',
           dailyNewLimit: settings.dailyNewLimit,
           dailyReviewLimit: settings.dailyReviewLimit,
           remindersEnabled: settings.remindersEnabled,

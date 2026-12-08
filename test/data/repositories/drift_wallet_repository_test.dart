@@ -34,6 +34,17 @@ void main() {
     expect(await repo.getCoins(), 56);
   });
 
+  test('should_track_total_earned_when_coins_added_and_spent', () async {
+    await repo.addCoins(10);
+    expect(await repo.getTotalEarned(), 10);
+
+    await repo.trySpendCoins(7);
+
+    // Трата уменьшает баланс, но не заработок (ADR-053).
+    expect(await repo.getCoins(), 53);
+    expect(await repo.getTotalEarned(), 10);
+  });
+
   test('should_emit_new_balance_when_coins_added', () async {
     // Initial query потока асинхронна: UPDATE не должен обогнать первый
     // снимок, иначе drift отдаст только результат после изменения.

@@ -12,7 +12,7 @@ const _walletId = 1;
 /// Стартовый бонус при создании кошелька (Phase 57a, ADR-050).
 const _startingCoins = 50;
 
-/// Schema v24: экономика — user_wallet + user_inventory (Phase 57a).
+/// Schema v25: экономика достижений — totalEarned, game_sessions, themeMode.
 ///
 /// История: v2 — `frozen_days` (ADR-015), v3 — `words.category`,
 /// v4 — `word_hints`, v5 — `user_settings.has_seen_onboarding` (BL-61),
@@ -29,6 +29,8 @@ const _startingCoins = 50;
 /// v23 — `chat_sessions` и `chat_messages.session_id` (Phase 42, ADR-046).
 /// v24 — `user_wallet` и `user_inventory` (Phase 57a, ADR-050); кошелёк
 /// создаётся со стартовым бонусом 50 монет.
+/// v25 — `user_wallet.total_earned`, `game_sessions`,
+/// `user_settings.theme_mode` (Phase 57d, ADR-053).
 /// `onCreate` создаёт всё сразу, `onUpgrade` только докатывает недостающее:
 /// существующие таблицы и данные не пересоздаются.
 @DriftDatabase(
@@ -54,6 +56,7 @@ const _startingCoins = 50;
     AppMeta,
     UserWallet,
     UserInventory,
+    GameSessions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -64,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +82,33 @@ class AppDatabase extends _$AppDatabase {
       );
     },
     onUpgrade: (m, from, to) async {
+      if (from < 25) {
+        await m.createTable(gameSessions);
+        // addColumn не идемпотентен: тесты воссоздают старые схемы из
+        // текущей (паттерн v16–v18).
+        final walletInfo = await customSelect(
+          "PRAGMA table_info('user_wallet')",
+        ).get();
+        // Таблицы может ещё не быть (from < 24): ниже она создастся сразу
+        // с текущей схемой, включая total_earned.
+        if (walletInfo.isNotEmpty &&
+            !walletInfo.any(
+              (row) => row.read<String>('name') == 'total_earned',
+            )) {
+          await m.addColumn(userWallet, userWallet.totalEarned);
+          // Заработок существующих пользователей неизвестен: баланс —
+          // лучшая доступная оценка (траты до v25 не учитывались).
+          await customStatement('UPDATE user_wallet SET total_earned = coins');
+        }
+        final settingsInfo = await customSelect(
+          "PRAGMA table_info('user_settings')",
+        ).get();
+        if (!settingsInfo.any(
+          (row) => row.read<String>('name') == 'theme_mode',
+        )) {
+          await m.addColumn(userSettingsTable, userSettingsTable.themeMode);
+        }
+      }
       if (from < 24) {
         await m.createTable(userWallet);
         await m.createTable(userInventory);

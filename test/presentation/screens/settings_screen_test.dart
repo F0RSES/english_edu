@@ -4,6 +4,7 @@ import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/repositories/settings_repository.dart';
 import 'package:english_edu/domain/services/cloud_auth_service.dart';
 import 'package:english_edu/domain/services/cloud_sync_service.dart';
+import 'package:english_edu/domain/value_objects/app_theme_mode.dart';
 import 'package:english_edu/domain/value_objects/local_date.dart';
 import 'package:english_edu/presentation/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -99,6 +100,20 @@ void main() {
     expect(find.text('en-GB'), findsOneWidget);
   });
 
+  testWidgets('theme picker saves the selected mode', (tester) async {
+    final harness = Harness();
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+
+    // Тема выбирается в нижнем листе с RadioListTile (Phase 57d).
+    await tester.tap(find.byKey(const Key('settings-theme')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Тёмная'));
+    await tester.pumpAndSettle();
+
+    expect((await harness.settingsRepo.get()).appThemeMode, AppThemeMode.dark);
+  });
+
   testWidgets('reminders section is above backup', (tester) async {
     // Высокий viewport: весь список настроек построен, скролл не нужен —
     // координаты заголовков сравниваются напрямую.
@@ -155,8 +170,11 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    // Плитка ниже сгиба: секция уровня добавила строку в начало списка.
-    await tester.scrollUntilVisible(find.text('Проверить'), 200);
+    // Плитка ниже сгиба: секция уровня и карточка темы добавили строки.
+    // Явный drag: scrollUntilVisible не скроллит, если виджет уже в
+    // cacheExtent дерева, но за пределами viewport.
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Проверить'));
     await tester.pumpAndSettle();
 

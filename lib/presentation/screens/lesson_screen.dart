@@ -8,6 +8,7 @@ import 'package:english_edu/domain/value_objects/review_grade.dart';
 import 'package:english_edu/domain/value_objects/review_outcome.dart';
 import 'package:english_edu/domain/value_objects/today_queue.dart';
 import 'package:english_edu/domain/value_objects/word_id.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:english_edu/presentation/widgets/achievement_toast.dart';
 import 'package:english_edu/presentation/widgets/session_summary.dart';
 import 'package:english_edu/presentation/widgets/swipe_card.dart';
@@ -135,6 +136,20 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           _sessionRewarded = true;
           unawaited(_award(_sessionCompleteCoins, _sessionCompleteReason));
         }
+        // Журнал сессии для «Полиглота»/«Чемпиона» + проверка наград.
+        unawaited(
+          recordGameSession(
+            ref,
+            gameType: 'lesson',
+            level: ref
+                .read(settingsProvider)
+                .value
+                ?.preferredLevel
+                .label
+                .toLowerCase(),
+          ),
+        );
+        unawaited(checkAndShowAchievements(context, ref));
       }
       // Новый snackbar заменяет предыдущий, иначе он перекрывает кнопки.
       ScaffoldMessenger.of(context)

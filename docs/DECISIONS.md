@@ -964,6 +964,25 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** экипировка мгновенно меняет тему всего приложения (поток drift); рамка в чате увеличивает аватар пузыря на 12px (3 padding + 3 border с двух сторон); кастомизация переживает перезапуск (инвентарь в БД). Тесты: appThemeProvider через `container.listen` + `tester.pump` (await `.future` в FakeAsync не прокачивает таймеры Riverpod — зависание проверено); google_fonts именует ассет-шрифт 'Inter_regular' — проверка по префиксу.
 - **Open questions:** валидация контраста пользовательских цветов (accessibility); картинки товаров вместо иконок; локализация имён товаров.
 
+### ADR-053: Achievement economy — rewards, game sessions, totalEarned, theme mode
+- **Status:** Proposed
+- **Date:** 2026-12-08
+- **Context:** 30 достижений не были связаны с экономикой. Нужно: 10 новых достижений по фичам 57a–57c, награды монетами при открытии (один раз), экран достижений с фильтром/наградами. Часть метрик не имела источников: заработок (баланс уменьшается при тратах, стартовый бонус 50 тривиально открывал бы «Первую монету»), факт игры в 12 игр, сессия SRS на B1, Cloze без ошибок, явная тёмная тема.
+- **Decision:**
+  - **Схема v24 → v25 (22 таблицы):** `user_wallet.total_earned` (растёт при начислении, не уменьшается при тратах; миграция оценивает заработок существующих пользователей по балансу); `game_sessions` (gameType, completedAtUtc, accuracyPercent?, level?) — журнал сессий; `user_settings.theme_mode` ('system'/'light'/'dark'). Колонки добавляются с PRAGMA-guard; блок v25 терпит отсутствие user_wallet (from < 24 создаст её сразу с total_earned).
+  - **Каталог:** `AchievementType.rewardCoins` у всех 40 достижений (существующие 30 получили 5–300, новые 10: firstCoin 10, shopaholic 25, stylish 15, darkSide 10, polyglotB1 30, speedster 25, muffinFan 20, collector 50, perfectionist 25, champion 100). «Маффин-фанат» (50 сообщений) пересекается с chat50 — оба открываются вместе, награды разные (по задаче владельца).
+  - **Метрики:** firstCoin — totalEarned ≥ 1 (бонус не заработок); shopaholic — покупки инвентаря; stylish — экипированная рамка; darkSide — settings.appThemeMode == dark; polyglotB1 — сессия lesson с level b1; speedster — typing_records со 100%; muffinFan — chatCount; collector — баланс ≥ 500; perfectionist — сессия cloze со 100%; champion — 12 разных gameType.
+  - **Награды:** `CheckAchievements` при переходе locked → unlocked вызывает `AwardCoins(rewardCoins, 'achievement_<key>')`; уже открытые пропускаются до начисления (once-only); сбой награды не откатывает открытие. Награды сами считаются заработком (могут открыть firstCoin — каскад покрыт тестом).
+  - **Запись сессий (12 игр):** lesson (финиш, level из preferredLevel), cloze (решение, accuracy по _revealed), scramble/dictation/listeningV2/sentenceBuilder (финиш сессии), typing (финиш заезда), memory (победа), errorHunter (решение), chat (отправка), reading/phrasebook (участие — финала нет). Хелперы `recordGameSession`/`checkAndShowAchievements` (presentation/achievement_events.dart): сбой логируется, игру не ломает; SnackBar «Достижение: X! +N монет» на каждое открытие.
+  - **Тема:** `AppThemeMode` в настройках, переключатель в SettingsScreen (RadioGroup-лист, паттерн голоса), `MaterialApp.themeMode` из settingsProvider. «Тёмная сторона» — по явному выбору, не по системной теме.
+  - **Экран достижений:** фильтр ChoiceChip Все/Разблокированные/Заблокированные, список карточек: иконка (серая у закрытых), название, описание, прогресс, дата открытия (локальная TZ на границе отображения), награда «+N монет».
+- **Alternatives considered:**
+  - (A) firstCoin по балансу — отклонено: стартовый бонус 50 открывал бы достиждение без заработка.
+  - (B) Отдельный ledger начислений — отклонено: totalEarned в кошельке дешевле, аудит — отдельная задача.
+  - (C) Champion по факту открытия экранов — отклонено для игр с финалом; для reading/phrasebook участие — единственный осмысленный факт.
+- **Consequences:** схема v25; журнал сессий растёт append-only (объём мал); кошелёк/инвентарь/сессии по-прежнему вне export/import и облака; ResetProgress не трогает экономику. Тесты: миграция v24→v25, once-only награды, каскад firstCoin, 10 новых метрик, экран достижений (фильтры/награды/даты/40 слотов), тема в настройках.
+- **Open questions:** аудит начислений; применение купленных предметов к UI (57c закрыта); локализация имён товаров; экспорт экономики.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1019,3 +1038,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-050 | Economy foundation: coins wallet, inventory, shop catalog, rewards | Proposed |
 | ADR-051 | Shop storefront: inventory repository, purchase flow, equip | Proposed |
 | ADR-052 | Applying shop customization: theme, font, text color, avatar frame | Proposed |
+| ADR-053 | Achievement economy: rewards, game sessions, totalEarned, theme mode | Proposed |

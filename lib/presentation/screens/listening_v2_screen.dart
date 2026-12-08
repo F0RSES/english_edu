@@ -5,6 +5,7 @@ import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/theme/app_colors.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/sentence_puzzle.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -182,6 +183,16 @@ class _ListeningV2ScreenState extends ConsumerState<ListeningV2Screen> {
   }
 
   Future<void> _showSummary() async {
+    unawaited(
+      recordGameSession(
+        ref,
+        gameType: 'listeningV2',
+        accuracyPercent: _queue.isEmpty
+            ? null
+            : (_correctCount / _queue.length * 100).round(),
+      ),
+    );
+    unawaited(checkAndShowAchievements(context, ref));
     final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
     await showDialog<void>(
       context: context,

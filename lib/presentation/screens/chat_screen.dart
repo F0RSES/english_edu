@@ -5,6 +5,7 @@ import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/domain/entities/chat_message.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/chat_role.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:english_edu/presentation/widgets/ai_avatar.dart';
 import 'package:english_edu/presentation/widgets/assistant_markdown.dart';
 import 'package:english_edu/presentation/widgets/chat_history_drawer.dart';
@@ -138,6 +139,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _controller.clear();
       if (mounted) {
         setState(() => _activeSessionId = reply.sessionId);
+      }
+      // Сообщение отправлено: сессия для «Чемпиона», проверка «Маффин-фаната».
+      unawaited(recordGameSession(ref, gameType: 'chat'));
+      if (mounted) {
+        unawaited(checkAndShowAchievements(context, ref));
       }
     } on Object catch (_) {
       if (mounted) {

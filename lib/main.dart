@@ -6,6 +6,7 @@ import 'package:english_edu/core/notifications/notification_service.dart';
 import 'package:english_edu/data/db/app_database.dart';
 import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/usecases/compute_streak.dart';
+import 'package:english_edu/domain/value_objects/app_theme_mode.dart';
 import 'package:english_edu/domain/value_objects/local_date.dart';
 import 'package:english_edu/domain/value_objects/streak_rule.dart';
 import 'package:english_edu/presentation/router.dart';
@@ -349,10 +350,19 @@ class EnglishEduApp extends ConsumerWidget {
   const EnglishEduApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    title: 'English Edu',
-    theme: ref.watch(appThemeProvider),
-    darkTheme: ref.watch(appDarkThemeProvider),
-    routerConfig: ref.watch(routerProvider),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider).value;
+    final themeMode = switch (settings?.appThemeMode ?? AppThemeMode.system) {
+      AppThemeMode.system => ThemeMode.system,
+      AppThemeMode.light => ThemeMode.light,
+      AppThemeMode.dark => ThemeMode.dark,
+    };
+    return MaterialApp.router(
+      title: 'English Edu',
+      theme: ref.watch(appThemeProvider),
+      darkTheme: ref.watch(appDarkThemeProvider),
+      themeMode: themeMode,
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
 }

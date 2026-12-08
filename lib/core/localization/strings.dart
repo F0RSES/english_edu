@@ -1062,6 +1062,55 @@ final class S {
   /// Валюта «Монеты»: подпись бейджа баланса (Phase 57a).
   static String shopCoins(AppLanguage l) => _t('shop.coins', l);
 
+  /// SnackBar о награде за достижение (Phase 57d).
+  static String achievementReward(String title, int n, AppLanguage l) {
+    final coins = pluralize(
+      n,
+      one: _t('coin.one', l),
+      few: _t('coin.few', l),
+      many: _t('coin.many', l),
+    );
+    return _t(
+      'achievement.reward',
+      l,
+    ).replaceFirst('{title}', title).replaceFirst('{n}', '$n $coins');
+  }
+
+  /// Фильтр достижений: все (Phase 57d).
+  static String achievementsFilterAll(AppLanguage l) =>
+      _t('achievements.filterAll', l);
+
+  /// Фильтр достижений: разблокированные (Phase 57d).
+  static String achievementsFilterUnlocked(AppLanguage l) =>
+      _t('achievements.filterUnlocked', l);
+
+  /// Фильтр достижений: заблокированные (Phase 57d).
+  static String achievementsFilterLocked(AppLanguage l) =>
+      _t('achievements.filterLocked', l);
+
+  /// Награда на карточке достижения: «+N монет» (Phase 57d).
+  static String achievementRewardLabel(int n, AppLanguage l) {
+    final coins = pluralize(
+      n,
+      one: _t('coin.one', l),
+      few: _t('coin.few', l),
+      many: _t('coin.many', l),
+    );
+    return '+$n $coins';
+  }
+
+  /// Настройка темы приложения (Phase 57d).
+  static String themeSetting(AppLanguage l) => _t('settings.theme', l);
+
+  /// Режим темы: как в системе (Phase 57d).
+  static String themeSystem(AppLanguage l) => _t('settings.themeSystem', l);
+
+  /// Режим темы: светлая (Phase 57d).
+  static String themeLight(AppLanguage l) => _t('settings.themeLight', l);
+
+  /// Режим темы: тёмная (Phase 57d).
+  static String themeDark(AppLanguage l) => _t('settings.themeDark', l);
+
   /// Подсказка к переводу: «4 буквы, m...» / «4 letters, m...» (Phase 36a).
   ///
   /// Метод, а не ключ _data: формы склонения собираются на месте,
@@ -1523,6 +1572,16 @@ final class S {
     'achievement.chat_50': {'ru': '50 сообщений', 'en': '50 messages'},
     'achievement.chat_100': {'ru': '100 сообщений', 'en': '100 messages'},
     'achievement.typing_10': {'ru': '10 заездов', 'en': '10 runs'},
+    'achievement.first_coin': {'ru': 'Первая монета', 'en': 'First coin'},
+    'achievement.shopaholic': {'ru': 'Шопоголик', 'en': 'Shopaholic'},
+    'achievement.stylish': {'ru': 'Стильный', 'en': 'Stylish'},
+    'achievement.dark_side': {'ru': 'Тёмная сторона', 'en': 'Dark side'},
+    'achievement.polyglot_b1': {'ru': 'Полиглот', 'en': 'Polyglot'},
+    'achievement.speedster': {'ru': 'Скоростной', 'en': 'Speedster'},
+    'achievement.muffin_fan': {'ru': 'Маффин-фанат', 'en': 'Muffin fan'},
+    'achievement.collector': {'ru': 'Коллекционер', 'en': 'Collector'},
+    'achievement.perfectionist': {'ru': 'Перфекционист', 'en': 'Perfectionist'},
+    'achievement.champion': {'ru': 'Чемпион', 'en': 'Champion'},
     // Описания достижений (тост; ключи AchievementType.key).
     'achievementDesc.streak_7': {
       'ru': 'Заходил 7 дней подряд',
@@ -1608,6 +1667,53 @@ final class S {
       'en': 'Life of the party',
     },
     'achievementDesc.typing_10': {'ru': 'Быстрые пальцы', 'en': 'Fast fingers'},
+    'achievementDesc.first_coin': {
+      'ru': 'Заработал первую монету',
+      'en': 'Earned the first coin',
+    },
+    'achievementDesc.shopaholic': {
+      'ru': 'Купил 5 предметов в магазине',
+      'en': 'Bought 5 shop items',
+    },
+    'achievementDesc.stylish': {
+      'ru': 'Экипировал рамку аватара',
+      'en': 'Equipped an avatar frame',
+    },
+    'achievementDesc.dark_side': {
+      'ru': 'Переключился на тёмную тему',
+      'en': 'Switched to the dark theme',
+    },
+    'achievementDesc.polyglot_b1': {
+      'ru': 'Прошёл сессию SRS на уровне B1',
+      'en': 'Completed an SRS session at B1',
+    },
+    'achievementDesc.speedster': {
+      'ru': 'Typing Speed без ошибок',
+      'en': 'Typing Speed with no mistakes',
+    },
+    'achievementDesc.muffin_fan': {
+      'ru': 'Отправил 50 сообщений в чат',
+      'en': 'Sent 50 chat messages',
+    },
+    'achievementDesc.collector': {
+      'ru': 'Накопил 500 монет',
+      'en': 'Saved up 500 coins',
+    },
+    'achievementDesc.perfectionist': {
+      'ru': 'Cloze Test без ошибок',
+      'en': 'Cloze Test with no mistakes',
+    },
+    'achievementDesc.champion': {
+      'ru': 'Прошёл все 12 игр',
+      'en': 'Played all 12 games',
+    },
+    'achievement.reward': {
+      'ru': 'Достижение: {title}! +{n}',
+      'en': 'Achievement: {title}! +{n}',
+    },
+    'coin.one': {'ru': 'монета', 'en': 'coin'},
+    'coin.few': {'ru': 'монеты', 'en': 'coins'},
+    'coin.many': {'ru': 'монет', 'en': 'coins'},
     // Аналитика.
     'analytics.failed': {
       'ru': 'Не удалось загрузить аналитику',
@@ -1650,6 +1756,10 @@ final class S {
     },
     'settings.tts': {'ru': 'Озвучка', 'en': 'TTS'},
     'settings.voice': {'ru': 'Голос', 'en': 'Voice'},
+    'settings.theme': {'ru': 'Тема', 'en': 'Theme'},
+    'settings.themeSystem': {'ru': 'Как в системе', 'en': 'System'},
+    'settings.themeLight': {'ru': 'Светлая', 'en': 'Light'},
+    'settings.themeDark': {'ru': 'Тёмная', 'en': 'Dark'},
     'settings.speechRate': {'ru': 'Скорость речи', 'en': 'Speech rate'},
     'settings.ttsFailed': {'ru': 'Озвучка недоступна', 'en': 'TTS unavailable'},
     'settings.backup': {'ru': 'Резервная копия', 'en': 'Backup'},
@@ -2226,6 +2336,9 @@ final class S {
     },
     // Achievements.
     'achievements.title': {'ru': 'Достижения', 'en': 'Achievements'},
+    'achievements.filterAll': {'ru': 'Все', 'en': 'All'},
+    'achievements.filterUnlocked': {'ru': 'Разблокированные', 'en': 'Unlocked'},
+    'achievements.filterLocked': {'ru': 'Заблокированные', 'en': 'Locked'},
     'achievements.loadFailed': {
       'ru': 'Не удалось загрузить достижения',
       'en': 'Failed to load achievements',

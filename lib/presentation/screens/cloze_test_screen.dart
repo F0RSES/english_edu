@@ -6,6 +6,7 @@ import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/theme/app_colors.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/cloze_task.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:english_edu/presentation/widgets/ai_word_helper.dart';
 import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
 import 'package:english_edu/presentation/widgets/bulk_dictionary_sheet.dart';
@@ -146,6 +147,15 @@ class _ClozeTestScreenState extends ConsumerState<ClozeTestScreen> {
         _solved = true;
         _wrongOption = null;
       });
+      // _revealed ставится при неверном выборе: точность для «Перфекциониста».
+      unawaited(
+        recordGameSession(
+          ref,
+          gameType: 'cloze',
+          accuracyPercent: _revealed ? 0 : 100,
+        ),
+      );
+      unawaited(checkAndShowAchievements(context, ref));
       return;
     }
     unawaited(HapticFeedback.heavyImpact());

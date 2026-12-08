@@ -4,7 +4,9 @@ import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
+import 'package:english_edu/domain/value_objects/app_theme_mode.dart';
 import 'package:english_edu/domain/value_objects/user_category.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
 import 'package:english_edu/presentation/widgets/create_category_dialog.dart';
 import 'package:english_edu/presentation/widgets/export_dialog.dart';
@@ -111,6 +113,46 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await _save(settings.copyWith(ttsVoice: voice));
     }
   }
+
+  /// Выбор режима темы (Phase 57d, ADR-053): RadioGroup, как у голоса.
+  ///
+  /// После сохранения проверяются достижения: «Тёмная сторона» открывается
+  /// по явному переключению на тёмную тему.
+  Future<void> _pickTheme(UserSettings settings) async {
+    final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
+    final mode = await AppBottomSheet.show<AppThemeMode>(
+      context,
+      Builder(
+        builder: (sheetContext) => RadioGroup<AppThemeMode>(
+          groupValue: settings.appThemeMode,
+          onChanged: (value) => Navigator.of(sheetContext).pop(value),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final option in AppThemeMode.values)
+                RadioListTile<AppThemeMode>(
+                  value: option,
+                  title: Text(_themeLabel(option, lang)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mode != null && mode != settings.appThemeMode) {
+      await _save(settings.copyWith(appThemeMode: mode));
+      if (mounted) {
+        unawaited(checkAndShowAchievements(context, ref));
+      }
+    }
+  }
+
+  /// Подпись режима темы на языке интерфейса.
+  String _themeLabel(AppThemeMode mode, AppLanguage lang) => switch (mode) {
+    AppThemeMode.system => S.themeSystem(lang),
+    AppThemeMode.light => S.themeLight(lang),
+    AppThemeMode.dark => S.themeDark(lang),
+  };
 
   /// Обновляет всё, что зависит от прогресса: после сброса и импорта.
   void _invalidateDerived() {
@@ -332,6 +374,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         settings.copyWith(dailyReviewLimit: value.round()),
                       ),
                     ),
+                  ),
+                ],
+              ),
+              _SettingsCard(
+                children: [
+                  ListTile(
+                    key: const Key('settings-theme'),
+                    leading: const Icon(Icons.dark_mode_outlined),
+                    title: Text(S.themeSetting(lang)),
+                    subtitle: Text(_themeLabel(settings.appThemeMode, lang)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => unawaited(_pickTheme(settings)),
                   ),
                 ],
               ),

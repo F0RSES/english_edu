@@ -7,6 +7,7 @@ import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/review_grade.dart';
 import 'package:english_edu/domain/value_objects/scramble_puzzle.dart';
 import 'package:english_edu/domain/value_objects/word_id.dart';
+import 'package:english_edu/presentation/achievement_events.dart';
 import 'package:english_edu/presentation/widgets/ai_word_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -279,6 +280,14 @@ class _WordScrambleScreenState extends ConsumerState<WordScrambleScreen> {
       );
     });
     if (next >= _puzzles.length) {
+      unawaited(
+        recordGameSession(
+          ref,
+          gameType: 'scramble',
+          accuracyPercent: (_correctCount / _puzzles.length * 100).round(),
+        ),
+      );
+      unawaited(checkAndShowAchievements(context, ref));
       unawaited(_showSummary());
     }
   }

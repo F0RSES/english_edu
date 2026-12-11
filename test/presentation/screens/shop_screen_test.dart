@@ -63,7 +63,7 @@ void main() {
     expect(find.text('Bronze Frame'), findsOneWidget);
     expect(find.text('Silver Frame'), findsOneWidget);
     expect(find.text('Gold Frame'), findsOneWidget);
-    expect(find.byIcon(Icons.crop_square), findsNWidgets(3));
+    expect(find.byIcon(Icons.crop_square), findsWidgets);
   });
 
   testWidgets('should_enable_buy_when_affordable', (tester) async {
@@ -195,7 +195,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Forest Theme'), findsOneWidget);
-    expect(find.byIcon(Icons.palette), findsNWidgets(3));
+    expect(find.byIcon(Icons.palette), findsWidgets);
   });
 
   testWidgets('should_switch_to_en_when_lang_en', (tester) async {

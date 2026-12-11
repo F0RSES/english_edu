@@ -129,6 +129,7 @@
 | BL-128 | P2 | Phase 57d — расширение достижений и награды монетами | 40 достижений с rewardCoins; схема v25 (total_earned, game_sessions, theme_mode); CheckAchievements начисляет награду once-only; запись сессий в 12 играх; SnackBar «Достижение: X! +N монет»; AppThemeMode + переключатель темы; экран достижений с фильтром/датами/наградами; ADR-053 Proposed; тесты +21; analyze=0, ci.sh зелёный (1353), release APK | Done |
 | BL-129 | P2 | Phase 59a — расширение каталога достижений до 120 | +80 достижений (6 групп: SRS 20, Игры 20, Словарь/Чтение 15, Экономика 10, ИИ/Чат 10, Профиль 5), награды 10–200; map-резолв метрик; WordRepository/WordTranslationRepository.count/AppMeta; сессии sentenceAnalysis + accuracy урока; ADR-054 Proposed; тесты +15; analyze=0, ci.sh зелёный (1368), release APK | Done |
 | BL-130 | P3 | Phase 59a — оптимизация CheckAchievements | words.getAll() на каждый вызов тяжёл при 7415 словах; кэш/инкрементальный пересчёт; analyze=0, ci.sh зелёный | Todo |
+| BL-131 | P2 | Phase 59b — расширение магазина до 40 товаров | по 10 позиций в 4 категориях (+29: рамки/темы/шрифты/цвета), цены новых 50–500; шрифты системные+Inter+Google Fonts fontFamily; градиент пропущен (сплошной цвет); ADR-055 Proposed; тесты каталога/витрины/allThemes; analyze=0, ci.sh зелёный (1369), release APK | Done |
 
 ## Заметки
 - Задача без критерия приёмки в бэклог не попадает.

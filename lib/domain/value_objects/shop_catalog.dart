@@ -1,12 +1,16 @@
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 
-/// Локальный реестр товаров магазина (Phase 57a, ADR-050).
+/// Локальный реестр товаров магазина (Phase 57a, ADR-050; 59b — 40 товаров).
 ///
-/// Статический каталог: товары не требуют сети и БД. Цены в монетах;
+/// Статический каталог: товары не требуют сети и БД. По 10 позиций в каждой
+/// из 4 категорий (рамки, темы, шрифты, цвета текста). Цены в монетах;
 /// стартового бонуса (50) хватает на самый дешёвый товар. Имена товаров —
-/// продуктовые названия на английском; локализация имён — вопрос витрины
-/// (следующая фаза).
+/// продуктовые названия на английском; локализация имён — вопрос витрины.
+///
+/// Шрифты: системные семейства (serif/monospace/cursive) и Inter (ассет)
+/// рендерятся офлайн; имена Google Fonts (RobotoSlab и т.п.) указаны как
+/// fontFamily без новых ассетов — офлайн дают фолбэк на базовый шрифт.
 final class ShopCatalog {
   const ShopCatalog._();
 
@@ -34,6 +38,55 @@ final class ShopCatalog {
       price: 100,
       data: '#FFD700',
     ),
+    ShopItem(
+      id: 'frame_neon',
+      name: 'Neon Frame',
+      type: ShopItemType.avatarFrame,
+      price: 150,
+      data: '#39FF14',
+    ),
+    ShopItem(
+      id: 'frame_blood',
+      name: 'Blood Frame',
+      type: ShopItemType.avatarFrame,
+      price: 150,
+      data: '#8B0000',
+    ),
+    ShopItem(
+      id: 'frame_azure',
+      name: 'Azure Frame',
+      type: ShopItemType.avatarFrame,
+      price: 120,
+      data: '#007FFF',
+    ),
+    ShopItem(
+      id: 'frame_violet',
+      name: 'Violet Frame',
+      type: ShopItemType.avatarFrame,
+      price: 120,
+      data: '#8A2BE2',
+    ),
+    ShopItem(
+      id: 'frame_rose',
+      name: 'Rose Frame',
+      type: ShopItemType.avatarFrame,
+      price: 100,
+      data: '#FF007F',
+    ),
+    ShopItem(
+      id: 'frame_ice',
+      name: 'Ice Frame',
+      type: ShopItemType.avatarFrame,
+      price: 100,
+      data: '#A5F2F3',
+    ),
+    ShopItem(
+      id: 'frame_obsidian',
+      name: 'Obsidian Frame',
+      type: ShopItemType.avatarFrame,
+      price: 200,
+      data: '#0B0B0B',
+    ),
     // Темы приложения: data — hex seed-цвета темы.
     ShopItem(
       id: 'theme_forest',
@@ -56,6 +109,55 @@ final class ShopCatalog {
       price: 150,
       data: '#EF6C00',
     ),
+    ShopItem(
+      id: 'theme_cyberpunk',
+      name: 'Cyberpunk Theme',
+      type: ShopItemType.appTheme,
+      price: 300,
+      data: '#9C27B0',
+    ),
+    ShopItem(
+      id: 'theme_midnight',
+      name: 'Midnight Theme',
+      type: ShopItemType.appTheme,
+      price: 250,
+      data: '#1A237E',
+    ),
+    ShopItem(
+      id: 'theme_crimson',
+      name: 'Crimson Theme',
+      type: ShopItemType.appTheme,
+      price: 250,
+      data: '#B71C1C',
+    ),
+    ShopItem(
+      id: 'theme_sakura',
+      name: 'Sakura Theme',
+      type: ShopItemType.appTheme,
+      price: 200,
+      data: '#F48FB1',
+    ),
+    ShopItem(
+      id: 'theme_amber',
+      name: 'Amber Theme',
+      type: ShopItemType.appTheme,
+      price: 200,
+      data: '#FF8F00',
+    ),
+    ShopItem(
+      id: 'theme_arctic',
+      name: 'Arctic Theme',
+      type: ShopItemType.appTheme,
+      price: 220,
+      data: '#4DD0E1',
+    ),
+    ShopItem(
+      id: 'theme_monochrome',
+      name: 'Monochrome Theme',
+      type: ShopItemType.appTheme,
+      price: 280,
+      data: '#424242',
+    ),
     // Шрифты: data — имя семейства.
     ShopItem(
       id: 'font_serif',
@@ -70,6 +172,62 @@ final class ShopCatalog {
       type: ShopItemType.font,
       price: 120,
       data: 'monospace',
+    ),
+    ShopItem(
+      id: 'font_cursive',
+      name: 'Cursive Font',
+      type: ShopItemType.font,
+      price: 100,
+      data: 'cursive',
+    ),
+    ShopItem(
+      id: 'font_inter',
+      name: 'Inter Font',
+      type: ShopItemType.font,
+      price: 80,
+      data: 'Inter',
+    ),
+    ShopItem(
+      id: 'font_roboto_slab',
+      name: 'Roboto Slab',
+      type: ShopItemType.font,
+      price: 150,
+      data: 'RobotoSlab',
+    ),
+    ShopItem(
+      id: 'font_merriweather',
+      name: 'Merriweather',
+      type: ShopItemType.font,
+      price: 150,
+      data: 'Merriweather',
+    ),
+    ShopItem(
+      id: 'font_oswald',
+      name: 'Oswald',
+      type: ShopItemType.font,
+      price: 150,
+      data: 'Oswald',
+    ),
+    ShopItem(
+      id: 'font_lato',
+      name: 'Lato',
+      type: ShopItemType.font,
+      price: 120,
+      data: 'Lato',
+    ),
+    ShopItem(
+      id: 'font_montserrat',
+      name: 'Montserrat',
+      type: ShopItemType.font,
+      price: 120,
+      data: 'Montserrat',
+    ),
+    ShopItem(
+      id: 'font_playfair',
+      name: 'Playfair Display',
+      type: ShopItemType.font,
+      price: 180,
+      data: 'PlayfairDisplay',
     ),
     // Цвета текста: data — hex-цвет.
     ShopItem(
@@ -92,6 +250,55 @@ final class ShopCatalog {
       type: ShopItemType.textColor,
       price: 50,
       data: '#C62828',
+    ),
+    ShopItem(
+      id: 'text_green',
+      name: 'Green Text',
+      type: ShopItemType.textColor,
+      price: 80,
+      data: '#2E7D32',
+    ),
+    ShopItem(
+      id: 'text_blue',
+      name: 'Blue Text',
+      type: ShopItemType.textColor,
+      price: 80,
+      data: '#1565C0',
+    ),
+    ShopItem(
+      id: 'text_neon',
+      name: 'Neon Text',
+      type: ShopItemType.textColor,
+      price: 120,
+      data: '#39FF14',
+    ),
+    ShopItem(
+      id: 'text_amber',
+      name: 'Amber Text',
+      type: ShopItemType.textColor,
+      price: 80,
+      data: '#FF8F00',
+    ),
+    ShopItem(
+      id: 'text_rose',
+      name: 'Rose Text',
+      type: ShopItemType.textColor,
+      price: 100,
+      data: '#FF007F',
+    ),
+    ShopItem(
+      id: 'text_ice',
+      name: 'Ice Text',
+      type: ShopItemType.textColor,
+      price: 100,
+      data: '#00ACC1',
+    ),
+    ShopItem(
+      id: 'text_slate',
+      name: 'Slate Text',
+      type: ShopItemType.textColor,
+      price: 60,
+      data: '#455A64',
     ),
   ];
 

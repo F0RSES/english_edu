@@ -16,6 +16,7 @@ import 'package:english_edu/domain/value_objects/game_session.dart';
 import 'package:english_edu/domain/value_objects/local_date.dart';
 import 'package:english_edu/domain/value_objects/review_grade.dart';
 import 'package:english_edu/domain/value_objects/review_log_id.dart';
+import 'package:english_edu/domain/value_objects/shop_catalog.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/typing_record.dart';
 import 'package:english_edu/domain/value_objects/word_id.dart';
@@ -500,7 +501,10 @@ void main() {
   test('should_unlock_all_themes', () async {
     final repo = FakeAchievementRepository();
     final inventory = FakeInventoryRepository(
-      purchased: ['theme_forest', 'theme_ocean', 'theme_sunset'],
+      purchased: ShopCatalog.items
+          .where((item) => item.type == ShopItemType.appTheme)
+          .map((item) => item.id)
+          .toList(),
     );
 
     final unlocked = await useCase(repo, inventory: inventory)();

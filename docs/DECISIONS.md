@@ -1000,6 +1000,23 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** каталог 120; CheckAchievements читает words.getAll() на каждый вызов (нагрузка приемлема, оптимизация — отдельная задача при росте); схема БД не менялась (v25). Тесты: каталог 120/уникальность/награды 10–200, 14 новых метрик, once-only и каскад; счётчики UI обновлены (0/120, 120 слотов).
 - **Open questions:** оптимизация CheckAchievements (кэш words.getAll()); distinct-учёт прочитанных рассказов; локализация имён товаров.
 
+### ADR-055: Shop catalog expansion to 40 items (10 per category)
+- **Status:** Proposed
+- **Date:** 2026-12-08
+- **Context:** В магазине было 11 товаров (3 рамки, 3 темы, 2 шрифта, 3 цвета). Нужно по 10 позиций в каждой из 4 категорий (итого 40) для разнообразия кастомизации.
+- **Decision:**
+  - **+29 товаров:** рамки +7 (neon #39FF14, blood #8B0000, azure, violet, rose, ice, obsidian), темы +7 (cyberpunk #9C27B0, midnight #1A237E, crimson, sakura, amber, arctic, monochrome), шрифты +8 (cursive, Inter, RobotoSlab, Merriweather, Oswald, Lato, Montserrat, PlayfairDisplay), цвета текста +7 (green, blue, neon, amber, rose, ice, slate). Данные рамок/тем/цветов — HEX; шрифтов — fontFamily.
+  - **Цены** новых товаров 50–500 монет (существующие сохранены, включая стартовый frame_bronze 40).
+  - **Шрифты:** системные семейства (serif/monospace/cursive) и Inter (ассет в assets/google_fonts) рендерятся офлайн; имена Google Fonts указаны как fontFamily без новых ассетов (по задаче) — офлайн дают фолбэк на базовый шрифт. Тема применяет fontFamily через `TextTheme.apply` (57c), без изменений.
+  - **Градиентный текст пропущен:** архитектура textColor — сплошной цвет (`bodyMedium/bodyLarge.color`); градиент потребовал бы ShaderMask и отдельного механизма. Вместо text_gradient добавлен text_slate.
+  - **Совместимость:** достижения allThemes/allFrames/purchasesAll/fullSet работают от каталога динамически (ownsAll по типу) — тест allThemes обновлён на все 10 тем из каталога. Схема БД не менялась (v25); инвентарь хранит itemId, новые товары покупаются без миграции.
+- **Alternatives considered:**
+  - (A) Градиентный текст через ShaderMask — отклонено: вне scope (каталог), отдельный механизм применения.
+  - (B) Скачать ассеты Google Fonts — отклонено по задаче (offline-first, без новых ассетов); имена указаны как fontFamily.
+  - (C) Нормализовать frame_bronze 40→50 — отклонено: сломало бы тесты покупок/витрины; стартовый товар сохранён.
+- **Consequences:** каталог 40; витрина показывает по 10 карточек на вкладку (GridView адаптируется); purchasesAll требует 40 покупок. Тесты: каталог 40/10 на категорию/уникальность/цены новых 50–500; витрина и allThemes обновлены.
+- **Open questions:** локализация имён товаров; реальные ассеты Google Fonts для рендера не-системных шрифтов; градиентный текст.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1057,3 +1074,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-052 | Applying shop customization: theme, font, text color, avatar frame | Proposed |
 | ADR-053 | Achievement economy: rewards, game sessions, totalEarned, theme mode | Proposed |
 | ADR-054 | Achievement catalog expansion to 120 | Proposed |
+| ADR-055 | Shop catalog expansion to 40 items (10 per category) | Proposed |

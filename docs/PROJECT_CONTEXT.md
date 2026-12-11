@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-59a закрыта (Каталог достижений расширен до 120: +80 в 6 группах, map-резолв метрик, новые источники WordRepository/кэш переводов/сессии). Схема v25, 22 таблицы; 1368 тестов, 54 ADR (ADR-046…054 Proposed). Следующая: по плану владельца.
+59b закрыта (Магазин расширен до 40 товаров: по 10 в 4 категориях, +29 новых, цены 50–500). Схема v25, 22 таблицы; 1369 тестов, 55 ADR (ADR-046…055 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -75,6 +75,7 @@
 - Phase 57c — Применение кастомизации к UI (BL-127, ADR-052 Proposed): appThemeProvider/appDarkThemeProvider (seed/font/textColor из экипировки), AppColors.fromHex, AvatarFrame в профиле и чате; фикс drift-таймеров в тестах с EnglishEduApp. 1332 теста.
 - Phase 57d — Экономика достижений (BL-128, ADR-053 Proposed): 40 достижений с rewardCoins (once-only через AwardCoins), схема v25 (total_earned, game_sessions, theme_mode), запись сессий в 12 играх, AppThemeMode + переключатель, экран достижений с фильтром/наградами. 1353 теста.
 - Phase 59a — Каталог достижений до 120 (BL-129, ADR-054 Proposed): +80 достижений (6 групп), map-резолв метрик, WordRepository/WordTranslationRepository.count/AppMeta, сессии sentenceAnalysis + accuracy урока. 1368 тестов.
+- Phase 59b — Магазин до 40 товаров (BL-131, ADR-055 Proposed): по 10 позиций в 4 категориях (+29), цены новых 50–500, шрифты системные+Inter+Google Fonts fontFamily. 1369 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

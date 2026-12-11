@@ -3,8 +3,8 @@ import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('should_contain_eleven_items_when_catalog_read', () {
-    expect(ShopCatalog.items, hasLength(11));
+  test('should_contain_forty_items_when_catalog_read', () {
+    expect(ShopCatalog.items, hasLength(40));
   });
 
   test('should_have_unique_ids_when_catalog_read', () {
@@ -17,10 +17,19 @@ void main() {
     int countOf(ShopItemType type) =>
         ShopCatalog.items.where((item) => item.type == type).length;
 
-    expect(countOf(ShopItemType.avatarFrame), 3);
-    expect(countOf(ShopItemType.appTheme), 3);
-    expect(countOf(ShopItemType.font), 2);
-    expect(countOf(ShopItemType.textColor), 3);
+    // По 10 позиций в каждой категории (Phase 59b).
+    expect(countOf(ShopItemType.avatarFrame), 10);
+    expect(countOf(ShopItemType.appTheme), 10);
+    expect(countOf(ShopItemType.font), 10);
+    expect(countOf(ShopItemType.textColor), 10);
+  });
+
+  test('should_price_new_items_within_50_to_500', () {
+    // Новые товары Phase 59b (после исходных 11) — в диапазоне 50–500.
+    for (final item in ShopCatalog.items.skip(11)) {
+      expect(item.price, greaterThanOrEqualTo(50), reason: item.id);
+      expect(item.price, lessThanOrEqualTo(500), reason: item.id);
+    }
   });
 
   test('should_have_positive_prices_and_data_when_catalog_read', () {

@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-59c закрыта (Функция «Осмотр» в магазине: превью предмета в шторке, временное «Попробовать» без записи в БД с откатом при закрытии). Схема v25, 22 таблицы; 1373 теста, 56 ADR (ADR-046…056 Proposed). Следующая: по плану владельца.
+59d закрыта (светлая тема мягко-серая: surface #F2F2F2, onSurface #1C1B1F, surfaceContainerHighest #E6E6E6, surfaceContainerLow #F7F7F7; тёмная тема и кастомизация магазина не тронуты). Схема v25, 22 таблицы; 1378 тестов, 56 ADR (ADR-046…056 Proposed). Следующая: релизный бамп v1.62.0 и публикация беты (план владельца).
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -77,6 +77,7 @@
 - Phase 59a — Каталог достижений до 120 (BL-129, ADR-054 Proposed): +80 достижений (6 групп), map-резолв метрик, WordRepository/WordTranslationRepository.count/AppMeta, сессии sentenceAnalysis + accuracy урока. 1368 тестов.
 - Phase 59b — Магазин до 40 товаров (BL-131, ADR-055 Proposed): по 10 позиций в 4 категориях (+29), цены новых 50–500, шрифты системные+Inter+Google Fonts fontFamily. 1369 тестов.
 - Phase 59c — «Осмотр» в магазине (BL-132, ADR-056 Proposed): превью предмета в AppBottomSheet, shopPreviewProvider (временное «Попробовать» без БД, откат при закрытии). 1373 теста.
+- Phase 59d — Мягко-серая светлая тема (BL-133): copyWith поверх fromSeed только для light (surface/onSurface/surfaceContainerHighest/surfaceContainerLow), контраст WCAG AA сохранён и проверен тестом; dark, seed магазина и mint-фон scaffold не тронуты. 1378 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

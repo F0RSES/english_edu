@@ -131,6 +131,7 @@
 | BL-130 | P3 | Phase 59a — оптимизация CheckAchievements | words.getAll() на каждый вызов тяжёл при 7415 словах; кэш/инкрементальный пересчёт; analyze=0, ci.sh зелёный | Todo |
 | BL-131 | P2 | Phase 59b — расширение магазина до 40 товаров | по 10 позиций в 4 категориях (+29: рамки/темы/шрифты/цвета), цены новых 50–500; шрифты системные+Inter+Google Fonts fontFamily; градиент пропущен (сплошной цвет); ADR-055 Proposed; тесты каталога/витрины/allThemes; analyze=0, ci.sh зелёный (1369), release APK | Done |
 | BL-132 | P2 | Phase 59c — функция «Осмотр» (Preview) в магазине | тап по карточке → AppBottomSheet с превью (рамка/тема/шрифт/цвет); «Попробовать» временно применяет без БД (shopPreviewProvider), закрытие откатывает; Купить/Применить/Активно; ADR-056 Proposed; тесты +4; analyze=0, ci.sh зелёный (1373), release APK | Done |
+| BL-133 | P2 | Phase 59d — мягко-серая светлая тема | copyWith после fromSeed (только light): surface 0xFFF2F2F2, onSurface 0xFF1C1B1F, surfaceContainerHighest 0xFFE6E6E6, surfaceContainerLow 0xFFF7F7F7; dark/seed магазина/mint scaffold не тронуты; контраст WCAG AA тестом; тесты +5; analyze=0, ci.sh зелёный (1378), release APK | Done |
 
 ## Заметки
 - Задача без критерия приёмки в бэклог не попадает.

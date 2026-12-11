@@ -10,6 +10,18 @@ const double appRadius = 20;
 /// Мятный фон светлой темы: тот же оттенок, что у splash.
 const _lightBackground = Color(0xFFF2F7F6);
 
+/// Мягкий светло-серый фон поверхностей (Phase 59d): чистый белый режет глаза.
+const _lightSurface = Color(0xFFF2F2F2);
+
+/// Почти чёрный текст на мягко-сером фоне — контраст WCAG AA сохраняется.
+const _lightOnSurface = Color(0xFF1C1B1F);
+
+/// Карточки и код-блоки: чуть темнее основного фона поверхностей.
+const _lightSurfaceContainerHighest = Color(0xFFE6E6E6);
+
+/// Фон шторок (AppBottomSheet): светлее карточек, но не белый.
+const _lightSurfaceContainerLow = Color(0xFFF7F7F7);
+
 /// Светлая тема.
 ///
 /// Inter лежит в `assets/google_fonts/`, поэтому типографика работает офлайн:
@@ -33,12 +45,22 @@ ThemeData _buildTheme(
   Map<ShopItemType, ShopItem> equipped,
 ) {
   final themeItem = equipped[ShopItemType.appTheme];
-  final scheme = ColorScheme.fromSeed(
+  final seedScheme = ColorScheme.fromSeed(
     seedColor: themeItem == null
         ? Colors.teal
         : AppColors.fromHex(themeItem.data),
     brightness: brightness,
   );
+  // Phase 59d: мягко-серая палитра только светлой темы; тёмная тема и seed
+  // кастомизации магазина остаются без изменений.
+  final scheme = brightness == Brightness.light
+      ? seedScheme.copyWith(
+          surface: _lightSurface,
+          onSurface: _lightOnSurface,
+          surfaceContainerHighest: _lightSurfaceContainerHighest,
+          surfaceContainerLow: _lightSurfaceContainerLow,
+        )
+      : seedScheme;
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);
   var textTheme = GoogleFonts.interTextTheme(base.textTheme);
   // Купленный шрифт заменяет Inter во всей типографике.

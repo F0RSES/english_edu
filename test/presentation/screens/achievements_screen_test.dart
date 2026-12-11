@@ -88,7 +88,7 @@ void main() {
     expect(find.text('7 дней подряд'), findsNothing);
   });
 
-  testWidgets('should_render_40_slots_from_empty_storage', (tester) async {
+  testWidgets('should_render_120_slots_from_empty_storage', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -107,7 +107,7 @@ void main() {
     final list = tester.widget<ListView>(
       find.byKey(const Key('achievements-list')),
     );
-    expect(list.semanticChildCount, 40);
+    expect(list.semanticChildCount, 120);
   });
 
   testWidgets('should_grey_locked_and_color_unlocked_cards', (tester) async {

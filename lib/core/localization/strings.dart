@@ -1582,6 +1582,131 @@ final class S {
     'achievement.collector': {'ru': 'Коллекционер', 'en': 'Collector'},
     'achievement.perfectionist': {'ru': 'Перфекционист', 'en': 'Perfectionist'},
     'achievement.champion': {'ru': 'Чемпион', 'en': 'Champion'},
+    'achievement.streak_3': {'ru': '3 дня подряд', 'en': '3-day streak'},
+    'achievement.streak_21': {'ru': '21 день подряд', 'en': '21-day streak'},
+    'achievement.streak_90': {'ru': '90 дней подряд', 'en': '90-day streak'},
+    'achievement.streak_180': {'ru': '180 дней подряд', 'en': '180-day streak'},
+    'achievement.reviews_10': {'ru': '10 повторений', 'en': '10 reviews'},
+    'achievement.reviews_50': {'ru': '50 повторений', 'en': '50 reviews'},
+    'achievement.reviews_250': {'ru': '250 повторений', 'en': '250 reviews'},
+    'achievement.reviews_2000': {'ru': '2000 повторений', 'en': '2000 reviews'},
+    'achievement.reviews_10000': {
+      'ru': '10000 повторений',
+      'en': '10000 reviews',
+    },
+    'achievement.correct_1000': {'ru': '1000 верных', 'en': '1000 correct'},
+    'achievement.correct_5000': {'ru': '5000 верных', 'en': '5000 correct'},
+    'achievement.perfect_25': {'ru': '25 верных подряд', 'en': '25 in a row'},
+    'achievement.perfect_200': {
+      'ru': '200 верных подряд',
+      'en': '200 in a row',
+    },
+    'achievement.lessons_10': {'ru': '10 уроков', 'en': '10 lessons'},
+    'achievement.lessons_50': {'ru': '50 уроков', 'en': '50 lessons'},
+    'achievement.lessons_100': {'ru': '100 уроков', 'en': '100 lessons'},
+    'achievement.perfect_lessons_5': {
+      'ru': '5 идеальных уроков',
+      'en': '5 perfect lessons',
+    },
+    'achievement.perfect_lessons_20': {
+      'ru': '20 идеальных уроков',
+      'en': '20 perfect lessons',
+    },
+    'achievement.food_words_20': {'ru': 'Гурман', 'en': 'Foodie'},
+    'achievement.animal_words_20': {'ru': 'Зоолог', 'en': 'Zoologist'},
+    'achievement.cloze_10': {'ru': '10 Cloze', 'en': '10 Cloze'},
+    'achievement.cloze_50': {'ru': '50 Cloze', 'en': '50 Cloze'},
+    'achievement.cloze_perfect_10': {
+      'ru': '10 идеальных Cloze',
+      'en': '10 perfect Cloze',
+    },
+    'achievement.scramble_10': {'ru': '10 сборов', 'en': '10 scrambles'},
+    'achievement.scramble_50': {'ru': '50 сборов', 'en': '50 scrambles'},
+    'achievement.typing_25': {'ru': '25 заездов', 'en': '25 runs'},
+    'achievement.typing_100': {'ru': '100 заездов', 'en': '100 runs'},
+    'achievement.typing_fast': {'ru': 'Спринтер', 'en': 'Sprinter'},
+    'achievement.typing_perfect_5': {
+      'ru': '5 идеальных заездов',
+      'en': '5 perfect runs',
+    },
+    'achievement.memory_10': {'ru': '10 игр памяти', 'en': '10 memory games'},
+    'achievement.memory_50': {'ru': '50 игр памяти', 'en': '50 memory games'},
+    'achievement.dictation_10': {'ru': '10 диктантов', 'en': '10 dictations'},
+    'achievement.dictation_50': {'ru': '50 диктантов', 'en': '50 dictations'},
+    'achievement.listening_10': {'ru': '10 аудирований', 'en': '10 listening'},
+    'achievement.error_hunter_10': {'ru': '10 охот', 'en': '10 hunts'},
+    'achievement.error_hunter_50': {'ru': '50 охот', 'en': '50 hunts'},
+    'achievement.sentence_builder_10': {'ru': '10 сборок', 'en': '10 builds'},
+    'achievement.sentence_builder_50': {'ru': '50 сборок', 'en': '50 builds'},
+    'achievement.games_perfect_25': {
+      'ru': '25 идеальных игр',
+      'en': '25 perfect games',
+    },
+    'achievement.games_sessions_100': {'ru': '100 игр', 'en': '100 games'},
+    'achievement.words_50': {'ru': '50 слов', 'en': '50 words'},
+    'achievement.words_250': {'ru': '250 слов', 'en': '250 words'},
+    'achievement.words_750': {'ru': '750 слов', 'en': '750 words'},
+    'achievement.words_1500': {'ru': '1500 слов', 'en': '1500 words'},
+    'achievement.words_3000': {'ru': '3000 слов', 'en': '3000 words'},
+    'achievement.learning_100': {'ru': '100 в процессе', 'en': '100 learning'},
+    'achievement.custom_10': {'ru': '10 своих слов', 'en': '10 custom words'},
+    'achievement.custom_50': {'ru': '50 своих слов', 'en': '50 custom words'},
+    'achievement.custom_100': {
+      'ru': '100 своих слов',
+      'en': '100 custom words',
+    },
+    'achievement.stories_5': {'ru': '5 рассказов', 'en': '5 stories'},
+    'achievement.stories_15': {'ru': '15 рассказов', 'en': '15 stories'},
+    'achievement.stories_all': {'ru': 'Все рассказы', 'en': 'All stories'},
+    'achievement.phrasebook_10': {
+      'ru': '10 разговорников',
+      'en': '10 phrasebooks',
+    },
+    'achievement.categories_3': {'ru': '3 категории', 'en': '3 categories'},
+    'achievement.categories_6': {'ru': '6 категорий', 'en': '6 categories'},
+    'achievement.coins_1000': {'ru': '1000 монет', 'en': '1000 coins'},
+    'achievement.coins_2500': {'ru': '2500 монет', 'en': '2500 coins'},
+    'achievement.earned_500': {'ru': '500 заработано', 'en': '500 earned'},
+    'achievement.earned_2000': {'ru': '2000 заработано', 'en': '2000 earned'},
+    'achievement.earned_5000': {'ru': '5000 заработано', 'en': '5000 earned'},
+    'achievement.purchases_10': {'ru': '10 покупок', 'en': '10 purchases'},
+    'achievement.all_themes': {'ru': 'Все темы', 'en': 'All themes'},
+    'achievement.all_frames': {'ru': 'Все рамки', 'en': 'All frames'},
+    'achievement.full_set': {'ru': 'Полный сет', 'en': 'Full set'},
+    'achievement.purchases_all': {'ru': 'Весь магазин', 'en': 'Whole shop'},
+    'achievement.chat_25': {'ru': '25 сообщений', 'en': '25 messages'},
+    'achievement.chat_200': {'ru': '200 сообщений', 'en': '200 messages'},
+    'achievement.chat_500': {'ru': '500 сообщений', 'en': '500 messages'},
+    'achievement.chat_1000': {'ru': '1000 сообщений', 'en': '1000 messages'},
+    'achievement.word_parse_10': {'ru': '10 разборов', 'en': '10 parses'},
+    'achievement.word_parse_50': {'ru': '50 разборов', 'en': '50 parses'},
+    'achievement.word_parse_100': {'ru': '100 разборов', 'en': '100 parses'},
+    'achievement.sentence_analysis_5': {
+      'ru': '5 разборов предложений',
+      'en': '5 sentence analyses',
+    },
+    'achievement.sentence_analysis_20': {
+      'ru': '20 разборов предложений',
+      'en': '20 sentence analyses',
+    },
+    'achievement.sentence_analysis_50': {
+      'ru': '50 разборов предложений',
+      'en': '50 sentence analyses',
+    },
+    'achievement.avatar_set': {'ru': 'С аватаром', 'en': 'With avatar'},
+    'achievement.nickname_set': {'ru': 'С никнеймом', 'en': 'With nickname'},
+    'achievement.achievements_10': {
+      'ru': '10 достижений',
+      'en': '10 achievements',
+    },
+    'achievement.achievements_50': {
+      'ru': '50 достижений',
+      'en': '50 achievements',
+    },
+    'achievement.achievements_day_10': {
+      'ru': '10 за день',
+      'en': '10 in a day',
+    },
     // Описания достижений (тост; ключи AchievementType.key).
     'achievementDesc.streak_7': {
       'ru': 'Заходил 7 дней подряд',
@@ -1706,6 +1831,326 @@ final class S {
     'achievementDesc.champion': {
       'ru': 'Прошёл все 12 игр',
       'en': 'Played all 12 games',
+    },
+    'achievementDesc.streak_3': {
+      'ru': 'Заходил 3 дня подряд',
+      'en': 'Visited 3 days in a row',
+    },
+    'achievementDesc.streak_21': {
+      'ru': 'Три недели без пропусков',
+      'en': 'Three weeks without gaps',
+    },
+    'achievementDesc.streak_90': {
+      'ru': 'Три месяца подряд',
+      'en': 'Three months in a row',
+    },
+    'achievementDesc.streak_180': {
+      'ru': 'Полгода без пропусков',
+      'en': 'Half a year without gaps',
+    },
+    'achievementDesc.reviews_10': {
+      'ru': 'Сделал 10 повторений',
+      'en': 'Completed 10 reviews',
+    },
+    'achievementDesc.reviews_50': {
+      'ru': 'Сделал 50 повторений',
+      'en': 'Completed 50 reviews',
+    },
+    'achievementDesc.reviews_250': {
+      'ru': 'Сделал 250 повторений',
+      'en': 'Completed 250 reviews',
+    },
+    'achievementDesc.reviews_2000': {
+      'ru': 'Сделал 2000 повторений',
+      'en': 'Completed 2000 reviews',
+    },
+    'achievementDesc.reviews_10000': {
+      'ru': 'Сделал 10000 повторений',
+      'en': 'Completed 10000 reviews',
+    },
+    'achievementDesc.correct_1000': {
+      'ru': '1000 верных ответов всего',
+      'en': '1000 correct answers total',
+    },
+    'achievementDesc.correct_5000': {
+      'ru': '5000 верных ответов всего',
+      'en': '5000 correct answers total',
+    },
+    'achievementDesc.perfect_25': {
+      'ru': '25 верных ответов подряд',
+      'en': '25 correct answers in a row',
+    },
+    'achievementDesc.perfect_200': {
+      'ru': '200 верных ответов подряд',
+      'en': '200 correct answers in a row',
+    },
+    'achievementDesc.lessons_10': {
+      'ru': 'Завершил 10 уроков',
+      'en': 'Finished 10 lessons',
+    },
+    'achievementDesc.lessons_50': {
+      'ru': 'Завершил 50 уроков',
+      'en': 'Finished 50 lessons',
+    },
+    'achievementDesc.lessons_100': {
+      'ru': 'Завершил 100 уроков',
+      'en': 'Finished 100 lessons',
+    },
+    'achievementDesc.perfect_lessons_5': {
+      'ru': '5 уроков без ошибок',
+      'en': '5 lessons without mistakes',
+    },
+    'achievementDesc.perfect_lessons_20': {
+      'ru': '20 уроков без ошибок',
+      'en': '20 lessons without mistakes',
+    },
+    'achievementDesc.food_words_20': {
+      'ru': 'Выучил 20 слов категории «Еда»',
+      'en': 'Learned 20 Food-category words',
+    },
+    'achievementDesc.animal_words_20': {
+      'ru': 'Выучил 20 слов категории «Животные»',
+      'en': 'Learned 20 Animals-category words',
+    },
+    'achievementDesc.cloze_10': {
+      'ru': 'Прошёл 10 заданий Cloze',
+      'en': 'Completed 10 Cloze tasks',
+    },
+    'achievementDesc.cloze_50': {
+      'ru': 'Прошёл 50 заданий Cloze',
+      'en': 'Completed 50 Cloze tasks',
+    },
+    'achievementDesc.cloze_perfect_10': {
+      'ru': '10 заданий Cloze без ошибок',
+      'en': '10 Cloze tasks without mistakes',
+    },
+    'achievementDesc.scramble_10': {
+      'ru': 'Собрал 10 слов в Scramble',
+      'en': 'Solved 10 Scramble puzzles',
+    },
+    'achievementDesc.scramble_50': {
+      'ru': 'Собрал 50 слов в Scramble',
+      'en': 'Solved 50 Scramble puzzles',
+    },
+    'achievementDesc.typing_25': {
+      'ru': 'Завершил 25 заездов Typing Speed',
+      'en': 'Finished 25 Typing Speed runs',
+    },
+    'achievementDesc.typing_100': {
+      'ru': 'Завершил 100 заездов Typing Speed',
+      'en': 'Finished 100 Typing Speed runs',
+    },
+    'achievementDesc.typing_fast': {
+      'ru': 'Заезд Typing Speed быстрее 30 секунд',
+      'en': 'A Typing Speed run under 30 seconds',
+    },
+    'achievementDesc.typing_perfect_5': {
+      'ru': '5 заездов Typing Speed со 100%',
+      'en': '5 Typing Speed runs at 100%',
+    },
+    'achievementDesc.memory_10': {
+      'ru': 'Сыграл 10 игр на память',
+      'en': 'Played 10 memory games',
+    },
+    'achievementDesc.memory_50': {
+      'ru': 'Сыграл 50 игр на память',
+      'en': 'Played 50 memory games',
+    },
+    'achievementDesc.dictation_10': {
+      'ru': 'Прошёл 10 диктантов',
+      'en': 'Completed 10 dictations',
+    },
+    'achievementDesc.dictation_50': {
+      'ru': 'Прошёл 50 диктантов',
+      'en': 'Completed 50 dictations',
+    },
+    'achievementDesc.listening_10': {
+      'ru': 'Прошёл 10 заданий Listening',
+      'en': 'Completed 10 Listening tasks',
+    },
+    'achievementDesc.error_hunter_10': {
+      'ru': 'Прошёл 10 заданий Error Hunter',
+      'en': 'Completed 10 Error Hunter tasks',
+    },
+    'achievementDesc.error_hunter_50': {
+      'ru': 'Прошёл 50 заданий Error Hunter',
+      'en': 'Completed 50 Error Hunter tasks',
+    },
+    'achievementDesc.sentence_builder_10': {
+      'ru': 'Собрал 10 предложений в Sentence Builder',
+      'en': 'Built 10 sentences in Sentence Builder',
+    },
+    'achievementDesc.sentence_builder_50': {
+      'ru': 'Собрал 50 предложений в Sentence Builder',
+      'en': 'Built 50 sentences in Sentence Builder',
+    },
+    'achievementDesc.games_perfect_25': {
+      'ru': '25 игр без ошибок',
+      'en': '25 games without mistakes',
+    },
+    'achievementDesc.games_sessions_100': {
+      'ru': 'Завершил 100 игровых сессий',
+      'en': 'Finished 100 game sessions',
+    },
+    'achievementDesc.words_50': {
+      'ru': 'Выучил 50 слов',
+      'en': 'Learned 50 words',
+    },
+    'achievementDesc.words_250': {
+      'ru': 'Выучил 250 слов',
+      'en': 'Learned 250 words',
+    },
+    'achievementDesc.words_750': {
+      'ru': 'Выучил 750 слов',
+      'en': 'Learned 750 words',
+    },
+    'achievementDesc.words_1500': {
+      'ru': 'Выучил 1500 слов',
+      'en': 'Learned 1500 words',
+    },
+    'achievementDesc.words_3000': {
+      'ru': 'Выучил 3000 слов',
+      'en': 'Learned 3000 words',
+    },
+    'achievementDesc.learning_100': {
+      'ru': '100 слов в процессе изучения',
+      'en': '100 words in progress',
+    },
+    'achievementDesc.custom_10': {
+      'ru': 'Добавил 10 своих слов',
+      'en': 'Added 10 custom words',
+    },
+    'achievementDesc.custom_50': {
+      'ru': 'Добавил 50 своих слов',
+      'en': 'Added 50 custom words',
+    },
+    'achievementDesc.custom_100': {
+      'ru': 'Добавил 100 своих слов',
+      'en': 'Added 100 custom words',
+    },
+    'achievementDesc.stories_5': {
+      'ru': 'Прочитал 5 рассказов',
+      'en': 'Read 5 stories',
+    },
+    'achievementDesc.stories_15': {
+      'ru': 'Прочитал 15 рассказов',
+      'en': 'Read 15 stories',
+    },
+    'achievementDesc.stories_all': {
+      'ru': 'Прочитал все 34 рассказа',
+      'en': 'Read all 34 stories',
+    },
+    'achievementDesc.phrasebook_10': {
+      'ru': '10 сессий разговорника',
+      'en': '10 phrasebook sessions',
+    },
+    'achievementDesc.categories_3': {
+      'ru': 'Выучил слова из 3 категорий',
+      'en': 'Learned words from 3 categories',
+    },
+    'achievementDesc.categories_6': {
+      'ru': 'Выучил слова из 6 категорий',
+      'en': 'Learned words from 6 categories',
+    },
+    'achievementDesc.coins_1000': {
+      'ru': 'Накопил 1000 монет',
+      'en': 'Saved up 1000 coins',
+    },
+    'achievementDesc.coins_2500': {
+      'ru': 'Накопил 2500 монет',
+      'en': 'Saved up 2500 coins',
+    },
+    'achievementDesc.earned_500': {
+      'ru': 'Заработал 500 монет всего',
+      'en': 'Earned 500 coins total',
+    },
+    'achievementDesc.earned_2000': {
+      'ru': 'Заработал 2000 монет всего',
+      'en': 'Earned 2000 coins total',
+    },
+    'achievementDesc.earned_5000': {
+      'ru': 'Заработал 5000 монет всего',
+      'en': 'Earned 5000 coins total',
+    },
+    'achievementDesc.purchases_10': {
+      'ru': 'Купил 10 предметов',
+      'en': 'Bought 10 items',
+    },
+    'achievementDesc.all_themes': {
+      'ru': 'Купил все темы оформления',
+      'en': 'Bought all themes',
+    },
+    'achievementDesc.all_frames': {
+      'ru': 'Купил все рамки аватара',
+      'en': 'Bought all avatar frames',
+    },
+    'achievementDesc.full_set': {
+      'ru': 'Экипировал рамку, тему, шрифт и цвет',
+      'en': 'Equipped frame, theme, font and color',
+    },
+    'achievementDesc.purchases_all': {
+      'ru': 'Купил все товары каталога',
+      'en': 'Bought every catalog item',
+    },
+    'achievementDesc.chat_25': {
+      'ru': 'Отправил 25 сообщений Маффину',
+      'en': 'Sent 25 messages to Muffin',
+    },
+    'achievementDesc.chat_200': {
+      'ru': 'Отправил 200 сообщений Маффину',
+      'en': 'Sent 200 messages to Muffin',
+    },
+    'achievementDesc.chat_500': {
+      'ru': 'Отправил 500 сообщений Маффину',
+      'en': 'Sent 500 messages to Muffin',
+    },
+    'achievementDesc.chat_1000': {
+      'ru': 'Отправил 1000 сообщений Маффину',
+      'en': 'Sent 1000 messages to Muffin',
+    },
+    'achievementDesc.word_parse_10': {
+      'ru': 'Разобрал 10 слов с Маффином',
+      'en': 'Parsed 10 words with Muffin',
+    },
+    'achievementDesc.word_parse_50': {
+      'ru': 'Разобрал 50 слов с Маффином',
+      'en': 'Parsed 50 words with Muffin',
+    },
+    'achievementDesc.word_parse_100': {
+      'ru': 'Разобрал 100 слов с Маффином',
+      'en': 'Parsed 100 words with Muffin',
+    },
+    'achievementDesc.sentence_analysis_5': {
+      'ru': 'Разобрал 5 предложений',
+      'en': 'Analyzed 5 sentences',
+    },
+    'achievementDesc.sentence_analysis_20': {
+      'ru': 'Разобрал 20 предложений',
+      'en': 'Analyzed 20 sentences',
+    },
+    'achievementDesc.sentence_analysis_50': {
+      'ru': 'Разобрал 50 предложений',
+      'en': 'Analyzed 50 sentences',
+    },
+    'achievementDesc.avatar_set': {
+      'ru': 'Установил аватар',
+      'en': 'Set an avatar',
+    },
+    'achievementDesc.nickname_set': {
+      'ru': 'Заполнил никнейм',
+      'en': 'Set a nickname',
+    },
+    'achievementDesc.achievements_10': {
+      'ru': 'Открыл 10 достижений',
+      'en': 'Unlocked 10 achievements',
+    },
+    'achievementDesc.achievements_50': {
+      'ru': 'Открыл 50 достижений',
+      'en': 'Unlocked 50 achievements',
+    },
+    'achievementDesc.achievements_day_10': {
+      'ru': 'Открыл 10 достижений за один день',
+      'en': 'Unlocked 10 achievements in one day',
     },
     'achievement.reward': {
       'ru': 'Достижение: {title}! +{n}',

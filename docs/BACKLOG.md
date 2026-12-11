@@ -127,6 +127,8 @@
 | BL-126 | P3 | Phase 57b — вынести общий бейдж монет (профиль + магазин) в shared-виджет | один источник оформления бейджа вместо _CoinsBadge/_BalanceBadge; analyze=0, ci.sh зелёный | Todo |
 | BL-127 | P2 | Phase 57c — применение купленных предметов к UI | equippedItemsProvider → Map<ShopItemType, ShopItem>; appThemeProvider/appDarkThemeProvider (seed/font/textColor); AppColors.fromHex; AvatarFrame (border 3 + padding 3 + свечение) в профиле и чате; тесты +12; фикс drift-таймеров в 8 тестах (await db.close); ADR-052 Proposed; analyze=0, ci.sh зелёный (1332), release APK | Done |
 | BL-128 | P2 | Phase 57d — расширение достижений и награды монетами | 40 достижений с rewardCoins; схема v25 (total_earned, game_sessions, theme_mode); CheckAchievements начисляет награду once-only; запись сессий в 12 играх; SnackBar «Достижение: X! +N монет»; AppThemeMode + переключатель темы; экран достижений с фильтром/датами/наградами; ADR-053 Proposed; тесты +21; analyze=0, ci.sh зелёный (1353), release APK | Done |
+| BL-129 | P2 | Phase 59a — расширение каталога достижений до 120 | +80 достижений (6 групп: SRS 20, Игры 20, Словарь/Чтение 15, Экономика 10, ИИ/Чат 10, Профиль 5), награды 10–200; map-резолв метрик; WordRepository/WordTranslationRepository.count/AppMeta; сессии sentenceAnalysis + accuracy урока; ADR-054 Proposed; тесты +15; analyze=0, ci.sh зелёный (1368), release APK | Done |
+| BL-130 | P3 | Phase 59a — оптимизация CheckAchievements | words.getAll() на каждый вызов тяжёл при 7415 словах; кэш/инкрементальный пересчёт; analyze=0, ci.sh зелёный | Todo |
 
 ## Заметки
 - Задача без критерия приёмки в бэклог не попадает.

@@ -206,6 +206,20 @@ class _ClozeTestScreenState extends ConsumerState<ClozeTestScreen> {
                 lang: lang,
                 onChoose: (option) => unawaited(_choose(task, option)),
                 onNext: () => unawaited(_load()),
+                onAnalyze: () {
+                  // Разбор предложения — сессия для достижений (Phase 59a).
+                  unawaited(
+                    recordGameSession(ref, gameType: 'sentenceAnalysis'),
+                  );
+                  unawaited(
+                    SentenceAnalysisSheet.show(
+                      context,
+                      sentence: task.sentence,
+                      correctWord: task.correctWord,
+                      lang: lang,
+                    ),
+                  );
+                },
               ),
       ),
     );
@@ -222,6 +236,7 @@ class _TaskView extends StatelessWidget {
     required this.lang,
     required this.onChoose,
     required this.onNext,
+    required this.onAnalyze,
   });
 
   /// Пропуск в предложении, который визуально подчёркивается.
@@ -235,6 +250,7 @@ class _TaskView extends StatelessWidget {
   final AppLanguage lang;
   final ValueChanged<String> onChoose;
   final VoidCallback onNext;
+  final VoidCallback onAnalyze;
 
   @override
   Widget build(BuildContext context) {
@@ -313,14 +329,7 @@ class _TaskView extends StatelessWidget {
             children: [
               Expanded(
                 child: FilledButton.tonalIcon(
-                  onPressed: () => unawaited(
-                    SentenceAnalysisSheet.show(
-                      context,
-                      sentence: task.sentence,
-                      correctWord: task.correctWord,
-                      lang: lang,
-                    ),
-                  ),
+                  onPressed: onAnalyze,
                   icon: const Icon(Icons.menu_book),
                   label: Text(S.parseSentence(lang)),
                 ),

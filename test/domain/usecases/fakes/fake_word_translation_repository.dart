@@ -16,6 +16,9 @@ final class FakeWordTranslationRepository implements WordTranslationRepository {
   Future<WordTranslation?> findByTerm(String term) async => _byTerm[term];
 
   @override
+  Future<int> count() async => _byTerm.length;
+
+  @override
   Future<void> upsert(
     String term,
     WordTranslation translation, {

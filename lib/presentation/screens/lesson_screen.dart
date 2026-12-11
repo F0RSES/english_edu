@@ -141,6 +141,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           recordGameSession(
             ref,
             gameType: 'lesson',
+            accuracyPercent: total == 0
+                ? null
+                : (_correct / total * 100).round(),
             level: ref
                 .read(settingsProvider)
                 .value

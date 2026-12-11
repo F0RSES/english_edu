@@ -2,18 +2,26 @@ import 'package:english_edu/domain/value_objects/achievement_type.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('should_expose_forty_achievements', () {
-    expect(AchievementType.values, hasLength(40));
+  test('should_expose_120_achievements', () {
+    expect(AchievementType.values, hasLength(120));
   });
 
   test('should_keep_unique_keys_and_positive_goals', () {
     final keys = {for (final type in AchievementType.values) type.key};
 
-    expect(keys, hasLength(40));
+    expect(keys, hasLength(120));
     for (final type in AchievementType.values) {
       expect(type.goal, greaterThan(0));
       expect(type.title, isNotEmpty);
       expect(type.icon, isNotEmpty);
+    }
+  });
+
+  test('should_new_achievements_rewards_within_10_to_200', () {
+    // 80 новых достижений (Phase 59a) добавлены после исходных 40.
+    for (final type in AchievementType.values.skip(40)) {
+      expect(type.rewardCoins, greaterThanOrEqualTo(10), reason: type.key);
+      expect(type.rewardCoins, lessThanOrEqualTo(200), reason: type.key);
     }
   });
 

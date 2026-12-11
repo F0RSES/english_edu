@@ -258,7 +258,7 @@ void main() {
     expect(custom.read(assetBundleProvider), same(bundle));
   });
 
-  test('achievementsProvider fills all 40 types from an empty DB', () async {
+  test('achievementsProvider fills all 120 types from an empty DB', () async {
     final items = await container.read(achievementsProvider.future);
 
     expect(items, hasLength(AchievementType.values.length));

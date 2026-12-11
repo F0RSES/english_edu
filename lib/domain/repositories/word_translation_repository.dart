@@ -16,4 +16,7 @@ abstract interface class WordTranslationRepository {
     WordTranslation translation, {
     required DateTime createdAtUtc,
   });
+
+  /// Количество кэшированных переводов (Phase 59a): метрика «Разбор слова».
+  Future<int> count();
 }

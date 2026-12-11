@@ -28,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../core/fakes/fake_crash_reporter.dart';
 import '../domain/usecases/fakes/fake_achievement_repository.dart';
+import '../domain/usecases/fakes/fake_app_meta_repository.dart';
 import '../domain/usecases/fakes/fake_challenge_streak_repository.dart';
 import '../domain/usecases/fakes/fake_chat_repository.dart';
 import '../domain/usecases/fakes/fake_daily_challenge_repository.dart';
@@ -42,6 +43,7 @@ import '../domain/usecases/fakes/fake_stats_repository.dart';
 import '../domain/usecases/fakes/fake_typing_record_repository.dart';
 import '../domain/usecases/fakes/fake_wallet_repository.dart';
 import '../domain/usecases/fakes/fake_word_repository.dart';
+import '../domain/usecases/fakes/fake_word_translation_repository.dart';
 
 final now = DateTime.utc(2024, 5, 15, 12);
 
@@ -128,6 +130,9 @@ final class Harness {
     inventory: FakeInventoryRepository(),
     gameSessions: FakeGameSessionRepository(),
     settings: settingsRepo,
+    words: FakeWordRepository(),
+    wordTranslations: FakeWordTranslationRepository(),
+    appMeta: FakeAppMetaRepository(),
     awardCoins: AwardCoins(wallet: wallet),
     clock: () => now,
   );

@@ -33,6 +33,12 @@ final class DriftWordTranslationRepository
   }
 
   @override
+  Future<int> count() async {
+    final rows = await _db.select(_db.wordTranslations).get();
+    return rows.length;
+  }
+
+  @override
   Future<void> upsert(
     String term,
     WordTranslation translation, {

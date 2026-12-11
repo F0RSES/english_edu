@@ -284,6 +284,7 @@ Providers — `lib/core/di/providers.dart`, Riverpod 3.x без codegen (`riverp
 | Облако (ADR-022) | `isCloudConfiguredProvider`, `supabaseClientProvider` (`SupabaseClient?`), `cloudAuthServiceProvider`, `cloudEmailProvider` (`StreamProvider<String?>`), `cloudSyncServiceProvider` |
 | Экономика (ADR-050) | `walletRepositoryProvider`, `awardCoinsProvider`, `userWalletProvider` (`StreamProvider<int>` — реактивный баланс) |
 | Магазин (ADR-051) | `inventoryRepositoryProvider`, `purchaseShopItemProvider`, `inventoryProvider` (`StreamProvider<List<String>>`), `equippedItemsProvider` (`StreamProvider<Map<ShopItemType, ShopItem>>`, itemId → товар каталога) |
+| Осмотр (ADR-056) | `shopPreviewProvider` (`NotifierProvider<ShopPreviewNotifier, ShopItem?>` — временное превью; подмешивается в appThemeProvider/appDarkThemeProvider/AvatarFrame, откат при закрытии шторки) |
 | Кастомизация (ADR-052) | `appThemeProvider`, `appDarkThemeProvider` (`Provider<ThemeData>` — seed/font/textColor из экипировки; `EnglishEduApp` через ref.watch) |
 | Экономика достижений (ADR-053) | `gameSessionRepositoryProvider`, `checkAchievementsProvider` (с wallet/inventory/gameSessions/settings/words/wordTranslations/appMeta/awardCoins), `achievementsProvider` |
 | Прочее | `seedLoaderProvider` |

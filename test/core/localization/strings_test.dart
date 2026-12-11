@@ -398,6 +398,7 @@ void main() {
         'shop.tabColors': S.shopTabColors,
         'shop.buy': S.shopBuy,
         'shop.apply': S.shopApply,
+        'shop.try': S.shopTry,
         'shop.active': S.shopActive,
         'shop.notEnough': (l) => S.shopNotEnough(30, l),
         'shop.bought': S.shopBought,

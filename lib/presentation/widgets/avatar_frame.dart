@@ -32,9 +32,13 @@ class AvatarFrame extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final frame = ref
-        .watch(equippedItemsProvider)
-        .value?[ShopItemType.avatarFrame];
+    // Временное превью рамки (59c) важнее экипированной.
+    final preview = ref.watch(shopPreviewProvider);
+    final frame =
+        (preview != null && preview.type == ShopItemType.avatarFrame
+            ? preview
+            : null) ??
+        ref.watch(equippedItemsProvider).value?[ShopItemType.avatarFrame];
     if (frame == null) {
       return child;
     }

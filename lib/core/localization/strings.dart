@@ -1039,6 +1039,9 @@ final class S {
   /// Кнопка экипировки купленного предмета (Phase 57b).
   static String shopApply(AppLanguage l) => _t('shop.apply', l);
 
+  /// Кнопка временного превью предмета (Phase 59c).
+  static String shopTry(AppLanguage l) => _t('shop.try', l);
+
   /// Состояние надетого предмета (Phase 57b).
   static String shopActive(AppLanguage l) => _t('shop.active', l);
 
@@ -2706,6 +2709,7 @@ final class S {
     'shop.tabColors': {'ru': 'Цвет текста', 'en': 'Text color'},
     'shop.buy': {'ru': 'Купить', 'en': 'Buy'},
     'shop.apply': {'ru': 'Применить', 'en': 'Apply'},
+    'shop.try': {'ru': 'Попробовать', 'en': 'Try it'},
     'shop.active': {'ru': 'Активно', 'en': 'Active'},
     'shop.notEnough': {'ru': 'Не хватает {n}', 'en': 'Need {n} more'},
     'shop.bought': {'ru': 'Куплено!', 'en': 'Purchased!'},

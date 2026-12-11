@@ -8,6 +8,8 @@ import 'package:english_edu/domain/value_objects/purchase_result.dart';
 import 'package:english_edu/domain/value_objects/shop_catalog.dart';
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
+import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
+import 'package:english_edu/presentation/widgets/shop_item_preview_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -134,9 +136,24 @@ class _ItemGrid extends ConsumerWidget {
           equipped: equipped[type]?.id == item.id,
           balance: balance,
           lang: lang,
+          onTap: () => unawaited(_openPreview(context, ref, item)),
         );
       },
     );
+  }
+
+  /// Осмотр предмета (Phase 59c): шторка с превью; после закрытия — откат
+  /// временного превью к текущей кастомизации.
+  Future<void> _openPreview(
+    BuildContext context,
+    WidgetRef ref,
+    ShopItem item,
+  ) async {
+    await AppBottomSheet.show<void>(
+      context,
+      ShopItemPreviewSheet(item: item, lang: lang),
+    );
+    ref.read(shopPreviewProvider.notifier).clear();
   }
 }
 
@@ -148,6 +165,7 @@ class _ItemCard extends ConsumerWidget {
     required this.equipped,
     required this.balance,
     required this.lang,
+    required this.onTap,
   });
 
   final ShopItem item;
@@ -155,6 +173,9 @@ class _ItemCard extends ConsumerWidget {
   final bool equipped;
   final int balance;
   final AppLanguage lang;
+
+  /// Тап по карточке (не по кнопке) открывает осмотр предмета (59c).
+  final VoidCallback onTap;
 
   /// Превью по типу предмета: картинок пока нет (57a).
   IconData get _previewIcon => switch (item.type) {
@@ -199,55 +220,63 @@ class _ItemCard extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final affordable = balance >= item.price;
     final accent = AppColors.accentPurple(context);
-    return Container(
-      key: Key('shop-item-${item.id}'),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-        // Надетый предмет подсвечен фиолетовой рамкой.
-        border: Border.all(
-          color: equipped ? accent : scheme.outlineVariant,
-          width: equipped ? 2 : 1,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        key: Key('shop-item-${item.id}'),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(12),
+          // Надетый предмет подсвечен фиолетовой рамкой.
+          border: Border.all(
+            color: equipped ? accent : scheme.outlineVariant,
+            width: equipped ? 2 : 1,
+          ),
         ),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            _previewIcon,
-            size: 36,
-            color: equipped ? accent : scheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            item.name,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
+        child: Column(
+          children: [
+            Icon(
+              _previewIcon,
+              size: 36,
+              color: equipped ? accent : scheme.onSurfaceVariant,
             ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.monetization_on, size: 14, color: Colors.amber),
-              const SizedBox(width: 4),
-              Text('${item.price}', style: theme.textTheme.bodyMedium),
-            ],
-          ),
-          const Spacer(),
-          _action(context, ref, affordable),
-          if (!owned && !affordable) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
-              S.shopNotEnough(item.price - balance, lang),
+              item.name,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.monetization_on,
+                  size: 14,
+                  color: Colors.amber,
+                ),
+                const SizedBox(width: 4),
+                Text('${item.price}', style: theme.textTheme.bodyMedium),
+              ],
+            ),
+            const Spacer(),
+            _action(context, ref, affordable),
+            if (!owned && !affordable) ...[
+              const SizedBox(height: 4),
+              Text(
+                S.shopNotEnough(item.price - balance, lang),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

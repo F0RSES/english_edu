@@ -453,22 +453,50 @@ final equippedItemsProvider = StreamProvider<Map<ShopItemType, ShopItem>>(
       }),
 );
 
+/// Временное превью предмета магазина (Phase 59c, ADR-056).
+///
+/// «Попробовать» применяет предмет ко всему приложению без записи в БД;
+/// закрытие шторки без покупки сбрасывает превью (откат к экипировке).
+final class ShopPreviewNotifier extends Notifier<ShopItem?> {
+  @override
+  ShopItem? build() => null;
+
+  /// Текущее временное превью (null — нет).
+  ShopItem? get preview => state;
+
+  /// Включает временное превью предмета.
+  set preview(ShopItem item) => state = item;
+
+  /// Сбрасывает превью (откат к текущей кастомизации).
+  void clear() => state = null;
+}
+
+/// Провайдер временного превью предмета.
+final shopPreviewProvider = NotifierProvider<ShopPreviewNotifier, ShopItem?>(
+  ShopPreviewNotifier.new,
+);
+
 /// Итоговая светлая тема с учётом экипированных предметов (Phase 57c).
 ///
 /// Композиционный корень: DI собирает тему из presentation/theme.dart и
-/// доменного каталога — экраны получают готовый ThemeData.
+/// доменного каталога — экраны получают готовый ThemeData. Временное превью
+/// (59c) подменяет предмет своего типа, не трогая БД.
 final appThemeProvider = Provider<ThemeData>((ref) {
-  final equipped =
-      ref.watch(equippedItemsProvider).value ??
-      const <ShopItemType, ShopItem>{};
+  final equipped = {...?ref.watch(equippedItemsProvider).value};
+  final preview = ref.watch(shopPreviewProvider);
+  if (preview != null) {
+    equipped[preview.type] = preview;
+  }
   return buildLightTheme(equipped: equipped);
 });
 
 /// Итоговая тёмная тема с учётом экипированных предметов (Phase 57c).
 final appDarkThemeProvider = Provider<ThemeData>((ref) {
-  final equipped =
-      ref.watch(equippedItemsProvider).value ??
-      const <ShopItemType, ShopItem>{};
+  final equipped = {...?ref.watch(equippedItemsProvider).value};
+  final preview = ref.watch(shopPreviewProvider);
+  if (preview != null) {
+    equipped[preview.type] = preview;
+  }
   return buildDarkTheme(equipped: equipped);
 });
 

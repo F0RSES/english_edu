@@ -5,6 +5,7 @@ import 'package:english_edu/domain/usecases/purchase_shop_item.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/presentation/screens/shop_screen.dart';
+import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -211,5 +212,70 @@ void main() {
     expect(find.text('Frames'), findsOneWidget);
     expect(find.text('Buy'), findsWidgets);
     expect(find.text('Need 30 more'), findsOneWidget);
+  });
+
+  testWidgets('should_open_preview_sheet_when_card_tapped', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    // Тап по карточке (не по кнопке «Купить») открывает осмотр.
+    await tester.tap(find.text('Bronze Frame'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppBottomSheet), findsOneWidget);
+    expect(find.byKey(const Key('shop-preview-sheet')), findsOneWidget);
+    expect(find.byKey(const Key('shop-preview-frame')), findsOneWidget);
+    expect(find.byKey(const Key('shop-preview-buy')), findsOneWidget);
+    expect(find.byKey(const Key('shop-preview-try')), findsOneWidget);
+  });
+
+  testWidgets('should_show_font_preview_pangram', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Шрифты'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Serif Font'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('shop-preview-font')), findsOneWidget);
+    expect(
+      find.text('The quick brown fox jumps over the lazy dog'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('should_apply_temporary_preview_on_try_and_revert_on_close', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ShopScreen)),
+    );
+
+    await tester.tap(find.text('Bronze Frame'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pumpAndSettle();
+    expect(container.read(shopPreviewProvider)?.id, 'frame_bronze');
+
+    // Закрытие шторки без покупки — откат превью.
+    await tester.tapAt(const Offset(400, 30));
+    await tester.pumpAndSettle();
+    expect(container.read(shopPreviewProvider), isNull);
+  });
+
+  testWidgets('should_show_apply_when_owned_in_preview', (tester) async {
+    await tester.pumpWidget(
+      host(inventory: FakeInventoryRepository(purchased: ['frame_bronze'])),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bronze Frame'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('shop-preview-apply')), findsOneWidget);
+    expect(find.byKey(const Key('shop-preview-buy')), findsNothing);
   });
 }

@@ -20,10 +20,14 @@ const _initialsFontSizeFactor = 0.4;
 /// если никнейма нет — иконка. Данные — из `settingsProvider`.
 class UserAvatar extends ConsumerWidget {
   /// Создаёт аватар диаметром [size] логических пикселей.
-  const UserAvatar({required this.size, super.key});
+  const UserAvatar({required this.size, this.showFrame = true, super.key});
 
   /// Диаметр аватара.
   final double size;
+
+  /// Рисовать ли экипированную рамку: превью магазина (60a) рисует свою,
+  /// и вторая рамка поверх неё не нужна.
+  final bool showFrame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,25 +54,21 @@ class UserAvatar extends ConsumerWidget {
     );
     final avatarPath = settings?.avatarPath;
     if (avatarPath == null) {
-      return AvatarFrame(child: fallback);
+      return showFrame ? AvatarFrame(child: fallback) : fallback;
     }
     // Отсутствующий файл (например, после импорта снимка) даёт fallback,
     // а не ошибку загрузки изображения — паттерн ProfileScreen.
-    return AvatarFrame(
-      child: FutureBuilder<File?>(
-        future: ref.read(avatarStorageProvider).getAvatarFile(avatarPath),
-        builder: (context, snapshot) {
-          final file = snapshot.data;
-          if (file == null) {
-            return fallback;
-          }
-          return CircleAvatar(
-            radius: size / 2,
-            backgroundImage: FileImage(file),
-          );
-        },
-      ),
+    final fileAvatar = FutureBuilder<File?>(
+      future: ref.read(avatarStorageProvider).getAvatarFile(avatarPath),
+      builder: (context, snapshot) {
+        final file = snapshot.data;
+        if (file == null) {
+          return fallback;
+        }
+        return CircleAvatar(radius: size / 2, backgroundImage: FileImage(file));
+      },
     );
+    return showFrame ? AvatarFrame(child: fileAvatar) : fileAvatar;
   }
 
   /// Первые буквы до двух слов никнейма; null — никнейма нет.

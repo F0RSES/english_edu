@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:english_edu/core/avatar/avatar_storage.dart';
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/domain/entities/user_settings.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/presentation/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,15 +12,24 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
 
-Widget host(UserSettings? settings, {AvatarStorage? storage}) => ProviderScope(
+Widget host(
+  UserSettings? settings, {
+  AvatarStorage? storage,
+  FakeInventoryRepository? inventory,
+  bool showFrame = true,
+}) => ProviderScope(
   overrides: [
     settingsRepositoryProvider.overrideWithValue(
       FakeSettingsRepository(settings),
     ),
-    inventoryRepositoryProvider.overrideWithValue(FakeInventoryRepository()),
+    inventoryRepositoryProvider.overrideWithValue(
+      inventory ?? FakeInventoryRepository(),
+    ),
     if (storage != null) avatarStorageProvider.overrideWithValue(storage),
   ],
-  child: const MaterialApp(home: Scaffold(body: UserAvatar(size: 32))),
+  child: MaterialApp(
+    home: Scaffold(body: UserAvatar(size: 32, showFrame: showFrame)),
+  ),
 );
 
 void main() {
@@ -86,5 +96,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('NS'), findsOneWidget);
+  });
+
+  testWidgets('should_draw_equipped_frame_by_default', (tester) async {
+    await tester.pumpWidget(
+      host(
+        null,
+        inventory: FakeInventoryRepository(
+          purchased: ['frame_bronze'],
+          equipped: {ShopItemType.avatarFrame: 'frame_bronze'},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('avatar-frame')), findsOneWidget);
+  });
+
+  testWidgets('should_skip_equipped_frame_when_show_frame_false', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        null,
+        inventory: FakeInventoryRepository(
+          purchased: ['frame_bronze'],
+          equipped: {ShopItemType.avatarFrame: 'frame_bronze'},
+        ),
+        showFrame: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('avatar-frame')), findsNothing);
   });
 }

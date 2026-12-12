@@ -16,13 +16,23 @@ const _pangram = 'The quick brown fox jumps over the lazy dog';
 /// Размер аватара в превью рамки.
 const _previewAvatarSize = 96.0;
 
-/// Шторка осмотра предмета магазина (Phase 59c, ADR-056).
+/// Скругление мини-макета темы (Phase 60a).
+const _mockupRadius = 12.0;
+
+/// Высота имитации AppBar в мини-макете темы.
+const _mockupAppBarHeight = 24.0;
+
+/// Текст-образец в мини-макете темы.
+const _themeSampleText = 'Aa Bb Cc';
+
+/// Шторка осмотра предмета магазина (Phase 59c, ADR-056; 60a, ADR-057).
 ///
 /// Показывает, как предмет выглядит: рамка — аватар пользователя в рамке,
-/// тема — мини-макет в этой теме, шрифт/цвет — панграмма. «Попробовать»
-/// временно применяет предмет ко всему приложению (без записи в БД);
-/// закрытие шторки без покупки откатывает превью (см. ShopScreen).
-class ShopItemPreviewSheet extends ConsumerWidget {
+/// тема — мини-макет главного экрана, шрифт/цвет — панграмма. «Попробовать»
+/// переключает превью на выбранный предмет локально внутри шторки (без
+/// записи в БД и без изменения глобальной темы); «Сбросить» возвращает
+/// текущий экипированный предмет. Закрытие шторки ничего не меняет в UI.
+class ShopItemPreviewSheet extends ConsumerStatefulWidget {
   /// Создаёт шторку осмотра [item].
   const ShopItemPreviewSheet({
     required this.item,
@@ -37,7 +47,21 @@ class ShopItemPreviewSheet extends ConsumerWidget {
   final AppLanguage lang;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShopItemPreviewSheet> createState() =>
+      _ShopItemPreviewSheetState();
+}
+
+class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
+  /// Локальное превью (60a): true — выбранный предмет, false — текущий
+  /// экипированный. Состояние живёт только внутри шторки.
+  bool _isTrying = false;
+
+  ShopItem get item => widget.item;
+
+  AppLanguage get lang => widget.lang;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final owned = (ref.watch(inventoryProvider).value ?? const <String>[])
         .contains(item.id);
@@ -58,7 +82,7 @@ class ShopItemPreviewSheet extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        _preview(context),
+        _preview(context, theme),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -90,56 +114,134 @@ class ShopItemPreviewSheet extends ConsumerWidget {
     );
   }
 
-  /// Превью по типу предмета.
-  Widget _preview(BuildContext context) {
+  /// Превью по типу предмета: «Попробовать» показывает выбранный предмет,
+  /// иначе — текущий экипированный (60a).
+  Widget _preview(BuildContext context, ThemeData theme) {
     switch (item.type) {
       case ShopItemType.avatarFrame:
-        final color = AppColors.fromHex(item.data);
-        return Center(
-          child: Container(
-            key: const Key('shop-preview-frame'),
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: color, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.45),
-                  blurRadius: 8,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: const UserAvatar(size: _previewAvatarSize),
-          ),
-        );
+        return _framePreview();
       case ShopItemType.appTheme:
-        return Theme(
-          data: buildLightTheme(equipped: {item.type: item}),
-          child: Card(
-            key: const Key('shop-preview-theme'),
-            child: ListTile(
-              leading: const Icon(Icons.palette),
-              title: Text(item.name),
-              subtitle: Text(S.shopTry(lang)),
-            ),
-          ),
-        );
+        return _themePreview(theme);
       case ShopItemType.font:
         return Text(
           _pangram,
           key: const Key('shop-preview-font'),
           textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: item.data, fontSize: 18),
+          style: TextStyle(
+            fontFamily: _isTrying
+                ? item.data
+                : theme.textTheme.bodyMedium?.fontFamily,
+            fontSize: 18,
+          ),
         );
       case ShopItemType.textColor:
         return Text(
           _pangram,
           key: const Key('shop-preview-color'),
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.fromHex(item.data), fontSize: 18),
+          style: TextStyle(
+            color: _isTrying
+                ? AppColors.fromHex(item.data)
+                : theme.textTheme.bodyMedium?.color,
+            fontSize: 18,
+          ),
         );
     }
+  }
+
+  /// Рамка: при «Попробовать» аватар только в выбранной рамке —
+  /// экипированная игнорируется, иначе рамки накладываются (60a).
+  Widget _framePreview() {
+    if (!_isTrying) {
+      return const Center(
+        key: Key('shop-preview-frame'),
+        child: UserAvatar(size: _previewAvatarSize),
+      );
+    }
+    final color = AppColors.fromHex(item.data);
+    return Center(
+      child: Container(
+        key: const Key('shop-preview-frame'),
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: color, width: 3),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.45),
+              blurRadius: 8,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: const UserAvatar(size: _previewAvatarSize, showFrame: false),
+      ),
+    );
+  }
+
+  /// Мини-макет главного экрана (60a): фон scaffold, полоска AppBar
+  /// (primary), карточка (primaryContainer) и текст (onSurface). Цвета
+  /// применяются только к макету через локальный Theme.
+  Widget _themePreview(ThemeData ambient) {
+    final theme = _isTrying
+        ? buildLightTheme(equipped: {ShopItemType.appTheme: item})
+        : ambient;
+    final scheme = theme.colorScheme;
+    return Theme(
+      data: theme,
+      child: Container(
+        key: const Key('shop-preview-theme'),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor,
+          borderRadius: BorderRadius.circular(_mockupRadius),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              key: const Key('shop-preview-theme-appbar'),
+              height: _mockupAppBarHeight,
+              color: scheme.primary,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    key: const Key('shop-preview-theme-card'),
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(_mockupRadius),
+                    ),
+                    child: Text(
+                      item.name,
+                      style: TextStyle(
+                        color: scheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _themeSampleText,
+                    key: const Key('shop-preview-theme-text'),
+                    style: TextStyle(color: scheme.onSurface, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Кнопки: купить/применить/активно + «Попробовать» для некупленного.
@@ -170,9 +272,8 @@ class ShopItemPreviewSheet extends ConsumerWidget {
         Expanded(
           child: OutlinedButton(
             key: const Key('shop-preview-try'),
-            onPressed: () =>
-                ref.read(shopPreviewProvider.notifier).preview = item,
-            child: Text(S.shopTry(lang)),
+            onPressed: () => setState(() => _isTrying = !_isTrying),
+            child: Text(_isTrying ? S.shopReset(lang) : S.shopTry(lang)),
           ),
         ),
         const SizedBox(width: 8),

@@ -399,6 +399,7 @@ void main() {
         'shop.buy': S.shopBuy,
         'shop.apply': S.shopApply,
         'shop.try': S.shopTry,
+        'shop.reset': S.shopReset,
         'shop.active': S.shopActive,
         'shop.notEnough': (l) => S.shopNotEnough(30, l),
         'shop.bought': S.shopBought,

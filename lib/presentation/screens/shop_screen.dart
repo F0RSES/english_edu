@@ -20,6 +20,15 @@ const _cardMaxWidth = 220.0;
 /// Отношение высоты карточки к ширине: превью + имя + цена + кнопка.
 const _cardAspectRatio = 0.8;
 
+/// Размер превью рамки/темы в карточке витрины (Phase 60a).
+const _cardPreviewSize = 40.0;
+
+/// Толщина цветной рамки в превью карточки.
+const _cardFrameWidth = 3.0;
+
+/// Скругление превью рамки в карточке.
+const _cardPreviewRadius = 12.0;
+
 /// Магазин кастомизации (Phase 57b, ADR-051).
 ///
 /// Бейдж баланса, вкладки по типам предметов и сетка карточек. Покупка —
@@ -136,24 +145,19 @@ class _ItemGrid extends ConsumerWidget {
           equipped: equipped[type]?.id == item.id,
           balance: balance,
           lang: lang,
-          onTap: () => unawaited(_openPreview(context, ref, item)),
+          onTap: () => unawaited(_openPreview(context, item)),
         );
       },
     );
   }
 
-  /// Осмотр предмета (Phase 59c): шторка с превью; после закрытия — откат
-  /// временного превью к текущей кастомизации.
-  Future<void> _openPreview(
-    BuildContext context,
-    WidgetRef ref,
-    ShopItem item,
-  ) async {
+  /// Осмотр предмета (Phase 59c): шторка с превью. Превью локально внутри
+  /// шторки (60a) — закрытие ничего не меняет в глобальном UI.
+  Future<void> _openPreview(BuildContext context, ShopItem item) async {
     await AppBottomSheet.show<void>(
       context,
       ShopItemPreviewSheet(item: item, lang: lang),
     );
-    ref.read(shopPreviewProvider.notifier).clear();
   }
 }
 
@@ -177,12 +181,40 @@ class _ItemCard extends ConsumerWidget {
   /// Тап по карточке (не по кнопке) открывает осмотр предмета (59c).
   final VoidCallback onTap;
 
-  /// Превью по типу предмета: картинок пока нет (57a).
-  IconData get _previewIcon => switch (item.type) {
-    ShopItemType.avatarFrame => Icons.crop_square,
-    ShopItemType.appTheme => Icons.palette,
-    ShopItemType.font => Icons.text_fields,
-    ShopItemType.textColor => Icons.format_color_text,
+  /// Превью в карточке (Phase 60a): рамка — контур цвета предмета,
+  /// тема — кружок seed-цвета; шрифт/цвет текста — иконки.
+  Widget _preview(ThemeData theme, Color accent) => switch (item.type) {
+    ShopItemType.avatarFrame => Container(
+      key: Key('shop-card-frame-${item.id}'),
+      width: _cardPreviewSize,
+      height: _cardPreviewSize,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_cardPreviewRadius),
+        border: Border.all(
+          color: AppColors.fromHex(item.data),
+          width: _cardFrameWidth,
+        ),
+      ),
+    ),
+    ShopItemType.appTheme => Container(
+      key: Key('shop-card-theme-${item.id}'),
+      width: _cardPreviewSize,
+      height: _cardPreviewSize,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.fromHex(item.data),
+      ),
+    ),
+    ShopItemType.font => Icon(
+      Icons.text_fields,
+      size: 36,
+      color: equipped ? accent : theme.colorScheme.onSurfaceVariant,
+    ),
+    ShopItemType.textColor => Icon(
+      Icons.format_color_text,
+      size: 36,
+      color: equipped ? accent : theme.colorScheme.onSurfaceVariant,
+    ),
   };
 
   Future<void> _buy(BuildContext context, WidgetRef ref) async {
@@ -237,11 +269,7 @@ class _ItemCard extends ConsumerWidget {
         ),
         child: Column(
           children: [
-            Icon(
-              _previewIcon,
-              size: 36,
-              color: equipped ? accent : scheme.onSurfaceVariant,
-            ),
+            _preview(theme, accent),
             const SizedBox(height: 6),
             Text(
               item.name,

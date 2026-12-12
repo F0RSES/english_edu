@@ -1034,6 +1034,22 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** превью живёт только в памяти (сброс при закрытии); тема/рамка/шрифт/цвет применяются мгновенно через существующие провайдеры. Тесты: шторка открывается по тапу карточки, превью шрифта (панграмма), «Попробовать» включает превью и закрытие откатывает, «Применить» для купленного.
 - **Open questions:** превью темы в тёмном режиме (макет всегда светлый); индикатор активного временного превью на витрине.
 
+### ADR-057: Local-only shop preview (supersedes ADR-056 try-on mechanism)
+- **Status:** Proposed
+- **Date:** 2026-12-12
+- **Context:** Глобальное превью (ADR-056, `shopPreviewProvider`) меняло всё приложение при «Попробовать»: рамки накладывались на экипированную (`UserAvatar` рисует `AvatarFrame` внутри), а превью темы выглядело как `Card+ListTile` с иконкой. Решение владельца: превью должно жить только в окне осмотра и не трогать глобальный UI.
+- **Decision:**
+  - `shopPreviewProvider`/`ShopPreviewNotifier` удалены; `appThemeProvider`/`appDarkThemeProvider` и `AvatarFrame` читают только экипировку. Закрытие шторки не требует отката.
+  - `ShopItemPreviewSheet` — `ConsumerStatefulWidget` с локальным `bool _isTrying`: true — выбранный предмет, false — текущий экипированный. Кнопка «Попробовать» ↔ «Сбросить» (ключ `shop.reset`, ru/en), переключение через `setState`, без записи в БД.
+  - Рамка: при `_isTrying` — `UserAvatar(showFrame: false)` в рамке цвета предмета (экипированная игнорируется, двойных рамок нет); иначе — обычный `UserAvatar` с экипированной рамкой. `UserAvatar.showFrame` (default true) отключает внутренний `AvatarFrame`.
+  - Тема: мини-макет главного экрана — Container с `scaffoldBackgroundColor`, полоска AppBar (`primary`), карточка (`primaryContainer`), текст (`onSurface`); обёрнут в `Theme(buildLightTheme(equipped:{appTheme:item}))` — цвета применяются только к макету. Шрифт/цвет текста: при `_isTrying` — предмет, иначе текущий из `textTheme.bodyMedium`.
+  - Витрина: карточки рамок — Container 40×40 с border цвета предмета (width 3, radius 12) вместо `Icons.crop_square`; карточки тем — кружок 40×40 seed-цвета вместо `Icons.palette`; шрифт/цвет текста — иконки сохранены.
+- **Alternatives considered:**
+  - (A) Оставить глобальный провайдер и чинить наложение рамок — отклонено владельцем: превью не должно менять приложение.
+  - (B) Оверрайд рамки параметром в `AvatarFrame` — отклонено: превью-рамку рисует сама шторка, `UserAvatar` достаточно уметь не рисовать экипированную.
+- **Consequences:** состояние превью умирает вместе со шторкой; глобальная тема стабильна. Supersedes ADR-056 в части механизма временного превью (шторка, тап по карточке, кнопки покупки/применения остаются). Тесты: toggle локального превью и неизменность глобальной темы, одинарная рамка в превью, цвета мини-макета темы, цвета карточек витрины, `showFrame` у `UserAvatar`.
+- **Open questions:** нет.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1093,3 +1109,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-054 | Achievement catalog expansion to 120 | Proposed |
 | ADR-055 | Shop catalog expansion to 40 items (10 per category) | Proposed |
 | ADR-056 | Shop item preview with temporary try-on | Proposed |
+| ADR-057 | Local-only shop preview | Proposed |

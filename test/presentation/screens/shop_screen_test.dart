@@ -3,8 +3,10 @@ import 'package:english_edu/core/theme/app_colors.dart';
 import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/usecases/purchase_shop_item.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
+import 'package:english_edu/domain/value_objects/shop_catalog.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/presentation/screens/shop_screen.dart';
+import 'package:english_edu/presentation/theme.dart';
 import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,7 +66,14 @@ void main() {
     expect(find.text('Bronze Frame'), findsOneWidget);
     expect(find.text('Silver Frame'), findsOneWidget);
     expect(find.text('Gold Frame'), findsOneWidget);
-    expect(find.byIcon(Icons.crop_square), findsWidgets);
+    // Рамки в карточках — контур цвета предмета, не иконка (60a).
+    final framePreview = tester.widget<Container>(
+      find.byKey(const Key('shop-card-frame-frame_bronze')),
+    );
+    expect(
+      ((framePreview.decoration! as BoxDecoration).border! as Border).top.color,
+      const Color(0xFFCD7F32),
+    );
   });
 
   testWidgets('should_enable_buy_when_affordable', (tester) async {
@@ -196,7 +205,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Forest Theme'), findsOneWidget);
-    expect(find.byIcon(Icons.palette), findsWidgets);
+    // Темы в карточках — кружок seed-цвета, не иконка (60a).
+    final themeCircle = tester.widget<Container>(
+      find.byKey(const Key('shop-card-theme-theme_ocean')),
+    );
+    expect(
+      (themeCircle.decoration! as BoxDecoration).color,
+      const Color(0xFF0277BD),
+    );
   });
 
   testWidgets('should_switch_to_en_when_lang_en', (tester) async {
@@ -245,7 +261,7 @@ void main() {
     );
   });
 
-  testWidgets('should_apply_temporary_preview_on_try_and_revert_on_close', (
+  testWidgets('should_toggle_local_preview_and_keep_global_theme_on_close', (
     tester,
   ) async {
     await tester.pumpWidget(host());
@@ -253,17 +269,26 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(ShopScreen)),
     );
+    final schemeBefore = container.read(appThemeProvider).colorScheme;
 
     await tester.tap(find.text('Bronze Frame'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pumpAndSettle();
-    expect(container.read(shopPreviewProvider)?.id, 'frame_bronze');
 
-    // Закрытие шторки без покупки — откат превью.
+    // Превью локально: кнопка стала «Сбросить», глобальная тема не изменилась.
+    expect(find.text('Сбросить'), findsOneWidget);
+    expect(container.read(appThemeProvider).colorScheme, schemeBefore);
+
+    // Повторный тап — сброс к текущему экипированному.
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pumpAndSettle();
+    expect(find.text('Попробовать'), findsOneWidget);
+
+    // Закрытие шторки ничего не меняет в глобальной теме.
     await tester.tapAt(const Offset(400, 30));
     await tester.pumpAndSettle();
-    expect(container.read(shopPreviewProvider), isNull);
+    expect(container.read(appThemeProvider).colorScheme, schemeBefore);
   });
 
   testWidgets('should_show_apply_when_owned_in_preview', (tester) async {
@@ -277,5 +302,85 @@ void main() {
 
     expect(find.byKey(const Key('shop-preview-apply')), findsOneWidget);
     expect(find.byKey(const Key('shop-preview-buy')), findsNothing);
+  });
+
+  testWidgets('should_show_only_selected_frame_in_try_preview', (tester) async {
+    await tester.pumpWidget(
+      host(
+        inventory: FakeInventoryRepository(
+          purchased: ['frame_bronze'],
+          equipped: {ShopItemType.avatarFrame: 'frame_bronze'},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Silver Frame'));
+    await tester.pumpAndSettle();
+
+    // До «Попробовать» превью показывает экипированную бронзовую рамку.
+    final equippedFrame = tester.widget<Container>(
+      find.byKey(const Key('avatar-frame')),
+    );
+    expect(
+      ((equippedFrame.decoration! as BoxDecoration).border! as Border)
+          .top
+          .color,
+      const Color(0xFFCD7F32),
+    );
+
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pumpAndSettle();
+
+    // В превью только выбранная рамка: экипированная не рисуется поверх.
+    expect(find.byKey(const Key('avatar-frame')), findsNothing);
+    final previewFrame = tester.widget<Container>(
+      find.byKey(const Key('shop-preview-frame')),
+    );
+    expect(
+      ((previewFrame.decoration! as BoxDecoration).border! as Border).top.color,
+      const Color(0xFFC0C0C0),
+    );
+  });
+
+  testWidgets('should_show_theme_mockup_with_item_colors_when_trying', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Темы'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ocean Theme'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pumpAndSettle();
+
+    final expectedTheme = buildLightTheme(
+      equipped: {ShopItemType.appTheme: ShopCatalog.byId('theme_ocean')!},
+    );
+    final expected = expectedTheme.colorScheme;
+    final mockup = tester.widget<Container>(
+      find.byKey(const Key('shop-preview-theme')),
+    );
+    expect(
+      (mockup.decoration! as BoxDecoration).color,
+      expectedTheme.scaffoldBackgroundColor,
+    );
+    final appBar = tester.widget<Container>(
+      find.byKey(const Key('shop-preview-theme-appbar')),
+    );
+    expect(appBar.color, expected.primary);
+    final card = tester.widget<Container>(
+      find.byKey(const Key('shop-preview-theme-card')),
+    );
+    expect(
+      (card.decoration! as BoxDecoration).color,
+      expected.primaryContainer,
+    );
+    final text = tester.widget<Text>(
+      find.byKey(const Key('shop-preview-theme-text')),
+    );
+    expect(text.style?.color, expected.onSurface);
   });
 }

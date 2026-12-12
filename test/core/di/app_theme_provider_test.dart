@@ -116,4 +116,34 @@ void main() {
       ).primary,
     );
   });
+
+  testWidgets('should_use_system_sans_when_classic_font_equipped', (
+    tester,
+  ) async {
+    final container = await containerWith(tester, {
+      ShopItemType.font: ShopCatalog.byId('font_roboto_slab')!,
+    });
+
+    final theme = container.read(appThemeProvider);
+
+    // Classic Font (62c): системный sans-serif вместо мёртвого RobotoSlab.
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'sans-serif');
+    expect(theme.textTheme.titleLarge?.fontFamily, 'sans-serif');
+  });
+
+  testWidgets('should_apply_italic_to_all_styles_when_elegant_equipped', (
+    tester,
+  ) async {
+    final container = await containerWith(tester, {
+      ShopItemType.font: ShopCatalog.byId('font_playfair')!,
+    });
+
+    final theme = container.read(appThemeProvider);
+
+    // Elegant Font (62c): 'serif|italic' — наклон во всей типографике.
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'serif');
+    expect(theme.textTheme.bodyMedium?.fontStyle, FontStyle.italic);
+    expect(theme.textTheme.titleLarge?.fontStyle, FontStyle.italic);
+    expect(theme.textTheme.labelLarge?.fontStyle, FontStyle.italic);
+  });
 }

@@ -8,9 +8,13 @@ import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 /// стартового бонуса (50) хватает на самый дешёвый товар. Имена товаров —
 /// продуктовые названия на английском; локализация имён — вопрос витрины.
 ///
-/// Шрифты: системные семейства (serif/monospace/cursive) и Inter (ассет)
-/// рендерятся офлайн; имена Google Fonts (RobotoSlab и т.п.) указаны как
-/// fontFamily без новых ассетов — офлайн дают фолбэк на базовый шрифт.
+/// Шрифты: только реально работающие офлайн семейства (Phase 62c) —
+/// системные алиасы Android (sans-serif/serif/monospace/cursive/fantasy и
+/// весовые/ширинные варианты) и Inter (ассет). Имена Google Fonts убраны:
+/// без сети они падали в дефолтный шрифт и не отличались друг от друга.
+/// data шрифта: 'family' или 'family|italic' (разбор — shopFontOf в theme).
+/// id товаров сохранены от 59b: инвентарь хранит id, переименование
+/// сломало бы купленные предметы.
 final class ShopCatalog {
   const ShopCatalog._();
 
@@ -189,45 +193,45 @@ final class ShopCatalog {
     ),
     ShopItem(
       id: 'font_roboto_slab',
-      name: 'Roboto Slab',
+      name: 'Classic Font',
       type: ShopItemType.font,
       price: 150,
-      data: 'RobotoSlab',
+      data: 'sans-serif',
     ),
     ShopItem(
       id: 'font_merriweather',
-      name: 'Merriweather',
+      name: 'Light Font',
       type: ShopItemType.font,
       price: 150,
-      data: 'Merriweather',
+      data: 'sans-serif-light',
     ),
     ShopItem(
       id: 'font_oswald',
-      name: 'Oswald',
+      name: 'Condensed Font',
       type: ShopItemType.font,
       price: 150,
-      data: 'Oswald',
+      data: 'sans-serif-condensed',
     ),
     ShopItem(
       id: 'font_lato',
-      name: 'Lato',
+      name: 'Heavy Font',
       type: ShopItemType.font,
       price: 120,
-      data: 'Lato',
+      data: 'sans-serif-black',
     ),
     ShopItem(
       id: 'font_montserrat',
-      name: 'Montserrat',
+      name: 'Fantasy Font',
       type: ShopItemType.font,
       price: 120,
-      data: 'Montserrat',
+      data: 'fantasy',
     ),
     ShopItem(
       id: 'font_playfair',
-      name: 'Playfair Display',
+      name: 'Elegant Font',
       type: ShopItemType.font,
       price: 180,
-      data: 'PlayfairDisplay',
+      data: 'serif|italic',
     ),
     // Цвета текста: data — hex-цвет.
     ShopItem(

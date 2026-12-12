@@ -8,6 +8,7 @@ import 'package:english_edu/domain/value_objects/purchase_result.dart';
 import 'package:english_edu/domain/value_objects/shop_catalog.dart';
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
+import 'package:english_edu/presentation/theme.dart';
 import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
 import 'package:english_edu/presentation/widgets/shop_item_preview_sheet.dart';
 import 'package:flutter/material.dart';
@@ -213,22 +214,7 @@ class _ItemCard extends ConsumerWidget {
         color: AppColors.fromHex(item.data),
       ),
     ),
-    ShopItemType.font => SizedBox(
-      width: _cardPreviewSize,
-      height: _cardPreviewSize,
-      child: Center(
-        // Реальный вид шрифта вместо одинаковой иконки (60b).
-        child: Text(
-          _cardSampleText,
-          key: Key('shop-card-font-${item.id}'),
-          style: TextStyle(
-            fontFamily: item.data,
-            fontSize: _cardSampleFontSize,
-            color: equipped ? accent : theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
-    ),
+    ShopItemType.font => _fontPreview(theme, accent),
     ShopItemType.textColor => SizedBox(
       width: _cardPreviewSize,
       height: _cardPreviewSize,
@@ -246,6 +232,28 @@ class _ItemCard extends ConsumerWidget {
       ),
     ),
   };
+
+  /// Образец шрифта на карточке: семейство + наклон из data (62c).
+  Widget _fontPreview(ThemeData theme, Color accent) {
+    final font = shopFontOf(item.data);
+    return SizedBox(
+      width: _cardPreviewSize,
+      height: _cardPreviewSize,
+      child: Center(
+        // Реальный вид шрифта вместо одинаковой иконки (60b).
+        child: Text(
+          _cardSampleText,
+          key: Key('shop-card-font-${item.id}'),
+          style: TextStyle(
+            fontFamily: font.family,
+            fontStyle: font.style,
+            fontSize: _cardSampleFontSize,
+            color: equipped ? accent : theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _buy(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);

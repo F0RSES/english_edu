@@ -115,25 +115,34 @@ class _ShopChatPreviewDialogState extends State<ShopChatPreviewDialog> {
   }
 
   /// Стиль текста макета: шрифт или цвет предмета — только здесь.
+  /// Наклон из data ('serif|italic') применяется ко всем пузырям (62c).
   TextStyle _chatTextStyle() {
     const base = TextStyle(fontSize: _chatFontSize, color: _bubbleTextColor);
-    return switch (widget.item.type) {
-      ShopItemType.font => base.copyWith(fontFamily: widget.item.data),
-      ShopItemType.textColor => base.copyWith(
-        color: AppColors.fromHex(widget.item.data),
-      ),
-      ShopItemType.avatarFrame || ShopItemType.appTheme => base,
-    };
+    switch (widget.item.type) {
+      case ShopItemType.font:
+        final font = shopFontOf(widget.item.data);
+        return base.copyWith(fontFamily: font.family, fontStyle: font.style);
+      case ShopItemType.textColor:
+        return base.copyWith(color: AppColors.fromHex(widget.item.data));
+      case ShopItemType.avatarFrame:
+      case ShopItemType.appTheme:
+        return base;
+    }
   }
 
   /// Стиль кнопки «Закрыть»: шрифт/цвет предмета виден во всём диалоге (61).
-  TextStyle _buttonTextStyle() => switch (widget.item.type) {
-    ShopItemType.font => TextStyle(fontFamily: widget.item.data),
-    ShopItemType.textColor => TextStyle(
-      color: AppColors.fromHex(widget.item.data),
-    ),
-    ShopItemType.avatarFrame || ShopItemType.appTheme => const TextStyle(),
-  };
+  TextStyle _buttonTextStyle() {
+    switch (widget.item.type) {
+      case ShopItemType.font:
+        final font = shopFontOf(widget.item.data);
+        return TextStyle(fontFamily: font.family, fontStyle: font.style);
+      case ShopItemType.textColor:
+        return TextStyle(color: AppColors.fromHex(widget.item.data));
+      case ShopItemType.avatarFrame:
+      case ShopItemType.appTheme:
+        return const TextStyle();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

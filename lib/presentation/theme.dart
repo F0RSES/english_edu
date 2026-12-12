@@ -7,6 +7,21 @@ import 'package:google_fonts/google_fonts.dart';
 /// Радиус скругления карточек, полей и кнопок приложения.
 const double appRadius = 20;
 
+/// Спецификация шрифта магазина: семейство и опциональный наклон.
+typedef ShopFontSpec = ({String family, FontStyle? style});
+
+/// Разбирает data шрифта магазина (Phase 62c): 'family' или 'family|italic'.
+///
+/// Все семейства каталога — системные алиасы Android или ассет Inter;
+/// имена Google Fonts не используются (офлайн падали в дефолт).
+ShopFontSpec shopFontOf(String data) {
+  final parts = data.split('|');
+  return (
+    family: parts.first,
+    style: parts.length > 1 && parts[1] == 'italic' ? FontStyle.italic : null,
+  );
+}
+
 /// Мятный фон светлой темы: тот же оттенок, что у splash.
 const _lightBackground = Color(0xFFF2F7F6);
 
@@ -63,10 +78,16 @@ ThemeData _buildTheme(
       : seedScheme;
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);
   var textTheme = GoogleFonts.interTextTheme(base.textTheme);
-  // Купленный шрифт заменяет Inter во всей типографике.
+  // Купленный шрифт заменяет Inter во всей типографике (62c: системные
+  // семейства + опциональный наклон из data).
   final fontItem = equipped[ShopItemType.font];
   if (fontItem != null) {
-    textTheme = textTheme.apply(fontFamily: fontItem.data);
+    final font = shopFontOf(fontItem.data);
+    textTheme = textTheme.apply(fontFamily: font.family);
+    final fontStyle = font.style;
+    if (fontStyle != null) {
+      textTheme = _withFontStyle(textTheme, fontStyle);
+    }
   }
   // Купленный цвет текста — только body-стили: заголовки и кнопки читаются
   // из scheme и не должны терять контраст.
@@ -160,3 +181,22 @@ ThemeData _buildTheme(
     ),
   );
 }
+
+/// Наклон всего textTheme: TextTheme.apply не умеет fontStyle (62c).
+TextTheme _withFontStyle(TextTheme base, FontStyle style) => base.copyWith(
+  displayLarge: base.displayLarge?.copyWith(fontStyle: style),
+  displayMedium: base.displayMedium?.copyWith(fontStyle: style),
+  displaySmall: base.displaySmall?.copyWith(fontStyle: style),
+  headlineLarge: base.headlineLarge?.copyWith(fontStyle: style),
+  headlineMedium: base.headlineMedium?.copyWith(fontStyle: style),
+  headlineSmall: base.headlineSmall?.copyWith(fontStyle: style),
+  titleLarge: base.titleLarge?.copyWith(fontStyle: style),
+  titleMedium: base.titleMedium?.copyWith(fontStyle: style),
+  titleSmall: base.titleSmall?.copyWith(fontStyle: style),
+  bodyLarge: base.bodyLarge?.copyWith(fontStyle: style),
+  bodyMedium: base.bodyMedium?.copyWith(fontStyle: style),
+  bodySmall: base.bodySmall?.copyWith(fontStyle: style),
+  labelLarge: base.labelLarge?.copyWith(fontStyle: style),
+  labelMedium: base.labelMedium?.copyWith(fontStyle: style),
+  labelSmall: base.labelSmall?.copyWith(fontStyle: style),
+);

@@ -597,6 +597,44 @@ void main() {
     );
   });
 
+  testWidgets('should_apply_italic_font_to_all_chat_texts', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Шрифты'));
+    await tester.pumpAndSettle();
+    // Elegant Font — 10-я карточка, ниже видимой области сетки.
+    await tester.scrollUntilVisible(
+      find.text('Elegant Font'),
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('shop-grid-font')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Elegant Font'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Наклон и семейство — у пользователя, бота и кнопки «Закрыть» (62c).
+    for (final key in const [
+      'shop-chat-preview-user',
+      'shop-chat-preview-bot',
+      'shop-chat-preview-close',
+    ]) {
+      final text = tester.widget<Text>(
+        find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text)),
+      );
+      expect(text.style?.fontFamily, 'serif', reason: key);
+      expect(text.style?.fontStyle, FontStyle.italic, reason: key);
+    }
+  });
+
   testWidgets('should_apply_font_globally_after_apply_in_preview', (
     tester,
   ) async {

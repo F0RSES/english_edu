@@ -1081,6 +1081,22 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** тема оценивается в контексте целого экрана; глобальная тема стабильна (диалог ничего не персистит). Ключ `shop-preview-theme` удалён (потребитель — обновлённый тест). Тесты: диалог темы с blur и цветами scaffold/AppBar/card/hello из темы предмета + неизменность глобальной темы, шрифт/цвет кнопки «Закрыть» в чат-диалоге, глобальное применение шрифта после «Применить».
 - **Open questions:** макет всегда светлый (buildLightTheme) — превью тёмной темы отдельный вопрос, как в ADR-056/057.
 
+### ADR-060: Working system fonts in shop catalog and font data format
+- **Status:** Proposed
+- **Date:** 2026-12-12
+- **Context:** Шесть из десяти шрифтов каталога (ADR-055) были именами Google Fonts (RobotoSlab, Merriweather, Oswald, Lato, Montserrat, PlayfairDisplay) без ассетов: офлайн они падали в дефолтный шрифт и визуально не отличались. В превью чата это выглядело как «шрифт не применяется» (включая пузырь пользователя). Решение владельца: только реально работающие, сильно отличающиеся системные варианты.
+- **Decision:**
+  - **Каталог:** 6 мёртвых Google-имён заменены системными алиасами Android: `font_roboto_slab` → `sans-serif` (Classic Font), `font_merriweather` → `sans-serif-light` (Light Font), `font_oswald` → `sans-serif-condensed` (Condensed Font), `font_lato` → `sans-serif-black` (Heavy Font), `font_montserrat` → `fantasy` (Fantasy Font), `font_playfair` → `serif|italic` (Elegant Font). Inter (ассет), serif, monospace, cursive сохранены. **id товаров не менялись**: инвентарь хранит id, переименование сломало бы купленные предметы; меняются только name/data.
+  - **Формат data шрифта:** `'family'` или `'family|italic'`; разбор — публичный `shopFontOf` в `presentation/theme.dart` (record `({String family, FontStyle? style})`). Вес/ширина — через системные алиасы (`sans-serif-light/black/condensed`), поля в `ShopItem` не добавлялись (domain не знает про Flutter-типы).
+  - **Применение:** `_buildTheme` — `textTheme.apply(fontFamily)` + `_withFontStyle` (наклон всех 15 стилей, `TextTheme.apply` не умеет fontStyle). Все потребители (карточка витрины, образец в шторке, пузыри и кнопка «Закрыть» чат-диалога) используют `shopFontOf` — стиль един для приложения и превью.
+  - **Превью чата:** стиль предмета подтверждён тестами для всех трёх текстов (пользователь, бот, «Закрыть»), включая наклон Elegant Font.
+- **Alternatives considered:**
+  - (A) Ассеты Google Fonts (скачать TTF) — отклонено: новые ассеты и вес APK ради 6 шрифтов; системные алиасы работают офлайн из коробки.
+  - (B) Поля fontStyle/fontWeight в `ShopItem` — отклонено: расширение доменного VO ради presentation-конcern; формат data + парсер проще и не трогает контракт.
+  - (C) Переименовать id под новые имена — отклонено: сломало бы инвентарь существующих пользователей.
+- **Consequences:** все 10 шрифтов реально различаются офлайн на Android; купленные предметы продолжают работать (id прежние). `fantasy` на части устройств рендерится как cursive (ограничение платформы). Тесты: валидность системных семейств и уникальность 10 спецификаций, Classic → sans-serif, Elegant → serif+italic во всём textTheme, italic во всех текстах чат-диалога.
+- **Open questions:** визуальная проверка на устройстве (эмулятор/железо) — как обычно, за владельцем.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1143,3 +1159,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-057 | Local-only shop preview | Proposed |
 | ADR-058 | Chat-style preview for font and text color | Proposed |
 | ADR-059 | Fullscreen theme preview dialog and dialog-wide font styling | Proposed |
+| ADR-060 | Working system fonts in shop catalog and font data format | Proposed |

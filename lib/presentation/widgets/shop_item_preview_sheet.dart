@@ -7,6 +7,7 @@ import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/purchase_result.dart';
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
+import 'package:english_edu/presentation/theme.dart';
 import 'package:english_edu/presentation/widgets/shop_chat_preview_dialog.dart';
 import 'package:english_edu/presentation/widgets/shop_theme_preview_dialog.dart';
 import 'package:english_edu/presentation/widgets/user_avatar.dart';
@@ -123,12 +124,14 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
       case ShopItemType.appTheme:
         return const SizedBox.shrink();
       case ShopItemType.font:
+        final font = shopFontOf(item.data);
         return Text(
           _sampleText,
           key: const Key('shop-preview-font'),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: item.data,
+            fontFamily: font.family,
+            fontStyle: font.style,
             fontSize: _sheetSampleFontSize,
           ),
         );

@@ -60,4 +60,34 @@ void main() {
   test('should_return_null_when_id_unknown', () {
     expect(ShopCatalog.byId('no_such_item'), isNull);
   });
+
+  test('should_use_valid_system_families_when_fonts_read', () {
+    // Только реально работающие офлайн семейства (Phase 62c): системные
+    // алиасы Android и ассет Inter; Google Fonts не используются.
+    const systemFamilies = {
+      'Inter',
+      'sans-serif',
+      'sans-serif-light',
+      'sans-serif-black',
+      'sans-serif-condensed',
+      'serif',
+      'monospace',
+      'cursive',
+      'fantasy',
+    };
+    final fonts = ShopCatalog.items.where(
+      (item) => item.type == ShopItemType.font,
+    );
+    final specs = <String>{};
+    for (final item in fonts) {
+      final parts = item.data.split('|');
+      expect(systemFamilies, contains(parts.first), reason: item.id);
+      if (parts.length > 1) {
+        expect(parts[1], 'italic', reason: item.id);
+      }
+      specs.add(item.data);
+    }
+    // Все 10 шрифтов — уникальные спецификации.
+    expect(specs, hasLength(10));
+  });
 }

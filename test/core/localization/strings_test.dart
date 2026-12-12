@@ -400,6 +400,8 @@ void main() {
         'shop.apply': S.shopApply,
         'shop.try': S.shopTry,
         'shop.reset': S.shopReset,
+        'shop.chatPreviewUser': S.shopChatPreviewUser,
+        'shop.chatPreviewBot': S.shopChatPreviewBot,
         'shop.active': S.shopActive,
         'shop.notEnough': (l) => S.shopNotEnough(30, l),
         'shop.bought': S.shopBought,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/theme/app_colors.dart';
@@ -6,12 +8,16 @@ import 'package:english_edu/domain/value_objects/purchase_result.dart';
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/presentation/theme.dart';
+import 'package:english_edu/presentation/widgets/shop_chat_preview_dialog.dart';
 import 'package:english_edu/presentation/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Панграмма для превью шрифта и цвета текста (Phase 59c).
-const _pangram = 'The quick brown fox jumps over the lazy dog';
+/// Образец шрифта/цвета в шторке и на карточках витрины (Phase 60b).
+const _sampleText = 'Aa';
+
+/// Размер образца шрифта/цвета в шторке.
+const _sheetSampleFontSize = 48.0;
 
 /// Размер аватара в превью рамки.
 const _previewAvatarSize = 96.0;
@@ -25,13 +31,15 @@ const _mockupAppBarHeight = 24.0;
 /// Текст-образец в мини-макете темы.
 const _themeSampleText = 'Aa Bb Cc';
 
-/// Шторка осмотра предмета магазина (Phase 59c, ADR-056; 60a, ADR-057).
+/// Шторка осмотра предмета магазина (Phase 59c, ADR-056; 60a, ADR-057;
+/// 60b, ADR-058).
 ///
 /// Показывает, как предмет выглядит: рамка — аватар пользователя в рамке,
-/// тема — мини-макет главного экрана, шрифт/цвет — панграмма. «Попробовать»
-/// переключает превью на выбранный предмет локально внутри шторки (без
-/// записи в БД и без изменения глобальной темы); «Сбросить» возвращает
-/// текущий экипированный предмет. Закрытие шторки ничего не меняет в UI.
+/// тема — мини-макет главного экрана, шрифт/цвет — образец «Aa».
+/// «Попробовать» для рамки/темы переключает превью локально внутри шторки
+/// («Сбросить» возвращает экипированное), для шрифта/цвета открывает макет
+/// чата поверх экрана. Без записи в БД и без изменения глобальной темы;
+/// закрытие шторки ничего не меняет в UI.
 class ShopItemPreviewSheet extends ConsumerStatefulWidget {
   /// Создаёт шторку осмотра [item].
   const ShopItemPreviewSheet({
@@ -82,7 +90,7 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
           ),
         ),
         const SizedBox(height: 16),
-        _preview(context, theme),
+        _preview(theme),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -116,7 +124,7 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
 
   /// Превью по типу предмета: «Попробовать» показывает выбранный предмет,
   /// иначе — текущий экипированный (60a).
-  Widget _preview(BuildContext context, ThemeData theme) {
+  Widget _preview(ThemeData theme) {
     switch (item.type) {
       case ShopItemType.avatarFrame:
         return _framePreview();
@@ -124,26 +132,22 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
         return _themePreview(theme);
       case ShopItemType.font:
         return Text(
-          _pangram,
+          _sampleText,
           key: const Key('shop-preview-font'),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: _isTrying
-                ? item.data
-                : theme.textTheme.bodyMedium?.fontFamily,
-            fontSize: 18,
+            fontFamily: item.data,
+            fontSize: _sheetSampleFontSize,
           ),
         );
       case ShopItemType.textColor:
         return Text(
-          _pangram,
+          _sampleText,
           key: const Key('shop-preview-color'),
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: _isTrying
-                ? AppColors.fromHex(item.data)
-                : theme.textTheme.bodyMedium?.color,
-            fontSize: 18,
+            color: AppColors.fromHex(item.data),
+            fontSize: _sheetSampleFontSize,
           ),
         );
     }
@@ -272,7 +276,7 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
         Expanded(
           child: OutlinedButton(
             key: const Key('shop-preview-try'),
-            onPressed: () => setState(() => _isTrying = !_isTrying),
+            onPressed: () => _onTry(context),
             child: Text(_isTrying ? S.shopReset(lang) : S.shopTry(lang)),
           ),
         ),
@@ -287,6 +291,16 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
         ),
       ],
     );
+  }
+
+  /// «Попробовать»: шрифт/цвет — макет чата поверх экрана (60b),
+  /// рамка/тема — локальный toggle превью (60a).
+  void _onTry(BuildContext context) {
+    if (item.type == ShopItemType.font || item.type == ShopItemType.textColor) {
+      unawaited(ShopChatPreviewDialog.show(context, item: item, lang: lang));
+      return;
+    }
+    setState(() => _isTrying = !_isTrying);
   }
 
   Future<void> _buy(BuildContext context, WidgetRef ref) async {

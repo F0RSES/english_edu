@@ -245,19 +245,38 @@ void main() {
     expect(find.byKey(const Key('shop-preview-try')), findsOneWidget);
   });
 
-  testWidgets('should_show_font_preview_pangram', (tester) async {
+  testWidgets('should_show_font_sample_and_keep_app_font_on_open', (
+    tester,
+  ) async {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ShopScreen)),
+    );
+    final fontBefore = container
+        .read(appThemeProvider)
+        .textTheme
+        .bodyMedium
+        ?.fontFamily;
 
     await tester.tap(find.text('Шрифты'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Serif Font'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('shop-preview-font')), findsOneWidget);
+    // Образец шрифта вместо панграммы; приложение не изменилось (60b).
+    final sample = tester.widget<Text>(
+      find.byKey(const Key('shop-preview-font')),
+    );
+    expect(sample.data, 'Aa');
+    expect(sample.style?.fontFamily, 'serif');
     expect(
       find.text('The quick brown fox jumps over the lazy dog'),
-      findsOneWidget,
+      findsNothing,
+    );
+    expect(
+      container.read(appThemeProvider).textTheme.bodyMedium?.fontFamily,
+      fontBefore,
     );
   });
 
@@ -382,5 +401,133 @@ void main() {
       find.byKey(const Key('shop-preview-theme-text')),
     );
     expect(text.style?.color, expected.onSurface);
+  });
+
+  testWidgets('should_show_unique_font_and_color_samples_on_cards', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Шрифты'));
+    await tester.pumpAndSettle();
+    final fontSample = tester.widget<Text>(
+      find.byKey(const Key('shop-card-font-font_serif')),
+    );
+    expect(fontSample.data, 'Aa');
+    expect(fontSample.style?.fontFamily, 'serif');
+
+    await tester.tap(find.text('Цвет текста'));
+    await tester.pumpAndSettle();
+    final colorSample = tester.widget<Text>(
+      find.byKey(const Key('shop-card-color-text_purple')),
+    );
+    expect(colorSample.data, 'Aa');
+    expect(colorSample.style?.color, const Color(0xFF6750A4));
+  });
+
+  testWidgets('should_open_animated_chat_preview_on_try_font', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ShopScreen)),
+    );
+    final fontBefore = container
+        .read(appThemeProvider)
+        .textTheme
+        .bodyMedium
+        ?.fontFamily;
+
+    await tester.tap(find.text('Шрифты'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Serif Font'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Размытый фон и сначала только сообщение пользователя.
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.text('Привет, как дела?'), findsOneWidget);
+    final botAppear = tester.widget<AnimatedOpacity>(
+      find.byKey(const Key('shop-chat-preview-bot-appear')),
+    );
+    expect(botAppear.opacity, 0);
+
+    // Через секунду появляется ответ Маффина.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text("I'm fine, and you?"), findsOneWidget);
+
+    // Шрифт предмета — только в тексте макета чата.
+    final userText = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('shop-chat-preview-user')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(userText.style?.fontFamily, 'serif');
+    final botText = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('shop-chat-preview-bot')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(botText.style?.fontFamily, 'serif');
+
+    // Закрытие: шрифт приложения остался прежним.
+    await tester.tap(find.byKey(const Key('shop-chat-preview-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shop-chat-preview')), findsNothing);
+    expect(
+      container.read(appThemeProvider).textTheme.bodyMedium?.fontFamily,
+      fontBefore,
+    );
+  });
+
+  testWidgets('should_apply_text_color_only_in_chat_preview', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ShopScreen)),
+    );
+    final colorBefore = container
+        .read(appThemeProvider)
+        .textTheme
+        .bodyMedium
+        ?.color;
+
+    await tester.tap(find.text('Цвет текста'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Purple Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    const purple = Color(0xFF6750A4);
+    final userText = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('shop-chat-preview-user')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(userText.style?.color, purple);
+    final botText = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('shop-chat-preview-bot')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(botText.style?.color, purple);
+
+    await tester.tap(find.byKey(const Key('shop-chat-preview-close')));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(appThemeProvider).textTheme.bodyMedium?.color,
+      colorBefore,
+    );
   });
 }

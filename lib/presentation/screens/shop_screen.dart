@@ -29,6 +29,12 @@ const _cardFrameWidth = 3.0;
 /// Скругление превью рамки в карточке.
 const _cardPreviewRadius = 12.0;
 
+/// Образец шрифта/цвета на карточке витрины (Phase 60b).
+const _cardSampleText = 'Aa';
+
+/// Размер образца шрифта/цвета на карточке витрины.
+const _cardSampleFontSize = 24.0;
+
 /// Магазин кастомизации (Phase 57b, ADR-051).
 ///
 /// Бейдж баланса, вкладки по типам предметов и сетка карточек. Покупка —
@@ -205,15 +211,37 @@ class _ItemCard extends ConsumerWidget {
         color: AppColors.fromHex(item.data),
       ),
     ),
-    ShopItemType.font => Icon(
-      Icons.text_fields,
-      size: 36,
-      color: equipped ? accent : theme.colorScheme.onSurfaceVariant,
+    ShopItemType.font => SizedBox(
+      width: _cardPreviewSize,
+      height: _cardPreviewSize,
+      child: Center(
+        // Реальный вид шрифта вместо одинаковой иконки (60b).
+        child: Text(
+          _cardSampleText,
+          key: Key('shop-card-font-${item.id}'),
+          style: TextStyle(
+            fontFamily: item.data,
+            fontSize: _cardSampleFontSize,
+            color: equipped ? accent : theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
     ),
-    ShopItemType.textColor => Icon(
-      Icons.format_color_text,
-      size: 36,
-      color: equipped ? accent : theme.colorScheme.onSurfaceVariant,
+    ShopItemType.textColor => SizedBox(
+      width: _cardPreviewSize,
+      height: _cardPreviewSize,
+      child: Center(
+        // Реальный цвет текста вместо одинаковой иконки (60b).
+        child: Text(
+          _cardSampleText,
+          key: Key('shop-card-color-${item.id}'),
+          style: TextStyle(
+            color: AppColors.fromHex(item.data),
+            fontSize: _cardSampleFontSize,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
     ),
   };
 

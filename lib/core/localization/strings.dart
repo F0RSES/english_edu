@@ -1045,6 +1045,14 @@ final class S {
   /// Кнопка сброса локального превью к экипированному (Phase 60a).
   static String shopReset(AppLanguage l) => _t('shop.reset', l);
 
+  /// Реплика пользователя в макете чата превью шрифта/цвета (Phase 60b).
+  static String shopChatPreviewUser(AppLanguage l) =>
+      _t('shop.chatPreviewUser', l);
+
+  /// Ответ Маффина в макете чата превью шрифта/цвета (Phase 60b).
+  static String shopChatPreviewBot(AppLanguage l) =>
+      _t('shop.chatPreviewBot', l);
+
   /// Состояние надетого предмета (Phase 57b).
   static String shopActive(AppLanguage l) => _t('shop.active', l);
 
@@ -2714,6 +2722,15 @@ final class S {
     'shop.apply': {'ru': 'Применить', 'en': 'Apply'},
     'shop.try': {'ru': 'Попробовать', 'en': 'Try it'},
     'shop.reset': {'ru': 'Сбросить', 'en': 'Reset'},
+    'shop.chatPreviewUser': {
+      'ru': 'Привет, как дела?',
+      'en': 'Hi, how are you?',
+    },
+    // Учебный образец: Маффин отвечает по-английски в обоих языках.
+    'shop.chatPreviewBot': {
+      'ru': "I'm fine, and you?",
+      'en': "I'm fine, and you?",
+    },
     'shop.active': {'ru': 'Активно', 'en': 'Active'},
     'shop.notEnough': {'ru': 'Не хватает {n}', 'en': 'Need {n} more'},
     'shop.bought': {'ru': 'Куплено!', 'en': 'Purchased!'},

@@ -1,4 +1,5 @@
 import 'package:english_edu/core/di/providers.dart';
+import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/theme/app_colors.dart';
 import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/usecases/purchase_shop_item.dart';
@@ -8,6 +9,7 @@ import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/presentation/screens/shop_screen.dart';
 import 'package:english_edu/presentation/theme.dart';
 import 'package:english_edu/presentation/widgets/app_bottom_sheet.dart';
+import 'package:english_edu/presentation/widgets/home_screen_mockup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -384,36 +386,71 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Диалог с размытым фоном и макетом Главного в теме предмета.
+    // Диалог с размытым фоном и реальным макетом Главного экрана (62b).
     expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.byType(HomeScreenMockup), findsOneWidget);
+
     final expectedTheme = buildLightTheme(
       equipped: {ShopItemType.appTheme: ShopCatalog.byId('theme_ocean')!},
     );
     final expected = expectedTheme.colorScheme;
     final scaffold = tester.widget<Scaffold>(
-      find.byKey(const Key('shop-theme-preview-scaffold')),
+      find.byKey(const Key('home-mockup-scaffold')),
     );
     expect(scaffold.backgroundColor, expectedTheme.scaffoldBackgroundColor);
-    final appBar = tester.widget<AppBar>(
-      find.byKey(const Key('shop-theme-preview-appbar')),
+    final levelBadge = tester.widget<Container>(
+      find.byKey(const Key('home-mockup-level')),
     );
-    expect(appBar.backgroundColor, expected.primary);
-    final card = tester.widget<Card>(
-      find.byKey(const Key('shop-theme-preview-card')),
+    expect(
+      (levelBadge.decoration! as BoxDecoration).color,
+      expected.primaryContainer,
     );
-    expect(card.color, expected.surface);
-    final hello = tester.widget<Text>(
-      find.byKey(const Key('shop-theme-preview-hello')),
-    );
-    expect(hello.data, 'Привет');
-    expect(hello.style?.color, expected.onSurface);
-    expect(find.byKey(const Key('shop-theme-preview-button')), findsOneWidget);
+    final hero = tester.widget<Ink>(find.byKey(const Key('home-mockup-hero')));
+    final gradient =
+        (hero.decoration! as BoxDecoration).gradient! as LinearGradient;
+    expect(gradient.colors.first, expected.primary);
+    final header = tester.widget<Text>(find.text('Обучение'));
+    expect(header.style?.color, expected.primary);
+
+    // Статические данные: серия, цель, игры и нижняя навигация.
+    expect(find.text(S.daysInARow(2, AppLanguage.ru)), findsOneWidget);
+    expect(find.text(S.wordsToday(40, 60, AppLanguage.ru)), findsOneWidget);
+    expect(find.text('Чтение'), findsOneWidget);
+    expect(find.text('Разговорник'), findsOneWidget);
+    expect(find.byKey(const Key('home-mockup-nav')), findsOneWidget);
 
     // Закрытие: глобальная тема не изменилась.
     await tester.tap(find.byKey(const Key('shop-theme-preview-close')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('shop-theme-preview')), findsNothing);
     expect(container.read(appThemeProvider).colorScheme, schemeBefore);
+  });
+
+  testWidgets('should_fit_theme_mockup_on_small_screen', (tester) async {
+    tester.view.physicalSize = const Size(412, 600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Темы'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ocean Theme'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Макет не переполняется на маленьком экране: контент скроллится (62b).
+    expect(tester.takeException(), isNull);
+    expect(find.byType(HomeScreenMockup), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HomeScreenMockup),
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('should_show_unique_font_and_color_samples_on_cards', (

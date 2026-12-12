@@ -5,6 +5,7 @@ import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/presentation/theme.dart';
+import 'package:english_edu/presentation/widgets/home_screen_mockup.dart';
 import 'package:flutter/material.dart';
 
 /// Сила размытия фона под диалогом (Phase 61).
@@ -13,19 +14,14 @@ const _blurSigma = 5.0;
 /// Максимальная ширина макета на широких экранах.
 const _cardMaxWidth = 420.0;
 
-/// Слово-образец в карточке макета.
-const _sampleWord = 'apple';
-
-/// Перевод слова-образца в карточке макета.
-const _sampleTranslation = 'яблоко';
-
-/// Полноэкранное превью темы магазина (Phase 61, ADR-059).
+/// Полноэкранное превью темы магазина (Phase 61, ADR-059; 62b).
 ///
 /// «Попробовать» в шторке осмотра открывает этот диалог поверх экрана:
-/// размытый фон и макет Главного экрана (AppBar, приветствие, карточка
-/// слова, кнопка) в теме предмета — видны primary, surface и
-/// scaffoldBackground. Тема применяется только к макету; приложение
-/// не меняется, после закрытия всё остаётся прежним.
+/// размытый фон и статический макет Главного экрана (HomeScreenMockup:
+/// бейдж уровня, серия, цель, урок, режимы, игры, навигация) в теме
+/// предмета — видны primary, surface и scaffoldBackground. Тема
+/// применяется только к макету; приложение не меняется, после закрытия
+/// всё остаётся прежним.
 class ShopThemePreviewDialog extends StatelessWidget {
   /// Создаёт макет Главного экрана в теме [item].
   const ShopThemePreviewDialog({
@@ -80,56 +76,9 @@ class ShopThemePreviewDialog extends StatelessWidget {
                   borderRadius: BorderRadius.circular(appRadius),
                   child: Theme(
                     data: previewTheme,
-                    // Макет неинтерактивен: кнопка показывает primary,
-                    // но тапы не уходят в пустоту.
-                    child: IgnorePointer(
-                      child: Builder(
-                        builder: (context) {
-                          final theme = Theme.of(context);
-                          final scheme = theme.colorScheme;
-                          return Scaffold(
-                            key: const Key('shop-theme-preview-scaffold'),
-                            backgroundColor:
-                                previewTheme.scaffoldBackgroundColor,
-                            appBar: AppBar(
-                              key: const Key('shop-theme-preview-appbar'),
-                              title: Text(S.home(lang)),
-                              backgroundColor: scheme.primary,
-                              foregroundColor: scheme.onPrimary,
-                              automaticallyImplyLeading: false,
-                            ),
-                            body: ListView(
-                              padding: const EdgeInsets.all(16),
-                              children: [
-                                Text(
-                                  S.shopThemePreviewHello(lang),
-                                  key: const Key('shop-theme-preview-hello'),
-                                  style: theme.textTheme.headlineSmall
-                                      ?.copyWith(color: scheme.onSurface),
-                                ),
-                                const SizedBox(height: 16),
-                                Card(
-                                  key: const Key('shop-theme-preview-card'),
-                                  color: scheme.surface,
-                                  child: const ListTile(
-                                    title: Text(_sampleWord),
-                                    subtitle: Text(_sampleTranslation),
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                FilledButton(
-                                  key: const Key('shop-theme-preview-button'),
-                                  // IgnorePointer глушит тапы: кнопка видна
-                                  // в primary, но ничего не делает.
-                                  onPressed: () {},
-                                  child: Text(S.startLesson(lang)),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+                    // Макет неинтерактивен: цвета темы видны, но тапы
+                    // не уходят в пустоту (обработчики макета — no-op).
+                    child: IgnorePointer(child: HomeScreenMockup(lang: lang)),
                   ),
                 ),
               ),

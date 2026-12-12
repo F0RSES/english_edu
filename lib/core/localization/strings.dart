@@ -1053,10 +1053,6 @@ final class S {
   static String shopChatPreviewBot(AppLanguage l) =>
       _t('shop.chatPreviewBot', l);
 
-  /// Приветствие в макете Главного экрана превью темы (Phase 61).
-  static String shopThemePreviewHello(AppLanguage l) =>
-      _t('shop.themePreviewHello', l);
-
   /// Состояние надетого предмета (Phase 57b).
   static String shopActive(AppLanguage l) => _t('shop.active', l);
 
@@ -2735,7 +2731,6 @@ final class S {
       'ru': "I'm fine, and you?",
       'en': "I'm fine, and you?",
     },
-    'shop.themePreviewHello': {'ru': 'Привет', 'en': 'Hello'},
     'shop.active': {'ru': 'Активно', 'en': 'Active'},
     'shop.notEnough': {'ru': 'Не хватает {n}', 'en': 'Need {n} more'},
     'shop.bought': {'ru': 'Куплено!', 'en': 'Purchased!'},

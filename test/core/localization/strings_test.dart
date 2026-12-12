@@ -402,7 +402,6 @@ void main() {
         'shop.reset': S.shopReset,
         'shop.chatPreviewUser': S.shopChatPreviewUser,
         'shop.chatPreviewBot': S.shopChatPreviewBot,
-        'shop.themePreviewHello': S.shopThemePreviewHello,
         'shop.active': S.shopActive,
         'shop.notEnough': (l) => S.shopNotEnough(30, l),
         'shop.bought': S.shopBought,

@@ -7,8 +7,8 @@ import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/purchase_result.dart';
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
-import 'package:english_edu/presentation/theme.dart';
 import 'package:english_edu/presentation/widgets/shop_chat_preview_dialog.dart';
+import 'package:english_edu/presentation/widgets/shop_theme_preview_dialog.dart';
 import 'package:english_edu/presentation/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,23 +22,14 @@ const _sheetSampleFontSize = 48.0;
 /// Размер аватара в превью рамки.
 const _previewAvatarSize = 96.0;
 
-/// Скругление мини-макета темы (Phase 60a).
-const _mockupRadius = 12.0;
-
-/// Высота имитации AppBar в мини-макете темы.
-const _mockupAppBarHeight = 24.0;
-
-/// Текст-образец в мини-макете темы.
-const _themeSampleText = 'Aa Bb Cc';
-
 /// Шторка осмотра предмета магазина (Phase 59c, ADR-056; 60a, ADR-057;
-/// 60b, ADR-058).
+/// 60b, ADR-058; 61, ADR-059).
 ///
 /// Показывает, как предмет выглядит: рамка — аватар пользователя в рамке,
-/// тема — мини-макет главного экрана, шрифт/цвет — образец «Aa».
-/// «Попробовать» для рамки/темы переключает превью локально внутри шторки
-/// («Сбросить» возвращает экипированное), для шрифта/цвета открывает макет
-/// чата поверх экрана. Без записи в БД и без изменения глобальной темы;
+/// шрифт/цвет — образец «Aa». «Попробовать» для рамки переключает превью
+/// локально внутри шторки («Сбросить» возвращает экипированное), для
+/// шрифта/цвета открывает макет чата, для темы — полноэкранный макет
+/// Главного экрана. Без записи в БД и без изменения глобальной темы;
 /// закрытие шторки ничего не меняет в UI.
 class ShopItemPreviewSheet extends ConsumerStatefulWidget {
   /// Создаёт шторку осмотра [item].
@@ -60,8 +51,8 @@ class ShopItemPreviewSheet extends ConsumerStatefulWidget {
 }
 
 class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
-  /// Локальное превью (60a): true — выбранный предмет, false — текущий
-  /// экипированный. Состояние живёт только внутри шторки.
+  /// Локальное превью рамки (60a): true — выбранная рамка, false —
+  /// экипированная. Состояние живёт только внутри шторки.
   bool _isTrying = false;
 
   ShopItem get item => widget.item;
@@ -90,7 +81,7 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
           ),
         ),
         const SizedBox(height: 16),
-        _preview(theme),
+        _preview(),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -122,14 +113,15 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
     );
   }
 
-  /// Превью по типу предмета: «Попробовать» показывает выбранный предмет,
-  /// иначе — текущий экипированный (60a).
-  Widget _preview(ThemeData theme) {
+  /// Превью по типу предмета: рамка — toggle экипированной/выбранной (60a),
+  /// шрифт/цвет — образец «Aa» (60b); тема — без макета в шторке,
+  /// полноэкранный диалог по «Попробовать» (61).
+  Widget _preview() {
     switch (item.type) {
       case ShopItemType.avatarFrame:
         return _framePreview();
       case ShopItemType.appTheme:
-        return _themePreview(theme);
+        return const SizedBox.shrink();
       case ShopItemType.font:
         return Text(
           _sampleText,
@@ -183,71 +175,6 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
     );
   }
 
-  /// Мини-макет главного экрана (60a): фон scaffold, полоска AppBar
-  /// (primary), карточка (primaryContainer) и текст (onSurface). Цвета
-  /// применяются только к макету через локальный Theme.
-  Widget _themePreview(ThemeData ambient) {
-    final theme = _isTrying
-        ? buildLightTheme(equipped: {ShopItemType.appTheme: item})
-        : ambient;
-    final scheme = theme.colorScheme;
-    return Theme(
-      data: theme,
-      child: Container(
-        key: const Key('shop-preview-theme'),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
-          borderRadius: BorderRadius.circular(_mockupRadius),
-          border: Border.all(color: scheme.outlineVariant),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              key: const Key('shop-preview-theme-appbar'),
-              height: _mockupAppBarHeight,
-              color: scheme.primary,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    key: const Key('shop-preview-theme-card'),
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(_mockupRadius),
-                    ),
-                    child: Text(
-                      item.name,
-                      style: TextStyle(
-                        color: scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _themeSampleText,
-                    key: const Key('shop-preview-theme-text'),
-                    style: TextStyle(color: scheme.onSurface, fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   /// Кнопки: купить/применить/активно + «Попробовать» для некупленного.
   Widget _buttons(
     BuildContext context,
@@ -293,14 +220,18 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
     );
   }
 
-  /// «Попробовать»: шрифт/цвет — макет чата поверх экрана (60b),
-  /// рамка/тема — локальный toggle превью (60a).
+  /// «Попробовать»: шрифт/цвет — макет чата (60b), тема — полноэкранный
+  /// макет Главного (61), рамка — локальный toggle превью (60a).
   void _onTry(BuildContext context) {
-    if (item.type == ShopItemType.font || item.type == ShopItemType.textColor) {
-      unawaited(ShopChatPreviewDialog.show(context, item: item, lang: lang));
-      return;
+    switch (item.type) {
+      case ShopItemType.font:
+      case ShopItemType.textColor:
+        unawaited(ShopChatPreviewDialog.show(context, item: item, lang: lang));
+      case ShopItemType.appTheme:
+        unawaited(ShopThemePreviewDialog.show(context, item: item, lang: lang));
+      case ShopItemType.avatarFrame:
+        setState(() => _isTrying = !_isTrying);
     }
-    setState(() => _isTrying = !_isTrying);
   }
 
   Future<void> _buy(BuildContext context, WidgetRef ref) async {

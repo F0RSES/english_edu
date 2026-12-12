@@ -362,45 +362,58 @@ void main() {
     );
   });
 
-  testWidgets('should_show_theme_mockup_with_item_colors_when_trying', (
+  testWidgets('should_open_fullscreen_theme_preview_dialog_on_try', (
     tester,
   ) async {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ShopScreen)),
+    );
+    final schemeBefore = container.read(appThemeProvider).colorScheme;
 
     await tester.tap(find.text('Темы'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ocean Theme'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('shop-preview-try')));
-    await tester.pumpAndSettle();
 
+    // Старого мини-макета в шторке больше нет (61).
+    expect(find.byKey(const Key('shop-preview-theme')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Диалог с размытым фоном и макетом Главного в теме предмета.
+    expect(find.byType(BackdropFilter), findsOneWidget);
     final expectedTheme = buildLightTheme(
       equipped: {ShopItemType.appTheme: ShopCatalog.byId('theme_ocean')!},
     );
     final expected = expectedTheme.colorScheme;
-    final mockup = tester.widget<Container>(
-      find.byKey(const Key('shop-preview-theme')),
+    final scaffold = tester.widget<Scaffold>(
+      find.byKey(const Key('shop-theme-preview-scaffold')),
     );
-    expect(
-      (mockup.decoration! as BoxDecoration).color,
-      expectedTheme.scaffoldBackgroundColor,
+    expect(scaffold.backgroundColor, expectedTheme.scaffoldBackgroundColor);
+    final appBar = tester.widget<AppBar>(
+      find.byKey(const Key('shop-theme-preview-appbar')),
     );
-    final appBar = tester.widget<Container>(
-      find.byKey(const Key('shop-preview-theme-appbar')),
+    expect(appBar.backgroundColor, expected.primary);
+    final card = tester.widget<Card>(
+      find.byKey(const Key('shop-theme-preview-card')),
     );
-    expect(appBar.color, expected.primary);
-    final card = tester.widget<Container>(
-      find.byKey(const Key('shop-preview-theme-card')),
+    expect(card.color, expected.surface);
+    final hello = tester.widget<Text>(
+      find.byKey(const Key('shop-theme-preview-hello')),
     );
-    expect(
-      (card.decoration! as BoxDecoration).color,
-      expected.primaryContainer,
-    );
-    final text = tester.widget<Text>(
-      find.byKey(const Key('shop-preview-theme-text')),
-    );
-    expect(text.style?.color, expected.onSurface);
+    expect(hello.data, 'Привет');
+    expect(hello.style?.color, expected.onSurface);
+    expect(find.byKey(const Key('shop-theme-preview-button')), findsOneWidget);
+
+    // Закрытие: глобальная тема не изменилась.
+    await tester.tap(find.byKey(const Key('shop-theme-preview-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shop-theme-preview')), findsNothing);
+    expect(container.read(appThemeProvider).colorScheme, schemeBefore);
   });
 
   testWidgets('should_show_unique_font_and_color_samples_on_cards', (
@@ -474,6 +487,14 @@ void main() {
       ),
     );
     expect(botText.style?.fontFamily, 'serif');
+    // Шрифт виден во всём диалоге, включая кнопку «Закрыть» (61).
+    final closeText = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('shop-chat-preview-close')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(closeText.style?.fontFamily, 'serif');
 
     // Закрытие: шрифт приложения остался прежним.
     await tester.tap(find.byKey(const Key('shop-chat-preview-close')));
@@ -522,12 +543,45 @@ void main() {
       ),
     );
     expect(botText.style?.color, purple);
+    // Цвет виден во всём диалоге, включая кнопку «Закрыть» (61).
+    final closeText = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('shop-chat-preview-close')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(closeText.style?.color, purple);
 
     await tester.tap(find.byKey(const Key('shop-chat-preview-close')));
     await tester.pumpAndSettle();
     expect(
       container.read(appThemeProvider).textTheme.bodyMedium?.color,
       colorBefore,
+    );
+  });
+
+  testWidgets('should_apply_font_globally_after_apply_in_preview', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(inventory: FakeInventoryRepository(purchased: ['font_serif'])),
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ShopScreen)),
+    );
+
+    await tester.tap(find.text('Шрифты'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Serif Font'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shop-preview-apply')));
+    await tester.pumpAndSettle();
+
+    // «Применить» меняет шрифт всего приложения (57c, проверка 61).
+    expect(
+      container.read(appThemeProvider).textTheme.bodyMedium?.fontFamily,
+      'serif',
     );
   });
 }

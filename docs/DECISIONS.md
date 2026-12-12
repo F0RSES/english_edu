@@ -1066,6 +1066,21 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** стиль предмета виден в контексте чата, глобальная тема стабильна; таймер ответа отменяется в dispose (без утечек в тестах). Тесты: образец «Aa» без панграммы и неизменность шрифта приложения при открытии, уникальные образцы карточек, анимация чата (пользователь → бот через 1 с) и fontFamily только в макете, цвет только в макете.
 - **Open questions:** нет.
 
+### ADR-059: Fullscreen theme preview dialog and dialog-wide font styling
+- **Status:** Proposed
+- **Date:** 2026-12-12
+- **Context:** Мини-макет темы внутри шторки (ADR-057) слишком мал, чтобы оценить тему «премиально»; в чат-диалоге (ADR-058) шрифт/цвет не доходил до кнопки «Закрыть». Решение владельца: полноэкранное превью темы по аналогии с чат-диалогом и стиль предмета во всём тексте диалога.
+- **Decision:**
+  - **`ShopThemePreviewDialog`** (новый виджет): «Попробовать» на теме открывает `showGeneralDialog` — `BackdropFilter(ImageFilter.blur(5,5))` + barrier `Colors.black54` (паттерн ShopChatPreviewDialog). Внутри — почти полноэкранный макет Главного экрана: `Scaffold` (AppBar с `primary`/`onPrimary`, заголовок `S.home`), приветствие `shop.themePreviewHello` («Привет»/«Hello») цветом `onSurface`, карточка слова (`surface`, apple/яблоко), кнопка «Начать урок» (`FilledButton`, primary). Всё в `Theme(data: buildLightTheme(equipped:{appTheme:item}))`; макет неинтерактивен (`IgnorePointer`, кнопка с no-op onPressed чтобы не гаснуть в disabled). Кнопка «Закрыть» (`S.close`) под макетом, barrierDismissible.
+  - **Шторка:** мини-макет `_themePreview` и его константы удалены; для темы превью-зона пустая (`SizedBox.shrink`) — остаются заголовок, цена и кнопки. `_isTrying` toggle сохранён только для рамок.
+  - **Чат-диалог:** стиль предмета применяется ко всему тексту — пузыри (как в 60b) и кнопка «Закрыть» (`_buttonTextStyle`: fontFamily для шрифта, color для цвета текста; размер/вес кнопки сохраняются).
+  - Глобальное применение (57c) не менялось: «Применить» купленный шрифт меняет fontFamily всего приложения через `appThemeProvider` — проверено новым тестом.
+- **Alternatives considered:**
+  - (A) Оставить мини-макет и увеличить его — отклонено владельцем: нужен полноэкранный диалог с размытием, как у шрифтов.
+  - (B) Интерактивный макет (рабочая кнопка урока) — отклонено: это превью, а не навигация; IgnorePointer исключает случайные тапы.
+- **Consequences:** тема оценивается в контексте целого экрана; глобальная тема стабильна (диалог ничего не персистит). Ключ `shop-preview-theme` удалён (потребитель — обновлённый тест). Тесты: диалог темы с blur и цветами scaffold/AppBar/card/hello из темы предмета + неизменность глобальной темы, шрифт/цвет кнопки «Закрыть» в чат-диалоге, глобальное применение шрифта после «Применить».
+- **Open questions:** макет всегда светлый (buildLightTheme) — превью тёмной темы отдельный вопрос, как в ADR-056/057.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1127,3 +1142,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-056 | Shop item preview with temporary try-on | Proposed |
 | ADR-057 | Local-only shop preview | Proposed |
 | ADR-058 | Chat-style preview for font and text color | Proposed |
+| ADR-059 | Fullscreen theme preview dialog and dialog-wide font styling | Proposed |

@@ -44,8 +44,9 @@ const _cardMaxWidth = 420.0;
 ///
 /// «Попробовать» в шторке осмотра открывает этот диалог поверх экрана:
 /// размытый фон, сначала сообщение пользователя, через секунду ответ
-/// Маффина. Шрифт/цвет предмета применяется только к тексту макета —
-/// приложение не меняется, после закрытия всё остаётся прежним.
+/// Маффина. Шрифт/цвет предмета применяется ко всему тексту диалога
+/// (пузыри и кнопка «Закрыть», Phase 61) — приложение не меняется,
+/// после закрытия всё остаётся прежним.
 class ShopChatPreviewDialog extends StatefulWidget {
   /// Создаёт макет чата для [item].
   const ShopChatPreviewDialog({
@@ -125,6 +126,15 @@ class _ShopChatPreviewDialogState extends State<ShopChatPreviewDialog> {
     };
   }
 
+  /// Стиль кнопки «Закрыть»: шрифт/цвет предмета виден во всём диалоге (61).
+  TextStyle _buttonTextStyle() => switch (widget.item.type) {
+    ShopItemType.font => TextStyle(fontFamily: widget.item.data),
+    ShopItemType.textColor => TextStyle(
+      color: AppColors.fromHex(widget.item.data),
+    ),
+    ShopItemType.avatarFrame || ShopItemType.appTheme => const TextStyle(),
+  };
+
   @override
   Widget build(BuildContext context) {
     final textStyle = _chatTextStyle();
@@ -190,7 +200,7 @@ class _ShopChatPreviewDialogState extends State<ShopChatPreviewDialog> {
                 FilledButton(
                   key: const Key('shop-chat-preview-close'),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(S.close(widget.lang)),
+                  child: Text(S.close(widget.lang), style: _buttonTextStyle()),
                 ),
               ],
             ),

@@ -58,7 +58,9 @@ class ShopScreen extends ConsumerWidget {
               child: _BalanceBadge(),
             ),
             TabBar(
-              isScrollable: true,
+              // Табы не скроллятся (isScrollable по умолчанию false)
+              // и делят ширину поровну (62a).
+              labelPadding: EdgeInsets.zero,
               tabs: [
                 Tab(text: S.shopTabFrames(lang)),
                 Tab(text: S.shopTabThemes(lang)),
@@ -308,19 +310,22 @@ class _ItemCard extends ConsumerWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.monetization_on,
-                  size: 14,
-                  color: Colors.amber,
-                ),
-                const SizedBox(width: 4),
-                Text('${item.price}', style: theme.textTheme.bodyMedium),
-              ],
-            ),
+            // Цена только у некупленных: купленным она не нужна (62a).
+            if (!owned) ...[
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.monetization_on,
+                    size: 14,
+                    color: Colors.amber,
+                  ),
+                  const SizedBox(width: 4),
+                  Text('${item.price}', style: theme.textTheme.bodyMedium),
+                ],
+              ),
+            ],
             const Spacer(),
             _action(context, ref, affordable),
             if (!owned && !affordable) ...[

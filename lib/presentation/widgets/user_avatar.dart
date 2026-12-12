@@ -18,7 +18,7 @@ const _initialsFontSizeFactor = 0.4;
 ///
 /// Файл из профиля (ADR-044); если файла нет — инициалы никнейма,
 /// если никнейма нет — иконка. Данные — из `settingsProvider`.
-class UserAvatar extends ConsumerWidget {
+class UserAvatar extends ConsumerStatefulWidget {
   /// Создаёт аватар диаметром [size] логических пикселей.
   const UserAvatar({required this.size, this.showFrame = true, super.key});
 
@@ -30,45 +30,71 @@ class UserAvatar extends ConsumerWidget {
   final bool showFrame;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<UserAvatar> createState() => _UserAvatarState();
+}
+
+class _UserAvatarState extends ConsumerState<UserAvatar> {
+  /// Кэш загрузки файла: новый Future на каждый build сбрасывал
+  /// FutureBuilder в waiting и мигал fallback'ом при смене рамки (62a).
+  Future<File?>? _avatarFuture;
+  String? _avatarPath;
+
+  @override
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final settings = ref.watch(settingsProvider).value;
     final initials = _initialsOf(settings?.nickname);
     final fallback = CircleAvatar(
-      radius: size / 2,
+      radius: widget.size / 2,
       backgroundColor: scheme.secondaryContainer,
       child: initials == null
           ? Icon(
               Icons.person,
-              size: size * _iconSizeFactor,
+              size: widget.size * _iconSizeFactor,
               color: scheme.onSecondaryContainer,
             )
           : Text(
               initials,
               style: TextStyle(
                 color: scheme.onSecondaryContainer,
-                fontSize: size * _initialsFontSizeFactor,
+                fontSize: widget.size * _initialsFontSizeFactor,
                 fontWeight: FontWeight.bold,
               ),
             ),
     );
     final avatarPath = settings?.avatarPath;
+    if (avatarPath != _avatarPath) {
+      _avatarPath = avatarPath;
+      _avatarFuture = avatarPath == null
+          ? null
+          : ref.read(avatarStorageProvider).getAvatarFile(avatarPath);
+    }
     if (avatarPath == null) {
-      return showFrame ? AvatarFrame(child: fallback) : fallback;
+      return widget.showFrame ? AvatarFrame(child: fallback) : fallback;
     }
     // Отсутствующий файл (например, после импорта снимка) даёт fallback,
     // а не ошибку загрузки изображения — паттерн ProfileScreen.
     final fileAvatar = FutureBuilder<File?>(
-      future: ref.read(avatarStorageProvider).getAvatarFile(avatarPath),
+      future: _avatarFuture,
       builder: (context, snapshot) {
         final file = snapshot.data;
         if (file == null) {
           return fallback;
         }
-        return CircleAvatar(radius: size / 2, backgroundImage: FileImage(file));
+        // gaplessPlayback держит старый кадр до загрузки нового —
+        // аватар не мигает при пересборке (62a).
+        return ClipOval(
+          child: Image.file(
+            file,
+            width: widget.size,
+            height: widget.size,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+          ),
+        );
       },
     );
-    return showFrame ? AvatarFrame(child: fileAvatar) : fileAvatar;
+    return widget.showFrame ? AvatarFrame(child: fileAvatar) : fileAvatar;
   }
 
   /// Первые буквы до двух слов никнейма; null — никнейма нет.

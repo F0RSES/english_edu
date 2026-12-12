@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:english_edu/core/avatar/avatar_storage.dart';
@@ -11,6 +12,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
+
+/// Прозрачный PNG 1×1 для теста файлового аватара.
+const _png1x1 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/'
+    'PzWvWQAAAABJRU5ErkJggg==';
+
+/// FutureBuilder файлового аватара: nullable-дженерик внутри byType
+/// не парсится, нужен алиас.
+typedef _AvatarFutureBuilder = FutureBuilder<File?>;
 
 Widget host(
   UserSettings? settings, {
@@ -129,5 +139,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('avatar-frame')), findsNothing);
+  });
+
+  testWidgets('should_keep_file_avatar_when_rebuilt_with_other_frame', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('user_avatar_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/avatar.png')
+      ..writeAsBytesSync(base64Decode(_png1x1));
+    final storage = AvatarStorage(documentsDirectory: () async => dir);
+    // Одни и те же репозитории в обоих деревьях: смена showFrame не должна
+    // сбрасывать провайдеры — только пересобрать аватар.
+    final settingsRepo = FakeSettingsRepository(
+      UserSettings(nickname: 'Norman Smith', avatarPath: file.path),
+    );
+    final inventoryRepo = FakeInventoryRepository();
+
+    Widget tree({bool showFrame = true}) => ProviderScope(
+      overrides: [
+        settingsRepositoryProvider.overrideWithValue(settingsRepo),
+        inventoryRepositoryProvider.overrideWithValue(inventoryRepo),
+        avatarStorageProvider.overrideWithValue(storage),
+      ],
+      child: MaterialApp(
+        home: Scaffold(body: UserAvatar(size: 32, showFrame: showFrame)),
+      ),
+    );
+
+    await tester.pumpWidget(tree());
+    await tester.pumpAndSettle();
+
+    final futureBefore = tester
+        .widget<_AvatarFutureBuilder>(find.byType(_AvatarFutureBuilder))
+        .future;
+    expect(tester.widget<Image>(find.byType(Image)).gaplessPlayback, isTrue);
+
+    // Пересборка со сменой рамки не сбрасывает загрузку и не мигает (62a).
+    await tester.pumpWidget(tree(showFrame: false));
+    await tester.pump();
+
+    final futureAfter = tester
+        .widget<_AvatarFutureBuilder>(find.byType(_AvatarFutureBuilder))
+        .future;
+    expect(futureAfter, same(futureBefore));
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.byIcon(Icons.person), findsNothing);
   });
 }

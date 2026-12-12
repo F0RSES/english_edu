@@ -584,4 +584,35 @@ void main() {
       'serif',
     );
   });
+
+  testWidgets('should_distribute_tabs_evenly_without_scroll', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    final tabBar = tester.widget<TabBar>(find.byType(TabBar));
+    expect(tabBar.isScrollable, isFalse);
+    expect(tabBar.labelPadding, EdgeInsets.zero);
+  });
+
+  testWidgets('should_hide_price_when_item_owned', (tester) async {
+    await tester.pumpWidget(
+      host(inventory: FakeInventoryRepository(purchased: ['frame_bronze'])),
+    );
+    await tester.pumpAndSettle();
+
+    // У купленной рамки нет ни цены, ни монеты; у некупленной — есть (62a).
+    final ownedCard = find.byKey(const Key('shop-item-frame_bronze'));
+    expect(
+      find.descendant(of: ownedCard, matching: find.text('40')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: ownedCard,
+        matching: find.byIcon(Icons.monetization_on),
+      ),
+      findsNothing,
+    );
+    expect(find.text('60'), findsOneWidget);
+  });
 }

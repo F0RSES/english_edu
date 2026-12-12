@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-63a закрыта (кастомные шрифты: 9 TTF из zip владельца + Inter, кириллица проверена tools/check_fonts.dart, id каталога сохранены; мерцание аватара устранено стабильным поддеревом AvatarFrame + _AvatarImage(gaplessPlayback); табы скроллятся по центру; «Закрыть» в чат-превью стандартным стилем). Схема v25, 22 таблицы; 1395 тестов, 61 ADR (ADR-046…061 Proposed). Следующая: по плану владельца.
+63b закрыта (превью темы: переключатель солнца/луны показывает светлую/тёмную версию макета, по умолчанию наследуется brightness приложения; HomeScreenMockup перекрашивается через Theme без изменений; глобальная тема не меняется). Схема v25, 22 таблицы; 1396 тестов, 61 ADR (ADR-046…061 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -85,6 +85,7 @@
 - Phase 62b — Превью темы: макет Главного экрана (BL-138): HomeScreenMockup — статическая копия HomeScreen (бейдж A1, StreakCard/DailyGoalCard, hero-градиент, таблетки, сетка 2×2, NavigationBar) в теме предмета; SingleChildScrollView, IgnorePointer; найден долг BL-139 (overflow карточек на 360×480). 1390 тестов.
 - Phase 62c — Уникальные рабочие шрифты (BL-140, ADR-060 Proposed): 6 Google-имён → системные алиасы Android (sans-serif/-light/-black/-condensed, fantasy, serif|italic), id сохранены; shopFontOf во всех потребителях; italic всех стилей textTheme; стиль чата у всех текстов подтверждён. 1394 теста.
 - Phase 63a — Кастомные шрифты из zip + фиксы UI (BL-141, ADR-061 Proposed): 9 TTF + Inter (pubspec-семейства = имена файлов, tools/check_fonts.dart), id сохранены; Inter восстановлен из git; аватар без мерцания (стабильный AvatarFrame + _AvatarImage gaplessPlayback); табы scrollable+center; «Закрыть» стандартным стилем; долг BL-142 (ProfileScreen._avatar). 1395 тестов.
+- Phase 63b — Переключатель тем в превью (BL-143): ShopThemePreviewDialog StatefulWidget, _isDarkMode наследует brightness приложения, IconButton солнца/луны вне IgnorePointer, buildDarkTheme/buildLightTheme; макет перекрашивается через Theme.of без изменений. 1396 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

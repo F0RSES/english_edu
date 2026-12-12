@@ -454,6 +454,66 @@ void main() {
     );
   });
 
+  testWidgets('should_switch_theme_preview_between_light_and_dark', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ShopScreen)),
+    );
+    final schemeBefore = container.read(appThemeProvider).colorScheme;
+
+    await tester.tap(find.text('Темы'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ocean Theme'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shop-preview-try')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final ocean = ShopCatalog.byId('theme_ocean')!;
+    final light = buildLightTheme(equipped: {ShopItemType.appTheme: ocean});
+    final dark = buildDarkTheme(equipped: {ShopItemType.appTheme: ocean});
+    final scaffold = find.byKey(const Key('home-mockup-scaffold'));
+
+    // По умолчанию — светлая версия (приложение светлое).
+    expect(
+      tester.widget<Scaffold>(scaffold).backgroundColor,
+      light.scaffoldBackgroundColor,
+    );
+
+    // Переключение на тёмную: scaffold, бейдж и hero в тёмных цветах (63b).
+    await tester.tap(find.byKey(const Key('shop-theme-preview-mode')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Scaffold>(scaffold).backgroundColor,
+      dark.scaffoldBackgroundColor,
+    );
+    final badge = tester.widget<Container>(
+      find.byKey(const Key('home-mockup-level')),
+    );
+    expect(
+      (badge.decoration! as BoxDecoration).color,
+      dark.colorScheme.primaryContainer,
+    );
+    final hero = tester.widget<Ink>(find.byKey(const Key('home-mockup-hero')));
+    final gradient =
+        (hero.decoration! as BoxDecoration).gradient! as LinearGradient;
+    expect(gradient.colors.first, dark.colorScheme.primary);
+
+    // Обратно на светлую.
+    await tester.tap(find.byKey(const Key('shop-theme-preview-mode')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Scaffold>(scaffold).backgroundColor,
+      light.scaffoldBackgroundColor,
+    );
+
+    // Глобальная тема приложения не изменилась.
+    expect(container.read(appThemeProvider).colorScheme, schemeBefore);
+  });
+
   testWidgets('should_show_unique_font_and_color_samples_on_cards', (
     tester,
   ) async {

@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-62c закрыта (все 10 шрифтов каталога реально работают офлайн: 6 Google-имён заменены системными алиасами Android + serif|italic, id сохранены ради инвентаря; парсер shopFontOf един для витрины/шторки/чата/темы; стиль чата у пользователя/бота/«Закрыть» подтверждён тестами). Схема v25, 22 таблицы; 1394 теста, 60 ADR (ADR-046…060 Proposed). Следующая: по плану владельца.
+63a закрыта (кастомные шрифты: 9 TTF из zip владельца + Inter, кириллица проверена tools/check_fonts.dart, id каталога сохранены; мерцание аватара устранено стабильным поддеревом AvatarFrame + _AvatarImage(gaplessPlayback); табы скроллятся по центру; «Закрыть» в чат-превью стандартным стилем). Схема v25, 22 таблицы; 1395 тестов, 61 ADR (ADR-046…061 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -84,6 +84,7 @@
 - Phase 62a — Мелкие фиксы UI магазина (BL-137): табы без скролла (labelPadding zero), цена скрыта у купленных, UserAvatar — кэш Future загрузки + Image.file(gaplessPlayback:true) против мерцания при смене рамки. 1389 тестов.
 - Phase 62b — Превью темы: макет Главного экрана (BL-138): HomeScreenMockup — статическая копия HomeScreen (бейдж A1, StreakCard/DailyGoalCard, hero-градиент, таблетки, сетка 2×2, NavigationBar) в теме предмета; SingleChildScrollView, IgnorePointer; найден долг BL-139 (overflow карточек на 360×480). 1390 тестов.
 - Phase 62c — Уникальные рабочие шрифты (BL-140, ADR-060 Proposed): 6 Google-имён → системные алиасы Android (sans-serif/-light/-black/-condensed, fantasy, serif|italic), id сохранены; shopFontOf во всех потребителях; italic всех стилей textTheme; стиль чата у всех текстов подтверждён. 1394 теста.
+- Phase 63a — Кастомные шрифты из zip + фиксы UI (BL-141, ADR-061 Proposed): 9 TTF + Inter (pubspec-семейства = имена файлов, tools/check_fonts.dart), id сохранены; Inter восстановлен из git; аватар без мерцания (стабильный AvatarFrame + _AvatarImage gaplessPlayback); табы scrollable+center; «Закрыть» стандартным стилем; долг BL-142 (ProfileScreen._avatar). 1395 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

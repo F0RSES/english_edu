@@ -263,7 +263,7 @@ void main() {
 
     await tester.tap(find.text('Шрифты'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Serif Font'));
+    await tester.tap(find.text('Faust Antiqua'));
     await tester.pumpAndSettle();
 
     // Образец шрифта вместо панграммы; приложение не изменилось (60b).
@@ -271,7 +271,7 @@ void main() {
       find.byKey(const Key('shop-preview-font')),
     );
     expect(sample.data, 'Aa');
-    expect(sample.style?.fontFamily, 'serif');
+    expect(sample.style?.fontFamily, 'Faust Antiqua');
     expect(
       find.text('The quick brown fox jumps over the lazy dog'),
       findsNothing,
@@ -340,21 +340,22 @@ void main() {
     await tester.pumpAndSettle();
 
     // До «Попробовать» превью показывает экипированную бронзовую рамку.
-    final equippedFrame = tester.widget<Container>(
+    final equippedFrame = tester.widget<DecoratedBox>(
       find.byKey(const Key('avatar-frame')),
     );
     expect(
-      ((equippedFrame.decoration! as BoxDecoration).border! as Border)
-          .top
-          .color,
+      ((equippedFrame.decoration as BoxDecoration).border! as Border).top.color,
       const Color(0xFFCD7F32),
     );
 
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pumpAndSettle();
 
-    // В превью только выбранная рамка: экипированная не рисуется поверх.
-    expect(find.byKey(const Key('avatar-frame')), findsNothing);
+    // В превью только выбранная рамка: экипированная погашена (63a).
+    final disabledFrame = tester.widget<DecoratedBox>(
+      find.byKey(const Key('avatar-frame')),
+    );
+    expect(disabledFrame.decoration, const BoxDecoration());
     final previewFrame = tester.widget<Container>(
       find.byKey(const Key('shop-preview-frame')),
     );
@@ -465,7 +466,7 @@ void main() {
       find.byKey(const Key('shop-card-font-font_serif')),
     );
     expect(fontSample.data, 'Aa');
-    expect(fontSample.style?.fontFamily, 'serif');
+    expect(fontSample.style?.fontFamily, 'Faust Antiqua');
 
     await tester.tap(find.text('Цвет текста'));
     await tester.pumpAndSettle();
@@ -490,7 +491,7 @@ void main() {
 
     await tester.tap(find.text('Шрифты'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Serif Font'));
+    await tester.tap(find.text('Faust Antiqua'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pump();
@@ -516,22 +517,22 @@ void main() {
         matching: find.byType(Text),
       ),
     );
-    expect(userText.style?.fontFamily, 'serif');
+    expect(userText.style?.fontFamily, 'Faust Antiqua');
     final botText = tester.widget<Text>(
       find.descendant(
         of: find.byKey(const Key('shop-chat-preview-bot')),
         matching: find.byType(Text),
       ),
     );
-    expect(botText.style?.fontFamily, 'serif');
-    // Шрифт виден во всём диалоге, включая кнопку «Закрыть» (61).
+    expect(botText.style?.fontFamily, 'Faust Antiqua');
+    // «Закрыть» — стандартный стиль темы, шрифт только в пузырях (63a).
     final closeText = tester.widget<Text>(
       find.descendant(
         of: find.byKey(const Key('shop-chat-preview-close')),
         matching: find.byType(Text),
       ),
     );
-    expect(closeText.style?.fontFamily, 'serif');
+    expect(closeText.style, isNull);
 
     // Закрытие: шрифт приложения остался прежним.
     await tester.tap(find.byKey(const Key('shop-chat-preview-close')));
@@ -580,14 +581,14 @@ void main() {
       ),
     );
     expect(botText.style?.color, purple);
-    // Цвет виден во всём диалоге, включая кнопку «Закрыть» (61).
+    // «Закрыть» — стандартный стиль темы, цвет только в пузырях (63a).
     final closeText = tester.widget<Text>(
       find.descendant(
         of: find.byKey(const Key('shop-chat-preview-close')),
         matching: find.byType(Text),
       ),
     );
-    expect(closeText.style?.color, purple);
+    expect(closeText.style, isNull);
 
     await tester.tap(find.byKey(const Key('shop-chat-preview-close')));
     await tester.pumpAndSettle();
@@ -597,15 +598,15 @@ void main() {
     );
   });
 
-  testWidgets('should_apply_italic_font_to_all_chat_texts', (tester) async {
+  testWidgets('should_apply_custom_font_to_bubbles_only', (tester) async {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Шрифты'));
     await tester.pumpAndSettle();
-    // Elegant Font — 10-я карточка, ниже видимой области сетки.
+    // Ronaldson Italic — 10-я карточка, ниже видимой области сетки.
     await tester.scrollUntilVisible(
-      find.text('Elegant Font'),
+      find.text('Ronaldson Italic'),
       200,
       scrollable: find.descendant(
         of: find.byKey(const Key('shop-grid-font')),
@@ -613,7 +614,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Elegant Font'));
+    await tester.tap(find.text('Ronaldson Italic'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pump();
@@ -621,18 +622,23 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Наклон и семейство — у пользователя, бота и кнопки «Закрыть» (62c).
+    // Семейство — у пользователя и бота; «Закрыть» стандартная (63a).
     for (final key in const [
       'shop-chat-preview-user',
       'shop-chat-preview-bot',
-      'shop-chat-preview-close',
     ]) {
       final text = tester.widget<Text>(
         find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text)),
       );
-      expect(text.style?.fontFamily, 'serif', reason: key);
-      expect(text.style?.fontStyle, FontStyle.italic, reason: key);
+      expect(text.style?.fontFamily, 'Ronaldson-Italic', reason: key);
     }
+    final closeText = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('shop-chat-preview-close')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(closeText.style, isNull);
   });
 
   testWidgets('should_apply_font_globally_after_apply_in_preview', (
@@ -648,7 +654,7 @@ void main() {
 
     await tester.tap(find.text('Шрифты'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Serif Font'));
+    await tester.tap(find.text('Faust Antiqua'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-apply')));
     await tester.pumpAndSettle();
@@ -656,17 +662,17 @@ void main() {
     // «Применить» меняет шрифт всего приложения (57c, проверка 61).
     expect(
       container.read(appThemeProvider).textTheme.bodyMedium?.fontFamily,
-      'serif',
+      'Faust Antiqua',
     );
   });
 
-  testWidgets('should_distribute_tabs_evenly_without_scroll', (tester) async {
+  testWidgets('should_center_scrollable_tabs', (tester) async {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
 
     final tabBar = tester.widget<TabBar>(find.byType(TabBar));
-    expect(tabBar.isScrollable, isFalse);
-    expect(tabBar.labelPadding, EdgeInsets.zero);
+    expect(tabBar.isScrollable, isTrue);
+    expect(tabBar.tabAlignment, TabAlignment.center);
   });
 
   testWidgets('should_hide_price_when_item_owned', (tester) async {

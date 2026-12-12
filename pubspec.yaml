@@ -51,3 +51,46 @@ flutter:
     - assets/seed/words_v3.json
     - assets/seed/phrases_v1.json
     - assets/seed/stories_v1.json
+  # Кастомные шрифты магазина (Phase 63a): семейства совпадают с именами
+  # файлов; кириллица+латиница проверены tools/check_fonts.dart.
+  fonts:
+    - family: Allegro Deco
+      fonts:
+        - asset: assets/fonts/Allegro Deco.ttf
+    - family: Blanchard
+      fonts:
+        - asset: assets/fonts/Blanchard.ttf
+    - family: Burlington BlackC
+      fonts:
+        - asset: assets/fonts/Burlington BlackC.ttf
+    - family: Faust Antiqua
+      fonts:
+        - asset: assets/fonts/Faust Antiqua.ttf
+    - family: Helvetsia
+      fonts:
+        - asset: assets/fonts/Helvetsia.ttf
+        - asset: assets/fonts/Helvetsia Bold.ttf
+          weight: 700
+    - family: Ronaldson-Italic
+      fonts:
+        - asset: assets/fonts/Ronaldson-Italic.ttf
+    - family: SheAlwaysWalksAlone
+      fonts:
+        - asset: assets/fonts/SheAlwaysWalksAlone.ttf
+    - family: Sorbonne Zirkular
+      fonts:
+        - asset: assets/fonts/Sorbonne Zirkular.ttf
+    - family: XYZKonpyuta-Regular
+      fonts:
+        - asset: assets/fonts/XYZKonpyuta-Regular.ttf
+    # Inter объявлен явно (63a): fontFamily 'Inter' работает без
+    # runtime-загрузки google_fonts; ассеты те же.
+    - family: Inter
+      fonts:
+        - asset: assets/google_fonts/Inter-Regular.ttf
+        - asset: assets/google_fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/google_fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/google_fonts/Inter-Bold.ttf
+          weight: 700

@@ -130,20 +130,8 @@ class _ShopChatPreviewDialogState extends State<ShopChatPreviewDialog> {
     }
   }
 
-  /// Стиль кнопки «Закрыть»: шрифт/цвет предмета виден во всём диалоге (61).
-  TextStyle _buttonTextStyle() {
-    switch (widget.item.type) {
-      case ShopItemType.font:
-        final font = shopFontOf(widget.item.data);
-        return TextStyle(fontFamily: font.family, fontStyle: font.style);
-      case ShopItemType.textColor:
-        return TextStyle(color: AppColors.fromHex(widget.item.data));
-      case ShopItemType.avatarFrame:
-      case ShopItemType.appTheme:
-        return const TextStyle();
-    }
-  }
-
+  /// Стиль кнопки «Закрыть» не зависит от предмета: стандартный стиль
+  /// темы, шрифт/цвет — только в пузырях чата (63a).
   @override
   Widget build(BuildContext context) {
     final textStyle = _chatTextStyle();
@@ -209,7 +197,7 @@ class _ShopChatPreviewDialogState extends State<ShopChatPreviewDialog> {
                 FilledButton(
                   key: const Key('shop-chat-preview-close'),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(S.close(widget.lang), style: _buttonTextStyle()),
+                  child: Text(S.close(widget.lang)),
                 ),
               ],
             ),

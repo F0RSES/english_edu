@@ -1,4 +1,5 @@
 import 'package:english_edu/domain/value_objects/shop_catalog.dart';
+import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/presentation/theme.dart';
 import 'package:flutter/material.dart';
@@ -80,5 +81,21 @@ void main() {
       _contrastRatio(scheme.onSurface, scheme.surfaceContainerLow),
       greaterThan(_wcagAaContrast),
     );
+  });
+
+  test('should_apply_italic_when_font_data_has_variant', () {
+    // Формат 'family|italic' (62c) поддерживается парсером и темой.
+    const item = ShopItem(
+      id: 'font_test',
+      name: 'Test Font',
+      type: ShopItemType.font,
+      price: 10,
+      data: 'serif|italic',
+    );
+    final theme = buildLightTheme(equipped: {ShopItemType.font: item});
+
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'serif');
+    expect(theme.textTheme.bodyMedium?.fontStyle, FontStyle.italic);
+    expect(theme.textTheme.titleLarge?.fontStyle, FontStyle.italic);
   });
 }

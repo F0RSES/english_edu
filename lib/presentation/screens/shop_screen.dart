@@ -59,9 +59,10 @@ class ShopScreen extends ConsumerWidget {
               child: _BalanceBadge(),
             ),
             TabBar(
-              // Табы не скроллятся (isScrollable по умолчанию false)
-              // и делят ширину поровну (62a).
-              labelPadding: EdgeInsets.zero,
+              // Скроллящиеся табы по центру: длинные подписи не обрезаются
+              // (63a, откат нескроллимого режима 62a).
+              isScrollable: true,
+              tabAlignment: TabAlignment.center,
               tabs: [
                 Tab(text: S.shopTabFrames(lang)),
                 Tab(text: S.shopTabThemes(lang)),

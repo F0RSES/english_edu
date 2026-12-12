@@ -138,7 +138,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('avatar-frame')), findsNothing);
+    // Рамка погашена: DecoratedBox с пустой декорацией (63a).
+    final frame = tester.widget<DecoratedBox>(
+      find.byKey(const Key('avatar-frame')),
+    );
+    expect(frame.decoration, const BoxDecoration());
   });
 
   testWidgets('should_keep_file_avatar_when_rebuilt_with_other_frame', (

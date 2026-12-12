@@ -69,32 +69,26 @@ class _UserAvatarState extends ConsumerState<UserAvatar> {
           ? null
           : ref.read(avatarStorageProvider).getAvatarFile(avatarPath);
     }
+    // Структура одинакова при любом showFrame: AvatarFrame сам гасит рамку,
+    // поддерево не пересоздаётся и аватар не мерцает (63a).
+    final Widget content;
     if (avatarPath == null) {
-      return widget.showFrame ? AvatarFrame(child: fallback) : fallback;
+      content = fallback;
+    } else {
+      // Отсутствующий файл (например, после импорта снимка) даёт fallback,
+      // а не ошибку загрузки изображения — паттерн ProfileScreen.
+      content = FutureBuilder<File?>(
+        future: _avatarFuture,
+        builder: (context, snapshot) {
+          final file = snapshot.data;
+          if (file == null) {
+            return fallback;
+          }
+          return _AvatarImage(file: file, size: widget.size);
+        },
+      );
     }
-    // Отсутствующий файл (например, после импорта снимка) даёт fallback,
-    // а не ошибку загрузки изображения — паттерн ProfileScreen.
-    final fileAvatar = FutureBuilder<File?>(
-      future: _avatarFuture,
-      builder: (context, snapshot) {
-        final file = snapshot.data;
-        if (file == null) {
-          return fallback;
-        }
-        // gaplessPlayback держит старый кадр до загрузки нового —
-        // аватар не мигает при пересборке (62a).
-        return ClipOval(
-          child: Image.file(
-            file,
-            width: widget.size,
-            height: widget.size,
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-          ),
-        );
-      },
-    );
-    return widget.showFrame ? AvatarFrame(child: fileAvatar) : fileAvatar;
+    return AvatarFrame(enabled: widget.showFrame, child: content);
   }
 
   /// Первые буквы до двух слов никнейма; null — никнейма нет.
@@ -110,4 +104,26 @@ class _UserAvatarState extends ConsumerState<UserAvatar> {
         .join()
         .toUpperCase();
   }
+}
+
+/// Файловый аватар: отдельный виджет, не зависящий от рамки (63a).
+///
+/// gaplessPlayback держит старый кадр до загрузки нового — смена декораций
+/// вокруг не мигает.
+class _AvatarImage extends StatelessWidget {
+  const _AvatarImage({required this.file, required this.size});
+
+  final File file;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipOval(
+    child: Image.file(
+      file,
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+    ),
+  );
 }

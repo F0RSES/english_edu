@@ -8,10 +8,10 @@ import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 /// стартового бонуса (50) хватает на самый дешёвый товар. Имена товаров —
 /// продуктовые названия на английском; локализация имён — вопрос витрины.
 ///
-/// Шрифты: только реально работающие офлайн семейства (Phase 62c) —
-/// системные алиасы Android (sans-serif/serif/monospace/cursive/fantasy и
-/// весовые/ширинные варианты) и Inter (ассет). Имена Google Fonts убраны:
-/// без сети они падали в дефолтный шрифт и не отличались друг от друга.
+/// Шрифты: кастомные TTF из assets/fonts (Phase 63a) — семейства совпадают
+/// с именами файлов и объявлены в pubspec; кириллица и латиница проверены
+/// tools/check_fonts.dart. Системные алиасы и имена Google Fonts убраны:
+/// алиасы не везде различимы, Google-имена без ассетов падали в дефолт.
 /// data шрифта: 'family' или 'family|italic' (разбор — shopFontOf в theme).
 /// id товаров сохранены от 59b: инвентарь хранит id, переименование
 /// сломало бы купленные предметы.
@@ -162,27 +162,27 @@ final class ShopCatalog {
       price: 280,
       data: '#424242',
     ),
-    // Шрифты: data — имя семейства.
+    // Шрифты: data — семейство из pubspec (assets/fonts, Phase 63a).
     ShopItem(
       id: 'font_serif',
-      name: 'Serif Font',
+      name: 'Faust Antiqua',
       type: ShopItemType.font,
       price: 120,
-      data: 'serif',
+      data: 'Faust Antiqua',
     ),
     ShopItem(
       id: 'font_mono',
-      name: 'Monospace Font',
+      name: 'Konpyuta Font',
       type: ShopItemType.font,
       price: 120,
-      data: 'monospace',
+      data: 'XYZKonpyuta-Regular',
     ),
     ShopItem(
       id: 'font_cursive',
-      name: 'Cursive Font',
+      name: 'Handwritten Font',
       type: ShopItemType.font,
       price: 100,
-      data: 'cursive',
+      data: 'SheAlwaysWalksAlone',
     ),
     ShopItem(
       id: 'font_inter',
@@ -193,45 +193,45 @@ final class ShopCatalog {
     ),
     ShopItem(
       id: 'font_roboto_slab',
-      name: 'Classic Font',
+      name: 'Helvetsia Font',
       type: ShopItemType.font,
       price: 150,
-      data: 'sans-serif',
+      data: 'Helvetsia',
     ),
     ShopItem(
       id: 'font_merriweather',
-      name: 'Light Font',
+      name: 'Sorbonne Font',
       type: ShopItemType.font,
       price: 150,
-      data: 'sans-serif-light',
+      data: 'Sorbonne Zirkular',
     ),
     ShopItem(
       id: 'font_oswald',
-      name: 'Condensed Font',
+      name: 'Blanchard Font',
       type: ShopItemType.font,
       price: 150,
-      data: 'sans-serif-condensed',
+      data: 'Blanchard',
     ),
     ShopItem(
       id: 'font_lato',
-      name: 'Heavy Font',
+      name: 'Burlington Black',
       type: ShopItemType.font,
       price: 120,
-      data: 'sans-serif-black',
+      data: 'Burlington BlackC',
     ),
     ShopItem(
       id: 'font_montserrat',
-      name: 'Fantasy Font',
+      name: 'Allegro Deco',
       type: ShopItemType.font,
       price: 120,
-      data: 'fantasy',
+      data: 'Allegro Deco',
     ),
     ShopItem(
       id: 'font_playfair',
-      name: 'Elegant Font',
+      name: 'Ronaldson Italic',
       type: ShopItemType.font,
       price: 180,
-      data: 'serif|italic',
+      data: 'Ronaldson-Italic',
     ),
     // Цвета текста: data — hex-цвет.
     ShopItem(

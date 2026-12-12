@@ -1097,6 +1097,23 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** все 10 шрифтов реально различаются офлайн на Android; купленные предметы продолжают работать (id прежние). `fantasy` на части устройств рендерится как cursive (ограничение платформы). Тесты: валидность системных семейств и уникальность 10 спецификаций, Classic → sans-serif, Elegant → serif+italic во всём textTheme, italic во всех текстах чат-диалога.
 - **Open questions:** визуальная проверка на устройстве (эмулятор/железо) — как обычно, за владельцем.
 
+### ADR-061: Custom TTF fonts from assets and shop UI fixes
+- **Status:** Proposed
+- **Date:** 2026-12-13
+- **Context:** Владелец добавил 18 zip-архивов со шрифтами в `assets/google_fonts/` (при этом случайно удалив Inter-файлы — восстановлены из git). Системные алиасы 62c не везде различимы; нужны реальные кастомные шрифты с кириллицей. Плюс три UI-бага: мерцание аватара при смене рамки (фикс 62a не помог), обрезка табов, меняющийся стиль кнопки «Закрыть» в чат-превью.
+- **Decision:**
+  - **Шрифты:** zip распакованы в `assets/fonts/`; `tools/check_fonts.dart` (Dart-парсер cmap 0/4/6/12) проверяет покрытие: критерий — полный русский алфавит А-я (64) и латинские буквы A-Z/a-z (52); пунктуация 0x5B–0x60 в критерий не входит. В каталог отобраны 9 кастомных TTF (Faust Antiqua, XYZKonpyuta-Regular, SheAlwaysWalksAlone, Helvetsia+Bold, Sorbonne Zirkular, Blanchard, Burlington BlackC, Allegro Deco, Ronaldson-Italic) + Inter. Семейства в pubspec совпадают с именами файлов. id товаров сохранены (инвентарь). siddhanta (10 вариантов) проверку прошли, но исключены из отбора: ~11 МБ и назначение (тибетский/санскрит). Lisova-Bold прошёл по буквам (нет только '`'), не вошёл в отбор из-за лимита 10 слотов.
+  - **Inter объявлен в pubspec явно** (4 начертания из существующих ассетов): fontFamily 'Inter' работает без runtime-загрузки google_fonts.
+  - **Мерцание аватара:** корневая причина — смена `showFrame` меняла глубину дерева (`AvatarFrame(child:)` ↔ голый child), FutureBuilder пересоздавался. `AvatarFrame` теперь всегда рендерит Padding+DecoratedBox (параметр `enabled` гасит рамку), `UserAvatar` всегда возвращает одну структуру; `Image.file(gaplessPlayback: true)` вынесен в отдельный `_AvatarImage` (ClipOval).
+  - **Табы:** `TabBar(isScrollable: true, tabAlignment: TabAlignment.center)` — откат нескроллимого режима 62a по решению владельца, длинные подписи не обрезаются.
+  - **Кнопка «Закрыть» чат-превью:** стандартный стиль темы (`_buttonTextStyle` удалён); шрифт/цвет предмета — только в пузырях. Откат части ADR-058/060 по решению владельца.
+- **Alternatives considered:**
+  - (A) Оставить системные алиасы — отклонено владельцем: нужны уникальные кастомные шрифты.
+  - (B) Критерий «полный диапазон 0x41–0x7A включая пунктуацию» — отклонён: SheAlwaysWalksAlone/Lisova не имеют только `[\]^_``, буквы все на месте; для учебного приложения важны буквы.
+  - (C) Чинить мерцание только кэшем Future (62a) — недостаточно: пересоздание поддерева сбрасывало состояние.
+- **Consequences:** каталог шрифтов реально различим офлайн; кириллица проверена инструментом (повторяемо: `dart run tools/check_fonts.dart`). Тесты: семейства каталога читаются из pubspec, italic-формат парсера покрыт прямым тестом, avatar-frame — DecoratedBox с пустой декорацией вместо отсутствия. Долг: ProfileScreen._avatar имеет тот же паттерн (Future на каждый build + FileImage) — BL-142.
+- **Open questions:** zip-архивы (~7.8 МБ) остались в `assets/google_fonts/` и бандлятся в APK — перенос из assets требует подтверждения владельца; визуальная проверка шрифтов на устройстве — за владельцем.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1160,3 +1177,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-058 | Chat-style preview for font and text color | Proposed |
 | ADR-059 | Fullscreen theme preview dialog and dialog-wide font styling | Proposed |
 | ADR-060 | Working system fonts in shop catalog and font data format | Proposed |
+| ADR-061 | Custom TTF fonts from assets and shop UI fixes | Proposed |

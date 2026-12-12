@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:english_edu/domain/value_objects/shop_catalog.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:test/test.dart';
@@ -61,30 +63,21 @@ void main() {
     expect(ShopCatalog.byId('no_such_item'), isNull);
   });
 
-  test('should_use_valid_system_families_when_fonts_read', () {
-    // Только реально работающие офлайн семейства (Phase 62c): системные
-    // алиасы Android и ассет Inter; Google Fonts не используются.
-    const systemFamilies = {
-      'Inter',
-      'sans-serif',
-      'sans-serif-light',
-      'sans-serif-black',
-      'sans-serif-condensed',
-      'serif',
-      'monospace',
-      'cursive',
-      'fantasy',
-    };
+  test('should_use_pubspec_families_when_fonts_read', () {
+    // Все шрифты каталога — реальные семейства, объявленные в pubspec
+    // (Phase 63a: кастомные TTF из assets/fonts).
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final families = RegExp('- family: (.+)')
+        .allMatches(pubspec)
+        .map((m) => m.group(1)!.trim())
+        .toSet();
     final fonts = ShopCatalog.items.where(
       (item) => item.type == ShopItemType.font,
     );
     final specs = <String>{};
     for (final item in fonts) {
-      final parts = item.data.split('|');
-      expect(systemFamilies, contains(parts.first), reason: item.id);
-      if (parts.length > 1) {
-        expect(parts[1], 'italic', reason: item.id);
-      }
+      final family = item.data.split('|').first;
+      expect(families, contains(family), reason: item.id);
       specs.add(item.data);
     }
     // Все 10 шрифтов — уникальные спецификации.

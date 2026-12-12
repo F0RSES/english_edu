@@ -105,23 +105,35 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final frame = tester.widget<Container>(
+    final frame = tester.widget<DecoratedBox>(
       find.byKey(const Key('avatar-frame')),
     );
-    final decoration = frame.decoration! as BoxDecoration;
+    final decoration = frame.decoration as BoxDecoration;
     final border = decoration.border! as Border;
     // frame_gold: hex '#FFD700', толщина 3 (Phase 57c).
     expect(border.top.color, const Color(0xFFFFD700));
     expect(border.top.width, 3);
     // Padding сохраняет размер аватара: рамка не сжимает CircleAvatar.
-    expect(frame.padding, const EdgeInsets.all(3));
+    final padding = tester.widget<Padding>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('avatar-frame')),
+            matching: find.byType(Padding),
+          )
+          .first,
+    );
+    expect(padding.padding, const EdgeInsets.all(3));
   });
 
   testWidgets('should_show_no_frame_when_nothing_equipped', (tester) async {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('avatar-frame')), findsNothing);
+    // Рамки нет: DecoratedBox с пустой декорацией (63a).
+    final frame = tester.widget<DecoratedBox>(
+      find.byKey(const Key('avatar-frame')),
+    );
+    expect(frame.decoration, const BoxDecoration());
   });
 
   testWidgets('should_open_shop_stub_when_shop_button_tapped', (tester) async {

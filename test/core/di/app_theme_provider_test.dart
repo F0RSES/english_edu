@@ -61,8 +61,9 @@ void main() {
 
     final theme = container.read(appThemeProvider);
 
-    expect(theme.textTheme.bodyMedium?.fontFamily, 'serif');
-    expect(theme.textTheme.bodyLarge?.fontFamily, 'serif');
+    // font_serif теперь Faust Antiqua (63a).
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'Faust Antiqua');
+    expect(theme.textTheme.bodyLarge?.fontFamily, 'Faust Antiqua');
   });
 
   testWidgets('should_change_font_when_mono_equipped', (tester) async {
@@ -72,7 +73,8 @@ void main() {
 
     final theme = container.read(appThemeProvider);
 
-    expect(theme.textTheme.bodyMedium?.fontFamily, 'monospace');
+    // font_mono теперь XYZKonpyuta-Regular (63a).
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'XYZKonpyuta-Regular');
   });
 
   testWidgets('should_keep_inter_when_no_font_equipped', (tester) async {
@@ -117,7 +119,7 @@ void main() {
     );
   });
 
-  testWidgets('should_use_system_sans_when_classic_font_equipped', (
+  testWidgets('should_use_helvetsia_when_classic_font_equipped', (
     tester,
   ) async {
     final container = await containerWith(tester, {
@@ -126,12 +128,12 @@ void main() {
 
     final theme = container.read(appThemeProvider);
 
-    // Classic Font (62c): системный sans-serif вместо мёртвого RobotoSlab.
-    expect(theme.textTheme.bodyMedium?.fontFamily, 'sans-serif');
-    expect(theme.textTheme.titleLarge?.fontFamily, 'sans-serif');
+    // Helvetsia Font (63a): кастомный TTF вместо системного алиаса.
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'Helvetsia');
+    expect(theme.textTheme.titleLarge?.fontFamily, 'Helvetsia');
   });
 
-  testWidgets('should_apply_italic_to_all_styles_when_elegant_equipped', (
+  testWidgets('should_use_ronaldson_when_elegant_font_equipped', (
     tester,
   ) async {
     final container = await containerWith(tester, {
@@ -140,10 +142,8 @@ void main() {
 
     final theme = container.read(appThemeProvider);
 
-    // Elegant Font (62c): 'serif|italic' — наклон во всей типографике.
-    expect(theme.textTheme.bodyMedium?.fontFamily, 'serif');
-    expect(theme.textTheme.bodyMedium?.fontStyle, FontStyle.italic);
-    expect(theme.textTheme.titleLarge?.fontStyle, FontStyle.italic);
-    expect(theme.textTheme.labelLarge?.fontStyle, FontStyle.italic);
+    // Ronaldson Italic (63a): наклон зашит в сам файл шрифта.
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'Ronaldson-Italic');
+    expect(theme.textTheme.titleLarge?.fontFamily, 'Ronaldson-Italic');
   });
 }

@@ -10,13 +10,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Уровни фильтра: рассказы пишутся для A1–C1 (ADR-039).
+/// Уровни фильтра: рассказы пишутся для A1–C2 (ADR-039, Phase 65c).
 const _filterLevels = <CefrLevel>[
   CefrLevel.a1,
   CefrLevel.a2,
   CefrLevel.b1,
   CefrLevel.b2,
   CefrLevel.c1,
+  CefrLevel.c2,
 ];
 
 /// Экран «Чтение»: рассказы по уровням CEFR (ADR-039).

@@ -40,3 +40,6 @@ generate_*.json
 
 # Dev artifacts of generate_stories.dart
 /stories_gen_*.json
+
+# Dev artifacts of generate_reading.dart (Phase 65c)
+/reading_checkpoint.json

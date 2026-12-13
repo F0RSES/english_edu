@@ -882,19 +882,20 @@ final storySeedLoaderProvider = Provider<StorySeedLoader>(
   (ref) => StorySeedLoader(
     stories: ref.watch(storyRepositoryProvider),
     bundle: ref.watch(assetBundleProvider),
+    meta: ref.watch(appMetaRepositoryProvider),
   ),
 );
 
 /// Рассказы для экрана; при первом обращении таблица наполняется из ассетов.
 final storiesProvider = FutureProvider<List<Story>>((ref) async {
-  await ref.watch(storySeedLoaderProvider).loadIfEmpty();
+  await ref.watch(storySeedLoaderProvider).load();
   return await ref.watch(storyRepositoryProvider).getAll();
 });
 
 /// Рассказы одного уровня CEFR.
 final FutureProviderFamily<List<Story>, CefrLevel> storiesByLevelProvider =
     FutureProvider.family<List<Story>, CefrLevel>((ref, level) async {
-      await ref.watch(storySeedLoaderProvider).loadIfEmpty();
+      await ref.watch(storySeedLoaderProvider).load();
       return await ref.watch(storyRepositoryProvider).getByLevel(level);
     });
 

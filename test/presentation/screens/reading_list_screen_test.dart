@@ -90,4 +90,27 @@ void main() {
     // Счётчик слов рассказа: EN-единица через readingWordUnit.
     expect(find.textContaining('words'), findsOneWidget);
   });
+
+  testWidgets('C2 chip is available and filters C2 stories (65c)', (
+    tester,
+  ) async {
+    const c2Story = Story(
+      id: 3,
+      title: 'The Tourist Gaze',
+      text: 'A sophisticated text about travel.',
+      translation: 'Сложный текст о путешествиях.',
+      level: CefrLevel.c2,
+    );
+    await tester.pumpWidget(
+      host(
+        byLevel: (level) => level == CefrLevel.c2 ? const [c2Story] : const [],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'C2'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The Tourist Gaze'), findsOneWidget);
+  });
 }

@@ -3,8 +3,8 @@ import 'package:english_edu/domain/value_objects/cefr_level.dart';
 
 /// Рассказы для чтения (ADR-039).
 ///
-/// Только чтение: контент приходит из ассетов, пользователь его не правит —
-/// поэтому ни `save`, ни `delete` в контракте нет.
+/// Пользователь контент не правит; запись — только загрузка seed.
+/// [clear] нужен для обновления seed-контента при смене версии (Phase 65c).
 abstract interface class StoryRepository {
   /// Все рассказы в порядке `id`.
   Future<List<Story>> getAll();
@@ -17,4 +17,7 @@ abstract interface class StoryRepository {
 
   /// Атомарно вставляет рассказы (загрузка seed).
   Future<void> insertMany(Iterable<Story> stories);
+
+  /// Удаляет все рассказы (перезапись seed при смене версии, Phase 65c).
+  Future<void> clear();
 }

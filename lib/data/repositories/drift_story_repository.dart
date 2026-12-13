@@ -56,6 +56,11 @@ final class DriftStoryRepository implements StoryRepository {
     });
   }
 
+  @override
+  Future<void> clear() async {
+    await _db.delete(_db.stories).go();
+  }
+
   Story _toDomain(StoryRow row) => Story(
     id: row.id,
     title: row.title,

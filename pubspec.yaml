@@ -53,7 +53,8 @@ flutter:
     # нечего.
     - assets/seed/words_v3.json
     - assets/seed/phrasebook_v2.json
-    - assets/seed/stories_v1.json
+    # Чтение A1–C2 (Phase 65c): stories_v1.json — история для tools, не в APK.
+    - assets/seed/reading_v2.json
   # Кастомные шрифты магазина (Phase 63a): семейства совпадают с именами
   # файлов; кириллица+латиница проверены tools/check_fonts.dart.
   fonts:

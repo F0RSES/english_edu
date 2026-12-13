@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-65b закрыта (разговорник: 580 фраз A1–C2 в 7 разделах, все ячейки ≥10; phrasebook_v2.json + версионирование загрузчика (phrase_seed_version=2, clear+перезапись); скрипт generate_phrasebook.dart для Worker-регенерации, тип generate_phrases — BL-150 за владельцем). Схема v25, 22 таблицы; 1410 тестов, 62 ADR (ADR-046…062 Proposed). Следующая: по плану владельца.
+65c закрыта (чтение: 36 текстов A1–C2 в 6 темах по 100–200 слов, все ячейки уровень×тема; reading_v2.json + версионирование загрузчика (story_seed_version=2, clear+перезапись); фильтр чтения расширен до C2; скрипт generate_reading.dart для Worker-регенерации, тип generate_reading — BL-152 за владельцем). Схема v25, 22 таблицы; 1417 тестов, 62 ADR (ADR-046…062 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -91,6 +91,7 @@
 - Phase 64c — Перенос строк в код-блоках (BL-146, ADR-062 Proposed): _WrappingCodeBuilder через builders['pre'], Text softWrap шириной 100% вместо горизонтального скролла, декорация сохранена; markdown ^7.3.1 формализован. 1401 тест.
 - Phase 65a — «Собери предложение»: полное предложение (BL-147): минимум 4 слова в примере (короткие пропускаются, нет подходящих → AI), AiClient валидирует sentence ≥4 слов; заголовок-перевод по дизайну; промпт Worker — BL-148 (владелец). 1405 тестов.
 - Phase 65b — Разговорник A1–C2 (BL-149): 580 фраз в 7 разделах (все ячейки ≥10), phrasebook_v2.json, версионирование PhraseSeedLoader (clear+перезапись при смене версии), PhraseRepository.clear(); tools/generate_phrasebook.dart (Worker generate_phrases — BL-150 за владельцем). 1410 тестов.
+- Phase 65c — Чтение A1–C2 (BL-151): 36 текстов 100–200 слов в 6 темах (все ячейки уровень×тема, C2 впервые), reading_v2.json, версионирование StorySeedLoader (clear+перезапись при смене версии), StoryRepository.clear(), фильтр экрана до C2; tools/generate_reading.dart (Worker generate_reading — BL-152 за владельцем). 1417 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

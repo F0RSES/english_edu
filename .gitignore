@@ -28,6 +28,11 @@ android/key.properties
 *.jks
 *.keystore
 
+# Исходные zip-архивы шрифтов (Phase 64c chore): рабочие TTF лежат
+# в assets/fonts, архивы — исходный материал вне assets, чтобы не
+# попадать в APK. В git не коммитятся.
+/fonts_src/
+
 # Артефакты dev-скриптов (tools/): отчёты ревью и машинная генерация не коммитятся.
 review_*.json
 phrases_*.json

@@ -861,6 +861,7 @@ final phraseSeedLoaderProvider = Provider<PhraseSeedLoader>(
   (ref) => PhraseSeedLoader(
     phrases: ref.watch(phraseRepositoryProvider),
     bundle: ref.watch(assetBundleProvider),
+    meta: ref.watch(appMetaRepositoryProvider),
   ),
 );
 

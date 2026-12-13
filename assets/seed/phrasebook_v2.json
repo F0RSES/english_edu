@@ -1,0 +1,4065 @@
+{
+  "schemaVersion": 2,
+  "phrases": [
+    {
+      "phrase": "How are you?",
+      "translation": "Как дела?",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 1
+    },
+    {
+      "phrase": "Nice to meet you",
+      "translation": "Приятно познакомиться",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 2
+    },
+    {
+      "phrase": "See you later",
+      "translation": "Увидимся позже",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 3
+    },
+    {
+      "phrase": "Where is the gate?",
+      "translation": "Где выход на посадку?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 4
+    },
+    {
+      "phrase": "I have a connecting flight",
+      "translation": "У меня стыковочный рейс",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 5
+    },
+    {
+      "phrase": "Could you repeat that, please?",
+      "translation": "Не могли бы вы повторить?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 6
+    },
+    {
+      "phrase": "How much does it cost?",
+      "translation": "Сколько это стоит?",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 7
+    },
+    {
+      "phrase": "I would like a coffee, please",
+      "translation": "Я бы хотел кофе, пожалуйста",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 8
+    },
+    {
+      "phrase": "It's raining cats and dogs",
+      "translation": "Льёт как из ведра",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 9
+    },
+    {
+      "phrase": "Break a leg",
+      "translation": "Ни пуха ни пера",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 10
+    },
+    {
+      "phrase": "Once in a blue moon",
+      "translation": "Раз в сто лет",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 11
+    },
+    {
+      "phrase": "Under the weather",
+      "translation": "Неважно себя чувствовать",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 12
+    },
+    {
+      "phrase": "Hi!",
+      "translation": "Привет!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 13
+    },
+    {
+      "phrase": "Hello!",
+      "translation": "Здравствуйте!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 14
+    },
+    {
+      "phrase": "Hey!",
+      "translation": "Эй! / Привет!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 15
+    },
+    {
+      "phrase": "Good morning!",
+      "translation": "Доброе утро!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 16
+    },
+    {
+      "phrase": "Good afternoon!",
+      "translation": "Добрый день!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 17
+    },
+    {
+      "phrase": "Good evening!",
+      "translation": "Добрый вечер!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 18
+    },
+    {
+      "phrase": "Good to see you!",
+      "translation": "Рад вас видеть!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 19
+    },
+    {
+      "phrase": "Nice to see you!",
+      "translation": "Приятно вас видеть!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 20
+    },
+    {
+      "phrase": "Nice to meet you!",
+      "translation": "Приятно познакомиться!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 21
+    },
+    {
+      "phrase": "Pleased to meet you!",
+      "translation": "Рад познакомиться!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 22
+    },
+    {
+      "phrase": "How are you doing?",
+      "translation": "Как поживаете?",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 23
+    },
+    {
+      "phrase": "How is it going?",
+      "translation": "Как идут дела?",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 24
+    },
+    {
+      "phrase": "How have you been?",
+      "translation": "Как вы поживали?",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 25
+    },
+    {
+      "phrase": "What's up?",
+      "translation": "Как дела? / Что нового?",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 26
+    },
+    {
+      "phrase": "How's everything?",
+      "translation": "Как всё?",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 27
+    },
+    {
+      "phrase": "Long time no see!",
+      "translation": "Давно не виделись!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 28
+    },
+    {
+      "phrase": "It's been a while!",
+      "translation": "Сколько лет, сколько зим!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 29
+    },
+    {
+      "phrase": "I'm fine, thank you.",
+      "translation": "У меня всё хорошо, спасибо.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 30
+    },
+    {
+      "phrase": "I'm good, thanks.",
+      "translation": "Всё хорошо, спасибо.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 31
+    },
+    {
+      "phrase": "Not bad, thanks.",
+      "translation": "Неплохо, спасибо.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 32
+    },
+    {
+      "phrase": "Pretty good.",
+      "translation": "Довольно хорошо.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 33
+    },
+    {
+      "phrase": "So-so.",
+      "translation": "Так себе.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 34
+    },
+    {
+      "phrase": "And you?",
+      "translation": "А у вас?",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 35
+    },
+    {
+      "phrase": "How about you?",
+      "translation": "А как насчёт вас?",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 36
+    },
+    {
+      "phrase": "What about you?",
+      "translation": "А вы как?",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 37
+    },
+    {
+      "phrase": "Good to meet you too.",
+      "translation": "Мне тоже приятно познакомиться.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 38
+    },
+    {
+      "phrase": "Welcome!",
+      "translation": "Добро пожаловать!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 39
+    },
+    {
+      "phrase": "Welcome back!",
+      "translation": "С возвращением!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 40
+    },
+    {
+      "phrase": "Good to have you here.",
+      "translation": "Рады, что вы здесь.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 41
+    },
+    {
+      "phrase": "Say hello to your family.",
+      "translation": "Передавайте привет вашей семье.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 42
+    },
+    {
+      "phrase": "Give my regards to your parents.",
+      "translation": "Передайте привет вашим родителям.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 43
+    },
+    {
+      "phrase": "Please say hi to Anna for me.",
+      "translation": "Пожалуйста, передай привет Анне от меня.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 44
+    },
+    {
+      "phrase": "Greetings!",
+      "translation": "Приветствую!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 45
+    },
+    {
+      "phrase": "Morning!",
+      "translation": "Утро! / Доброе утро!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 46
+    },
+    {
+      "phrase": "Evening!",
+      "translation": "Добрый вечер!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 47
+    },
+    {
+      "phrase": "Hi there!",
+      "translation": "Привет там!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 48
+    },
+    {
+      "phrase": "Hello there!",
+      "translation": "Здравствуйте!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 49
+    },
+    {
+      "phrase": "Hey there!",
+      "translation": "Привет!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 50
+    },
+    {
+      "phrase": "Hi, everyone!",
+      "translation": "Привет всем!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 51
+    },
+    {
+      "phrase": "Hello, everybody!",
+      "translation": "Здравствуйте все!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 52
+    },
+    {
+      "phrase": "Good morning, everyone!",
+      "translation": "Доброе утро всем!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 53
+    },
+    {
+      "phrase": "Hi, how are you?",
+      "translation": "Привет, как дела?",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 54
+    },
+    {
+      "phrase": "Hello, nice to meet you.",
+      "translation": "Здравствуйте, приятно познакомиться.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 55
+    },
+    {
+      "phrase": "Hi, I'm glad to see you.",
+      "translation": "Привет, я рад тебя видеть.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 56
+    },
+    {
+      "phrase": "Good to see you again.",
+      "translation": "Рад снова вас видеть.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 57
+    },
+    {
+      "phrase": "Nice to see you again.",
+      "translation": "Приятно снова вас видеть.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 58
+    },
+    {
+      "phrase": "It's nice to meet you.",
+      "translation": "Приятно познакомиться.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 59
+    },
+    {
+      "phrase": "I'm happy to meet you.",
+      "translation": "Я рад познакомиться с вами.",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 60
+    },
+    {
+      "phrase": "Have a nice day!",
+      "translation": "Хорошего дня!",
+      "category": "Приветствия",
+      "level": "a2",
+      "id": 61
+    },
+    {
+      "phrase": "Where is the check-in desk?",
+      "translation": "Где стойка регистрации?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 62
+    },
+    {
+      "phrase": "I would like to check in for my flight.",
+      "translation": "Я хотел бы зарегистрироваться на рейс.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 63
+    },
+    {
+      "phrase": "Can I see your passport, please?",
+      "translation": "Можно посмотреть ваш паспорт?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 64
+    },
+    {
+      "phrase": "Here is my passport and ticket.",
+      "translation": "Вот мой паспорт и билет.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 65
+    },
+    {
+      "phrase": "How many bags do you have?",
+      "translation": "Сколько у вас сумок?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 66
+    },
+    {
+      "phrase": "I have one suitcase and one carry-on bag.",
+      "translation": "У меня один чемодан и одна ручная кладь.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 67
+    },
+    {
+      "phrase": "Is this bag too heavy?",
+      "translation": "Эта сумка слишком тяжёлая?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 68
+    },
+    {
+      "phrase": "Please put your bag on the scale.",
+      "translation": "Пожалуйста, поставьте сумку на весы.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 69
+    },
+    {
+      "phrase": "I need to pay for extra luggage.",
+      "translation": "Мне нужно оплатить дополнительный багаж.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 70
+    },
+    {
+      "phrase": "Where can I get a luggage tag?",
+      "translation": "Где можно взять багажную бирку?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 71
+    },
+    {
+      "phrase": "What is the gate number?",
+      "translation": "Какой номер выхода на посадку?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 72
+    },
+    {
+      "phrase": "Which gate does flight BA 205 leave from?",
+      "translation": "С какого выхода отправляется рейс BA 205?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 73
+    },
+    {
+      "phrase": "Where is gate 12?",
+      "translation": "Где выход номер 12?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 74
+    },
+    {
+      "phrase": "How do I get to the gate?",
+      "translation": "Как пройти к выходу на посадку?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 75
+    },
+    {
+      "phrase": "What time is boarding?",
+      "translation": "Во сколько посадка?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 76
+    },
+    {
+      "phrase": "When does boarding start?",
+      "translation": "Когда начинается посадка?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 77
+    },
+    {
+      "phrase": "Is the flight delayed?",
+      "translation": "Рейс задержан?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 78
+    },
+    {
+      "phrase": "The flight is on time.",
+      "translation": "Рейс по расписанию.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 79
+    },
+    {
+      "phrase": "The flight is delayed by one hour.",
+      "translation": "Рейс задержан на один час.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 80
+    },
+    {
+      "phrase": "Has the flight been cancelled?",
+      "translation": "Рейс отменили?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 81
+    },
+    {
+      "phrase": "Where is the departure lounge?",
+      "translation": "Где зал ожидания вылета?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 82
+    },
+    {
+      "phrase": "Where is the information desk?",
+      "translation": "Где справочная стойка?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 83
+    },
+    {
+      "phrase": "Can you help me, please?",
+      "translation": "Вы можете мне помочь, пожалуйста?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 84
+    },
+    {
+      "phrase": "I am looking for my gate.",
+      "translation": "Я ищу свой выход на посадку.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 85
+    },
+    {
+      "phrase": "Where is the security check?",
+      "translation": "Где проверка безопасности?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 86
+    },
+    {
+      "phrase": "Please take off your shoes and belt.",
+      "translation": "Пожалуйста, снимите обувь и ремень.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 87
+    },
+    {
+      "phrase": "Put your laptop in the tray.",
+      "translation": "Положите ноутбук в лоток.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 88
+    },
+    {
+      "phrase": "Do I need to take out my liquids?",
+      "translation": "Нужно достать жидкости?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 89
+    },
+    {
+      "phrase": "Is there a café near the gate?",
+      "translation": "Есть ли кафе рядом с выходом?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 90
+    },
+    {
+      "phrase": "Where is the nearest toilet?",
+      "translation": "Где ближайший туалет?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 91
+    },
+    {
+      "phrase": "Where is the duty-free shop?",
+      "translation": "Где магазин беспошлинной торговли?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 92
+    },
+    {
+      "phrase": "I would like a window seat.",
+      "translation": "Я хотел бы место у окна.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 93
+    },
+    {
+      "phrase": "I would like an aisle seat.",
+      "translation": "Я хотел бы место у прохода.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 94
+    },
+    {
+      "phrase": "Can I change my seat?",
+      "translation": "Можно поменять место?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 95
+    },
+    {
+      "phrase": "Is this seat taken?",
+      "translation": "Это место занято?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 96
+    },
+    {
+      "phrase": "Where can I charge my phone?",
+      "translation": "Где можно зарядить телефон?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 97
+    },
+    {
+      "phrase": "Is there free Wi-Fi here?",
+      "translation": "Здесь есть бесплатный Wi-Fi?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 98
+    },
+    {
+      "phrase": "What is the password for the Wi-Fi?",
+      "translation": "Какой пароль от Wi-Fi?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 99
+    },
+    {
+      "phrase": "My flight is boarding now.",
+      "translation": "Мой рейс сейчас на посадке.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 100
+    },
+    {
+      "phrase": "Where do I show my boarding pass?",
+      "translation": "Где показать посадочный талон?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 101
+    },
+    {
+      "phrase": "Here is my boarding pass.",
+      "translation": "Вот мой посадочный талон.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 102
+    },
+    {
+      "phrase": "I have lost my boarding pass.",
+      "translation": "Я потерял посадочный талон.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 103
+    },
+    {
+      "phrase": "My luggage has not arrived.",
+      "translation": "Мой багаж не пришёл.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 104
+    },
+    {
+      "phrase": "Where is the baggage claim?",
+      "translation": "Где выдача багажа?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 105
+    },
+    {
+      "phrase": "Which carousel is for flight SU 210?",
+      "translation": "На какой ленте багаж рейса SU 210?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 106
+    },
+    {
+      "phrase": "I need to report a missing bag.",
+      "translation": "Мне нужно сообщить о пропавшей сумке.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 107
+    },
+    {
+      "phrase": "Where can I get a taxi?",
+      "translation": "Где можно взять такси?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 108
+    },
+    {
+      "phrase": "Is there a bus to the city centre?",
+      "translation": "Есть ли автобус до центра города?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 109
+    },
+    {
+      "phrase": "How much is a ticket to the city?",
+      "translation": "Сколько стоит билет до города?",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 110
+    },
+    {
+      "phrase": "Thank you for your help.",
+      "translation": "Спасибо за помощь.",
+      "category": "Аэропорт",
+      "level": "a2",
+      "id": 111
+    },
+    {
+      "phrase": "A table for two, please.",
+      "translation": "Столик на двоих, пожалуйста.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 112
+    },
+    {
+      "phrase": "Do you have a reservation?",
+      "translation": "У вас есть бронь?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 113
+    },
+    {
+      "phrase": "I have a reservation.",
+      "translation": "У меня есть бронь.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 114
+    },
+    {
+      "phrase": "Can I see the menu, please?",
+      "translation": "Можно посмотреть меню, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 115
+    },
+    {
+      "phrase": "Can we sit by the window?",
+      "translation": "Можно сесть у окна?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 116
+    },
+    {
+      "phrase": "Is this table free?",
+      "translation": "Этот столик свободен?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 117
+    },
+    {
+      "phrase": "We are ready to order.",
+      "translation": "Мы готовы сделать заказ.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 118
+    },
+    {
+      "phrase": "What do you recommend?",
+      "translation": "Что вы рекомендуете?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 119
+    },
+    {
+      "phrase": "What is the dish of the day?",
+      "translation": "Какое сегодня блюдо дня?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 120
+    },
+    {
+      "phrase": "I would like a steak, please.",
+      "translation": "Я хотел бы стейк, пожалуйста.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 121
+    },
+    {
+      "phrase": "I'll have the chicken.",
+      "translation": "Я возьму курицу.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 122
+    },
+    {
+      "phrase": "Can I have the same, please?",
+      "translation": "Можно мне то же самое, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 123
+    },
+    {
+      "phrase": "No onions, please.",
+      "translation": "Без лука, пожалуйста.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 124
+    },
+    {
+      "phrase": "I am allergic to nuts.",
+      "translation": "У меня аллергия на орехи.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 125
+    },
+    {
+      "phrase": "Is this dish spicy?",
+      "translation": "Это блюдо острое?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 126
+    },
+    {
+      "phrase": "Is this dish vegetarian?",
+      "translation": "Это блюдо вегетарианское?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 127
+    },
+    {
+      "phrase": "Does it contain meat?",
+      "translation": "В нём есть мясо?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 128
+    },
+    {
+      "phrase": "I don't eat pork.",
+      "translation": "Я не ем свинину.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 129
+    },
+    {
+      "phrase": "Could I have some water, please?",
+      "translation": "Можно мне воды, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 130
+    },
+    {
+      "phrase": "Still or sparkling water?",
+      "translation": "Вода без газа или с газом?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 131
+    },
+    {
+      "phrase": "A glass of red wine, please.",
+      "translation": "Бокал красного вина, пожалуйста.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 132
+    },
+    {
+      "phrase": "A cup of coffee, please.",
+      "translation": "Чашку кофе, пожалуйста.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 133
+    },
+    {
+      "phrase": "Could we have some bread, please?",
+      "translation": "Можно нам хлеба, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 134
+    },
+    {
+      "phrase": "Can I have some more, please?",
+      "translation": "Можно мне ещё немного, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 135
+    },
+    {
+      "phrase": "This is not what I ordered.",
+      "translation": "Это не то, что я заказывал.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 136
+    },
+    {
+      "phrase": "My food is cold.",
+      "translation": "Моя еда холодная.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 137
+    },
+    {
+      "phrase": "Could you bring me a fork, please?",
+      "translation": "Не могли бы вы принести мне вилку, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 138
+    },
+    {
+      "phrase": "We need another chair.",
+      "translation": "Нам нужен ещё один стул.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 139
+    },
+    {
+      "phrase": "Could you pass the salt, please?",
+      "translation": "Не могли бы вы передать соль, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 140
+    },
+    {
+      "phrase": "The food is delicious.",
+      "translation": "Еда очень вкусная.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 141
+    },
+    {
+      "phrase": "Everything was great, thank you.",
+      "translation": "Всё было отлично, спасибо.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 142
+    },
+    {
+      "phrase": "Could we have the bill, please?",
+      "translation": "Можно счёт, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 143
+    },
+    {
+      "phrase": "Can we pay together?",
+      "translation": "Мы можем заплатить вместе?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 144
+    },
+    {
+      "phrase": "Can we pay separately?",
+      "translation": "Мы можем заплатить отдельно?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 145
+    },
+    {
+      "phrase": "Do you accept credit cards?",
+      "translation": "Вы принимаете кредитные карты?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 146
+    },
+    {
+      "phrase": "Can I pay by card?",
+      "translation": "Можно оплатить картой?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 147
+    },
+    {
+      "phrase": "Keep the change.",
+      "translation": "Сдачу оставьте себе.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 148
+    },
+    {
+      "phrase": "Is service included?",
+      "translation": "Обслуживание включено в счёт?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 149
+    },
+    {
+      "phrase": "Can I have a receipt, please?",
+      "translation": "Можно мне чек, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 150
+    },
+    {
+      "phrase": "Can I take this away?",
+      "translation": "Можно это забрать с собой?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 151
+    },
+    {
+      "phrase": "I'd like to order takeaway.",
+      "translation": "Я хотел бы заказать еду с собой.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 152
+    },
+    {
+      "phrase": "Is there a table outside?",
+      "translation": "Есть столик на улице?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 153
+    },
+    {
+      "phrase": "How long is the wait?",
+      "translation": "Сколько ждать?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 154
+    },
+    {
+      "phrase": "We are a party of four.",
+      "translation": "Нас четверо.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 155
+    },
+    {
+      "phrase": "Could we have a high chair for the baby?",
+      "translation": "Можно детский стульчик для малыша?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 156
+    },
+    {
+      "phrase": "Where is the restroom?",
+      "translation": "Где туалет?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 157
+    },
+    {
+      "phrase": "Could you call a taxi for us?",
+      "translation": "Не могли бы вы вызвать нам такси?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 158
+    },
+    {
+      "phrase": "Excuse me, waiter!",
+      "translation": "Извините, официант!",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 159
+    },
+    {
+      "phrase": "Could you turn down the music, please?",
+      "translation": "Не могли бы вы сделать музыку потише, пожалуйста?",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 160
+    },
+    {
+      "phrase": "Thank you, we had a lovely evening.",
+      "translation": "Спасибо, мы прекрасно провели вечер.",
+      "category": "Ресторан",
+      "level": "a2",
+      "id": 161
+    },
+    {
+      "phrase": "break the ice",
+      "translation": "растопить лёд, начать общение",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 162
+    },
+    {
+      "phrase": "hit the nail on the head",
+      "translation": "попасть в точку",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 163
+    },
+    {
+      "phrase": "piece of cake",
+      "translation": "проще простого",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 164
+    },
+    {
+      "phrase": "let the cat out of the bag",
+      "translation": "проболтаться, выдать секрет",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 165
+    },
+    {
+      "phrase": "cost an arm and a leg",
+      "translation": "стоить очень дорого",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 166
+    },
+    {
+      "phrase": "beat around the bush",
+      "translation": "ходить вокруг да около",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 167
+    },
+    {
+      "phrase": "kill two birds with one stone",
+      "translation": "убить двух зайцев одним выстрелом",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 168
+    },
+    {
+      "phrase": "the ball is in your court",
+      "translation": "теперь твой ход, решение за тобой",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 169
+    },
+    {
+      "phrase": "bite the bullet",
+      "translation": "стиснуть зубы, перетерпеть",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 170
+    },
+    {
+      "phrase": "spill the beans",
+      "translation": "выдать секрет, разболтать",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 171
+    },
+    {
+      "phrase": "on the same page",
+      "translation": "одинаково понимать ситуацию, быть заодно",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 172
+    },
+    {
+      "phrase": "pull someone's leg",
+      "translation": "разыгрывать кого-то, подшучивать",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 173
+    },
+    {
+      "phrase": "a blessing in disguise",
+      "translation": "неприятность, обернувшаяся благом",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 174
+    },
+    {
+      "phrase": "burn the midnight oil",
+      "translation": "работать допоздна, засиживаться до ночи",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 175
+    },
+    {
+      "phrase": "hit the books",
+      "translation": "засесть за учёбу",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 176
+    },
+    {
+      "phrase": "in hot water",
+      "translation": "в неприятностях, в беде",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 177
+    },
+    {
+      "phrase": "jump on the bandwagon",
+      "translation": "присоединиться к большинству, следовать моде",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 178
+    },
+    {
+      "phrase": "keep an eye on",
+      "translation": "присматривать за, следить за",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 179
+    },
+    {
+      "phrase": "let someone off the hook",
+      "translation": "снять с кого-то ответственность, выпустить из затруднения",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 180
+    },
+    {
+      "phrase": "miss the boat",
+      "translation": "упустить возможность, опоздать",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 181
+    },
+    {
+      "phrase": "no pain, no gain",
+      "translation": "без труда не выловишь и рыбку из пруда",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 182
+    },
+    {
+      "phrase": "out of the blue",
+      "translation": "внезапно, как гром среди ясного неба",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 183
+    },
+    {
+      "phrase": "pull yourself together",
+      "translation": "взять себя в руки",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 184
+    },
+    {
+      "phrase": "rain cats and dogs",
+      "translation": "лить как из ведра",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 185
+    },
+    {
+      "phrase": "see eye to eye",
+      "translation": "сходиться во взглядах, находить общий язык",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 186
+    },
+    {
+      "phrase": "sit on the fence",
+      "translation": "занимать выжидательную позицию",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 187
+    },
+    {
+      "phrase": "take it easy",
+      "translation": "не принимать близко к сердцу, расслабиться",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 188
+    },
+    {
+      "phrase": "the last straw",
+      "translation": "последняя капля",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 189
+    },
+    {
+      "phrase": "throw in the towel",
+      "translation": "сдаться, признать поражение",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 190
+    },
+    {
+      "phrase": "time flies",
+      "translation": "время летит",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 191
+    },
+    {
+      "phrase": "under the table",
+      "translation": "неофициально, втайне, из-под полы",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 192
+    },
+    {
+      "phrase": "up in the air",
+      "translation": "нерешённый, под вопросом",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 193
+    },
+    {
+      "phrase": "when pigs fly",
+      "translation": "когда рак на горе свистнет",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 194
+    },
+    {
+      "phrase": "a piece of the pie",
+      "translation": "доля, часть прибыли",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 195
+    },
+    {
+      "phrase": "back to square one",
+      "translation": "вернуться к исходной точке",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 196
+    },
+    {
+      "phrase": "call it a day",
+      "translation": "закончить на сегодня, закруглиться",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 197
+    },
+    {
+      "phrase": "cut corners",
+      "translation": "срезать углы, делать на скорую руку",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 198
+    },
+    {
+      "phrase": "get cold feet",
+      "translation": "струсить, занервничать в последний момент",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 199
+    },
+    {
+      "phrase": "give someone the benefit of the doubt",
+      "translation": "поверить на слово, истолковать в пользу кого-то",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 200
+    },
+    {
+      "phrase": "go the extra mile",
+      "translation": "приложить дополнительные усилия",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 201
+    },
+    {
+      "phrase": "in the same boat",
+      "translation": "в одинаковом положении",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 202
+    },
+    {
+      "phrase": "it's not rocket science",
+      "translation": "это не бином Ньютона, ничего сложного",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 203
+    },
+    {
+      "phrase": "keep your fingers crossed",
+      "translation": "держать кулачки, надеяться на удачу",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 204
+    },
+    {
+      "phrase": "lose your touch",
+      "translation": "потерять хватку, утратить мастерство",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 205
+    },
+    {
+      "phrase": "make ends meet",
+      "translation": "сводить концы с концами",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 206
+    },
+    {
+      "phrase": "on cloud nine",
+      "translation": "на седьмом небе от счастья",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 207
+    },
+    {
+      "phrase": "play it by ear",
+      "translation": "действовать по обстоятельствам",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 208
+    },
+    {
+      "phrase": "the best of both worlds",
+      "translation": "лучшее из двух миров, и то и другое сразу",
+      "category": "Идиомы",
+      "level": "b2",
+      "id": 209
+    },
+    {
+      "phrase": "Goodbye!",
+      "translation": "До свидания!",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 210
+    },
+    {
+      "phrase": "See you tomorrow!",
+      "translation": "Увидимся завтра!",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 211
+    },
+    {
+      "phrase": "Good night!",
+      "translation": "Спокойной ночи!",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 212
+    },
+    {
+      "phrase": "Hello, my friend!",
+      "translation": "Привет, мой друг!",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 213
+    },
+    {
+      "phrase": "See you soon!",
+      "translation": "До скорого!",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 214
+    },
+    {
+      "phrase": "How are you today?",
+      "translation": "Как ты сегодня?",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 215
+    },
+    {
+      "phrase": "Welcome to our home!",
+      "translation": "Добро пожаловать в наш дом!",
+      "category": "Приветствия",
+      "level": "a1",
+      "id": 216
+    },
+    {
+      "phrase": "The menu, please.",
+      "translation": "Меню, пожалуйста.",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 217
+    },
+    {
+      "phrase": "I would like some water.",
+      "translation": "Я бы хотел воды.",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 218
+    },
+    {
+      "phrase": "A coffee, please.",
+      "translation": "Кофе, пожалуйста.",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 219
+    },
+    {
+      "phrase": "The bill, please.",
+      "translation": "Счёт, пожалуйста.",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 220
+    },
+    {
+      "phrase": "It is very tasty.",
+      "translation": "Это очень вкусно.",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 221
+    },
+    {
+      "phrase": "I am hungry.",
+      "translation": "Я голоден.",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 222
+    },
+    {
+      "phrase": "Do you have tea?",
+      "translation": "У вас есть чай?",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 223
+    },
+    {
+      "phrase": "One pizza, please.",
+      "translation": "Одну пиццу, пожалуйста.",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 224
+    },
+    {
+      "phrase": "Thank you, it was great.",
+      "translation": "Спасибо, было здорово.",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 225
+    },
+    {
+      "phrase": "I would like a salad.",
+      "translation": "Я бы хотел салат.",
+      "category": "Ресторан",
+      "level": "a1",
+      "id": 226
+    },
+    {
+      "phrase": "Where is the check-in?",
+      "translation": "Где регистрация?",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 227
+    },
+    {
+      "phrase": "My passport, please.",
+      "translation": "Мой паспорт, пожалуйста.",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 228
+    },
+    {
+      "phrase": "I have one bag.",
+      "translation": "У меня одна сумка.",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 229
+    },
+    {
+      "phrase": "Where is gate five?",
+      "translation": "Где пятый выход на посадку?",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 230
+    },
+    {
+      "phrase": "Is the flight on time?",
+      "translation": "Рейс по расписанию?",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 231
+    },
+    {
+      "phrase": "Where is the toilet?",
+      "translation": "Где туалет?",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 232
+    },
+    {
+      "phrase": "How much is a taxi?",
+      "translation": "Сколько стоит такси?",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 233
+    },
+    {
+      "phrase": "I am lost.",
+      "translation": "Я потерялся.",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 234
+    },
+    {
+      "phrase": "Can you help me?",
+      "translation": "Вы можете мне помочь?",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 235
+    },
+    {
+      "phrase": "Where is the exit?",
+      "translation": "Где выход?",
+      "category": "Аэропорт",
+      "level": "a1",
+      "id": 236
+    },
+    {
+      "phrase": "How much is it?",
+      "translation": "Сколько это стоит?",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 237
+    },
+    {
+      "phrase": "It is too expensive.",
+      "translation": "Это слишком дорого.",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 238
+    },
+    {
+      "phrase": "I would like this one.",
+      "translation": "Я бы хотел вот этот.",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 239
+    },
+    {
+      "phrase": "Do you have a bigger size?",
+      "translation": "У вас есть размер побольше?",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 240
+    },
+    {
+      "phrase": "Where is the supermarket?",
+      "translation": "Где супермаркет?",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 241
+    },
+    {
+      "phrase": "I need a bag.",
+      "translation": "Мне нужен пакет.",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 242
+    },
+    {
+      "phrase": "It is cheap.",
+      "translation": "Это дёшево.",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 243
+    },
+    {
+      "phrase": "I will take it.",
+      "translation": "Я возьму это.",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 244
+    },
+    {
+      "phrase": "Do you have milk?",
+      "translation": "У вас есть молоко?",
+      "category": "Покупки",
+      "level": "a1",
+      "id": 245
+    },
+    {
+      "phrase": "No problem!",
+      "translation": "Без проблем!",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 246
+    },
+    {
+      "phrase": "Never mind.",
+      "translation": "Неважно / ничего страшного.",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 247
+    },
+    {
+      "phrase": "Of course!",
+      "translation": "Конечно!",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 248
+    },
+    {
+      "phrase": "Why not?",
+      "translation": "Почему бы и нет?",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 249
+    },
+    {
+      "phrase": "Good luck!",
+      "translation": "Удачи!",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 250
+    },
+    {
+      "phrase": "Take care!",
+      "translation": "Береги себя!",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 251
+    },
+    {
+      "phrase": "Well done!",
+      "translation": "Молодец!",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 252
+    },
+    {
+      "phrase": "Come on!",
+      "translation": "Давай! / Ну же!",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 253
+    },
+    {
+      "phrase": "Just a moment.",
+      "translation": "Минутку.",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 254
+    },
+    {
+      "phrase": "It is up to you.",
+      "translation": "Тебе решать.",
+      "category": "Идиомы",
+      "level": "a1",
+      "id": 255
+    },
+    {
+      "phrase": "Nice weather today!",
+      "translation": "Хорошая сегодня погода!",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 256
+    },
+    {
+      "phrase": "It is very hot today.",
+      "translation": "Сегодня очень жарко.",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 257
+    },
+    {
+      "phrase": "Do you like football?",
+      "translation": "Ты любишь футбол?",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 258
+    },
+    {
+      "phrase": "I have a cat.",
+      "translation": "У меня есть кошка.",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 259
+    },
+    {
+      "phrase": "What is your name?",
+      "translation": "Как тебя зовут?",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 260
+    },
+    {
+      "phrase": "Where are you from?",
+      "translation": "Откуда ты?",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 261
+    },
+    {
+      "phrase": "I am from Russia.",
+      "translation": "Я из России.",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 262
+    },
+    {
+      "phrase": "Do you speak English?",
+      "translation": "Ты говоришь по-английски?",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 263
+    },
+    {
+      "phrase": "I like music.",
+      "translation": "Я люблю музыку.",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 264
+    },
+    {
+      "phrase": "Have a good weekend!",
+      "translation": "Хороших выходных!",
+      "category": "Small talk",
+      "level": "a1",
+      "id": 265
+    },
+    {
+      "phrase": "Nice to meet you.",
+      "translation": "Приятно познакомиться.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 266
+    },
+    {
+      "phrase": "My name is Anna.",
+      "translation": "Меня зовут Анна.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 267
+    },
+    {
+      "phrase": "I work in an office.",
+      "translation": "Я работаю в офисе.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 268
+    },
+    {
+      "phrase": "Let's start.",
+      "translation": "Давайте начнём.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 269
+    },
+    {
+      "phrase": "Yes, I agree.",
+      "translation": "Да, я согласен.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 270
+    },
+    {
+      "phrase": "I do not understand.",
+      "translation": "Я не понимаю.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 271
+    },
+    {
+      "phrase": "Can you repeat, please?",
+      "translation": "Повторите, пожалуйста.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 272
+    },
+    {
+      "phrase": "Thank you for your time.",
+      "translation": "Спасибо за ваше время.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 273
+    },
+    {
+      "phrase": "Here is my card.",
+      "translation": "Вот моя визитка.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 274
+    },
+    {
+      "phrase": "See you at the meeting.",
+      "translation": "Увидимся на встрече.",
+      "category": "Деловые переговоры",
+      "level": "a1",
+      "id": 275
+    },
+    {
+      "phrase": "It is a piece of cake.",
+      "translation": "Это проще простого.",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 276
+    },
+    {
+      "phrase": "Break a leg!",
+      "translation": "Ни пуха ни пера!",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 277
+    },
+    {
+      "phrase": "I am all ears.",
+      "translation": "Я весь внимание.",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 278
+    },
+    {
+      "phrase": "It is not my cup of tea.",
+      "translation": "Это не в моём вкусе.",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 279
+    },
+    {
+      "phrase": "Once in a blue moon.",
+      "translation": "Очень редко / раз в сто лет.",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 280
+    },
+    {
+      "phrase": "Let's call it a day.",
+      "translation": "На сегодня хватит.",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 281
+    },
+    {
+      "phrase": "I feel under the weather.",
+      "translation": "Я немного приболел.",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 282
+    },
+    {
+      "phrase": "Better late than never.",
+      "translation": "Лучше поздно, чем никогда.",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 283
+    },
+    {
+      "phrase": "Keep in touch!",
+      "translation": "Будем на связи!",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 284
+    },
+    {
+      "phrase": "It costs an arm and a leg.",
+      "translation": "Это стоит целое состояние.",
+      "category": "Идиомы",
+      "level": "a2",
+      "id": 285
+    },
+    {
+      "phrase": "Can I try it on?",
+      "translation": "Можно примерить?",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 286
+    },
+    {
+      "phrase": "Where is the fitting room?",
+      "translation": "Где примерочная?",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 287
+    },
+    {
+      "phrase": "Do you have this in blue?",
+      "translation": "У вас есть это в синем цвете?",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 288
+    },
+    {
+      "phrase": "Is there a discount?",
+      "translation": "Есть скидка?",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 289
+    },
+    {
+      "phrase": "I am just looking, thanks.",
+      "translation": "Я просто смотрю, спасибо.",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 290
+    },
+    {
+      "phrase": "Can I get a refund?",
+      "translation": "Можно вернуть деньги?",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 291
+    },
+    {
+      "phrase": "It does not fit me.",
+      "translation": "Мне это не подходит по размеру.",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 292
+    },
+    {
+      "phrase": "Do you take cash?",
+      "translation": "Вы принимаете наличные?",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 293
+    },
+    {
+      "phrase": "Could you wrap it as a gift?",
+      "translation": "Можете упаковать как подарок?",
+      "category": "Покупки",
+      "level": "a2",
+      "id": 294
+    },
+    {
+      "phrase": "What do you do at the weekend?",
+      "translation": "Что ты делаешь на выходных?",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 295
+    },
+    {
+      "phrase": "Did you watch the match yesterday?",
+      "translation": "Ты смотрел вчера матч?",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 296
+    },
+    {
+      "phrase": "How was your holiday?",
+      "translation": "Как прошёл отпуск?",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 297
+    },
+    {
+      "phrase": "It looks like rain.",
+      "translation": "Похоже на дождь.",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 298
+    },
+    {
+      "phrase": "Do you have any pets?",
+      "translation": "У тебя есть питомцы?",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 299
+    },
+    {
+      "phrase": "What kind of music do you like?",
+      "translation": "Какая музыка тебе нравится?",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 300
+    },
+    {
+      "phrase": "Have you been here before?",
+      "translation": "Ты здесь уже бывал?",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 301
+    },
+    {
+      "phrase": "The traffic was terrible today.",
+      "translation": "Сегодня были ужасные пробки.",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 302
+    },
+    {
+      "phrase": "What are your plans for summer?",
+      "translation": "Какие планы на лето?",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 303
+    },
+    {
+      "phrase": "That sounds fun!",
+      "translation": "Звучит весело!",
+      "category": "Small talk",
+      "level": "a2",
+      "id": 304
+    },
+    {
+      "phrase": "Could you speak more slowly?",
+      "translation": "Не могли бы вы говорить медленнее?",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 305
+    },
+    {
+      "phrase": "Let me check my calendar.",
+      "translation": "Позвольте проверить мой календарь.",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 306
+    },
+    {
+      "phrase": "Does Monday work for you?",
+      "translation": "Вам удобно в понедельник?",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 307
+    },
+    {
+      "phrase": "I will send you an email.",
+      "translation": "Я отправлю вам письмо.",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 308
+    },
+    {
+      "phrase": "What is the deadline?",
+      "translation": "Какой крайний срок?",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 309
+    },
+    {
+      "phrase": "Can we meet online?",
+      "translation": "Можем встретиться онлайн?",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 310
+    },
+    {
+      "phrase": "I am on a business trip.",
+      "translation": "Я в командировке.",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 311
+    },
+    {
+      "phrase": "Who is in charge here?",
+      "translation": "Кто здесь главный?",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 312
+    },
+    {
+      "phrase": "Let's take a short break.",
+      "translation": "Давайте сделаем короткий перерыв.",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 313
+    },
+    {
+      "phrase": "Could you write it down?",
+      "translation": "Не могли бы вы записать это?",
+      "category": "Деловые переговоры",
+      "level": "a2",
+      "id": 314
+    },
+    {
+      "phrase": "It is great to see you again.",
+      "translation": "Рад снова тебя видеть.",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 315
+    },
+    {
+      "phrase": "I have to run, see you!",
+      "translation": "Мне пора бежать, увидимся!",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 316
+    },
+    {
+      "phrase": "Let's catch up soon.",
+      "translation": "Давай скоро пересечёмся.",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 317
+    },
+    {
+      "phrase": "How is everything going?",
+      "translation": "Как вообще дела?",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 318
+    },
+    {
+      "phrase": "Give me a call when you are free.",
+      "translation": "Позвони, когда будешь свободен.",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 319
+    },
+    {
+      "phrase": "It was nice talking to you.",
+      "translation": "Было приятно поговорить.",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 320
+    },
+    {
+      "phrase": "How is your family doing?",
+      "translation": "Как поживает твоя семья?",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 321
+    },
+    {
+      "phrase": "It is good to have you back.",
+      "translation": "Хорошо, что ты вернулся.",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 322
+    },
+    {
+      "phrase": "Let's meet up this weekend.",
+      "translation": "Давай встретимся на этих выходных.",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 323
+    },
+    {
+      "phrase": "Take care and stay in touch.",
+      "translation": "Береги себя и оставайся на связи.",
+      "category": "Приветствия",
+      "level": "b1",
+      "id": 324
+    },
+    {
+      "phrase": "Could we see the wine list?",
+      "translation": "Можно посмотреть винную карту?",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 325
+    },
+    {
+      "phrase": "What do you recommend today?",
+      "translation": "Что вы сегодня порекомендуете?",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 326
+    },
+    {
+      "phrase": "I would like my steak medium rare.",
+      "translation": "Я бы хотел стейк средней прожарки.",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 327
+    },
+    {
+      "phrase": "Could we have some more bread?",
+      "translation": "Можно ещё хлеба?",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 328
+    },
+    {
+      "phrase": "Could we split the bill?",
+      "translation": "Можем разделить счёт?",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 329
+    },
+    {
+      "phrase": "Could we get a table by the window?",
+      "translation": "Можно столик у окна?",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 330
+    },
+    {
+      "phrase": "Everything was delicious, thank you.",
+      "translation": "Всё было очень вкусно, спасибо.",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 331
+    },
+    {
+      "phrase": "Could I have the soup of the day?",
+      "translation": "Можно суп дня?",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 332
+    },
+    {
+      "phrase": "Is there a set menu for lunch?",
+      "translation": "Есть комплексный обед?",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 333
+    },
+    {
+      "phrase": "Could you pack the leftovers to go?",
+      "translation": "Можете упаковать остатки с собой?",
+      "category": "Ресторан",
+      "level": "b1",
+      "id": 334
+    },
+    {
+      "phrase": "Is this bag within the weight limit?",
+      "translation": "Эта сумка проходит по весу?",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 335
+    },
+    {
+      "phrase": "Where can I collect my luggage?",
+      "translation": "Где можно забрать багаж?",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 336
+    },
+    {
+      "phrase": "My flight has been delayed.",
+      "translation": "Мой рейс задержали.",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 337
+    },
+    {
+      "phrase": "I missed my connecting flight.",
+      "translation": "Я опоздал на стыковочный рейс.",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 338
+    },
+    {
+      "phrase": "Could I have an aisle seat?",
+      "translation": "Можно место у прохода?",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 339
+    },
+    {
+      "phrase": "Do I need a visa for transit?",
+      "translation": "Нужна ли виза для транзита?",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 340
+    },
+    {
+      "phrase": "How long is the layover?",
+      "translation": "Сколько длится пересадка?",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 341
+    },
+    {
+      "phrase": "Is there free Wi-Fi at the gate?",
+      "translation": "У выхода есть бесплатный Wi-Fi?",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 342
+    },
+    {
+      "phrase": "Where is the baggage carousel?",
+      "translation": "Где багажная карусель?",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 343
+    },
+    {
+      "phrase": "Is my gate far from here?",
+      "translation": "Мой выход далеко отсюда?",
+      "category": "Аэропорт",
+      "level": "b1",
+      "id": 344
+    },
+    {
+      "phrase": "I am looking for a gift for my friend.",
+      "translation": "Я ищу подарок для друга.",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 345
+    },
+    {
+      "phrase": "Could you show me something cheaper?",
+      "translation": "Покажите что-нибудь подешевле.",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 346
+    },
+    {
+      "phrase": "What is the return policy?",
+      "translation": "Какие условия возврата?",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 347
+    },
+    {
+      "phrase": "Does this come with a warranty?",
+      "translation": "На это есть гарантия?",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 348
+    },
+    {
+      "phrase": "I would like to exchange this item.",
+      "translation": "Я бы хотел обменять этот товар.",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 349
+    },
+    {
+      "phrase": "Is this on sale?",
+      "translation": "Это продаётся со скидкой?",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 350
+    },
+    {
+      "phrase": "Could I have a receipt, please?",
+      "translation": "Можно чек, пожалуйста?",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 351
+    },
+    {
+      "phrase": "Do you deliver to my address?",
+      "translation": "Вы доставляете по моему адресу?",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 352
+    },
+    {
+      "phrase": "This one is good quality.",
+      "translation": "Этот товар хорошего качества.",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 353
+    },
+    {
+      "phrase": "I will think about it and come back.",
+      "translation": "Я подумаю и вернусь.",
+      "category": "Покупки",
+      "level": "b1",
+      "id": 354
+    },
+    {
+      "phrase": "Let's play it by ear.",
+      "translation": "Будем действовать по ситуации.",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 355
+    },
+    {
+      "phrase": "He is pulling my leg.",
+      "translation": "Он меня разыгрывает.",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 356
+    },
+    {
+      "phrase": "I am on cloud nine.",
+      "translation": "Я на седьмом небе от счастья.",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 357
+    },
+    {
+      "phrase": "It slipped my mind.",
+      "translation": "Это вылетело у меня из головы.",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 358
+    },
+    {
+      "phrase": "We see eye to eye.",
+      "translation": "Мы полностью согласны друг с другом.",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 359
+    },
+    {
+      "phrase": "Hang in there!",
+      "translation": "Держись!",
+      "category": "Идиомы",
+      "level": "b1",
+      "id": 360
+    },
+    {
+      "phrase": "How was your weekend?",
+      "translation": "Как прошли выходные?",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 361
+    },
+    {
+      "phrase": "Have you seen any good films lately?",
+      "translation": "Смотрел какие-нибудь хорошие фильмы недавно?",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 362
+    },
+    {
+      "phrase": "What do you usually do after work?",
+      "translation": "Что ты обычно делаешь после работы?",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 363
+    },
+    {
+      "phrase": "I heard you moved to a new flat.",
+      "translation": "Я слышал, ты переехал в новую квартиру.",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 364
+    },
+    {
+      "phrase": "The weather has been awful this week.",
+      "translation": "Погода на этой неделе была ужасная.",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 365
+    },
+    {
+      "phrase": "Do you follow any sports?",
+      "translation": "Ты следишь за каким-нибудь спортом?",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 366
+    },
+    {
+      "phrase": "How do you know the host?",
+      "translation": "Откуда ты знаешь хозяина вечеринки?",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 367
+    },
+    {
+      "phrase": "I am really into photography.",
+      "translation": "Я очень увлекаюсь фотографией.",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 368
+    },
+    {
+      "phrase": "Any plans for the holidays?",
+      "translation": "Есть планы на праздники?",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 369
+    },
+    {
+      "phrase": "It has been ages since we last met.",
+      "translation": "Целая вечность с нашей последней встречи.",
+      "category": "Small talk",
+      "level": "b1",
+      "id": 370
+    },
+    {
+      "phrase": "Could we go over the agenda first?",
+      "translation": "Можем сначала пройтись по повестке?",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 371
+    },
+    {
+      "phrase": "I see your point, but I disagree.",
+      "translation": "Понимаю вашу мысль, но не согласен.",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 372
+    },
+    {
+      "phrase": "Let's schedule a follow-up meeting.",
+      "translation": "Давайте назначим повторную встречу.",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 373
+    },
+    {
+      "phrase": "Could you clarify what you mean?",
+      "translation": "Не могли бы вы уточнить, что имеете в виду?",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 374
+    },
+    {
+      "phrase": "We need to discuss the budget.",
+      "translation": "Нам нужно обсудить бюджет.",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 375
+    },
+    {
+      "phrase": "I will get back to you by Friday.",
+      "translation": "Я дам ответ к пятнице.",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 376
+    },
+    {
+      "phrase": "That works for me.",
+      "translation": "Мне это подходит.",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 377
+    },
+    {
+      "phrase": "Could we postpone the call?",
+      "translation": "Можем перенести созвон?",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 378
+    },
+    {
+      "phrase": "Let me share my screen.",
+      "translation": "Позвольте поделиться экраном.",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 379
+    },
+    {
+      "phrase": "Thanks everyone for joining.",
+      "translation": "Спасибо всем, что присоединились.",
+      "category": "Деловые переговоры",
+      "level": "b1",
+      "id": 380
+    },
+    {
+      "phrase": "Fancy meeting you here!",
+      "translation": "Вот так встреча!",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 381
+    },
+    {
+      "phrase": "How are things coming along?",
+      "translation": "Как продвигаются дела?",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 382
+    },
+    {
+      "phrase": "It has been a while, hasn't it?",
+      "translation": "Давненько не виделись, правда?",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 383
+    },
+    {
+      "phrase": "Please give my regards to your wife.",
+      "translation": "Передавай привет супруге.",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 384
+    },
+    {
+      "phrase": "I really must be going now.",
+      "translation": "Мне правда пора идти.",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 385
+    },
+    {
+      "phrase": "Let's keep in touch, shall we?",
+      "translation": "Давай поддерживать связь, хорошо?",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 386
+    },
+    {
+      "phrase": "You haven't changed a bit!",
+      "translation": "Ты совсем не изменился!",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 387
+    },
+    {
+      "phrase": "I am delighted to finally meet you.",
+      "translation": "Я рад наконец познакомиться лично.",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 388
+    },
+    {
+      "phrase": "Do drop by if you are in the area.",
+      "translation": "Заходи, если будешь рядом.",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 389
+    },
+    {
+      "phrase": "It was a pleasure catching up.",
+      "translation": "Было приятно пообщаться.",
+      "category": "Приветствия",
+      "level": "b2",
+      "id": 390
+    },
+    {
+      "phrase": "Do you have any vegetarian options?",
+      "translation": "У вас есть вегетарианские блюда?",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 391
+    },
+    {
+      "phrase": "Could you tell me what is in this dish?",
+      "translation": "Не подскажете, что входит в это блюдо?",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 392
+    },
+    {
+      "phrase": "I would prefer something light.",
+      "translation": "Я бы предпочёл что-нибудь лёгкое.",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 393
+    },
+    {
+      "phrase": "Could we order a bottle of sparkling water?",
+      "translation": "Можно бутылку газированной воды?",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 394
+    },
+    {
+      "phrase": "The soup is a bit too salty for me.",
+      "translation": "Суп для меня солоноват.",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 395
+    },
+    {
+      "phrase": "Would it be possible to substitute the side dish?",
+      "translation": "Можно заменить гарнир?",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 396
+    },
+    {
+      "phrase": "Could we have the dessert menu, please?",
+      "translation": "Можно меню десертов?",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 397
+    },
+    {
+      "phrase": "I am afraid this is undercooked.",
+      "translation": "Боюсь, это недоготовлено.",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 398
+    },
+    {
+      "phrase": "Let's book a table for Friday evening.",
+      "translation": "Давай забронируем столик на вечер пятницы.",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 399
+    },
+    {
+      "phrase": "The atmosphere here is wonderful.",
+      "translation": "Здесь чудесная атмосфера.",
+      "category": "Ресторан",
+      "level": "b2",
+      "id": 400
+    },
+    {
+      "phrase": "Could you tell me if the flight is boarding?",
+      "translation": "Не подскажете, началась ли посадка на рейс?",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 401
+    },
+    {
+      "phrase": "I would like to upgrade to business class.",
+      "translation": "Я бы хотел повысить класс до бизнес-класса.",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 402
+    },
+    {
+      "phrase": "My luggage seems to be missing.",
+      "translation": "Мой багаж, кажется, потерялся.",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 403
+    },
+    {
+      "phrase": "Where do I file a lost baggage claim?",
+      "translation": "Где подать заявление о потере багажа?",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 404
+    },
+    {
+      "phrase": "Is there a lounge I can access?",
+      "translation": "Есть ли зал ожидания, куда я могу пройти?",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 405
+    },
+    {
+      "phrase": "Could I get a seat with extra legroom?",
+      "translation": "Можно место с большим пространством для ног?",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 406
+    },
+    {
+      "phrase": "How do I get to the transfer desk?",
+      "translation": "Как пройти к стойке трансфера?",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 407
+    },
+    {
+      "phrase": "The departure board shows a gate change.",
+      "translation": "На табло вылетов сменился выход.",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 408
+    },
+    {
+      "phrase": "Do I have to recheck my bags here?",
+      "translation": "Мне нужно заново сдавать багаж здесь?",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 409
+    },
+    {
+      "phrase": "Could you help me with the customs form?",
+      "translation": "Помогите заполнить таможенную декларацию.",
+      "category": "Аэропорт",
+      "level": "b2",
+      "id": 410
+    },
+    {
+      "phrase": "I would like to compare a few models first.",
+      "translation": "Я бы хотел сначала сравнить несколько моделей.",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 411
+    },
+    {
+      "phrase": "Does the price include delivery?",
+      "translation": "Цена включает доставку?",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 412
+    },
+    {
+      "phrase": "Could you hold this item for me until tomorrow?",
+      "translation": "Можете отложить этот товар до завтра?",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 413
+    },
+    {
+      "phrase": "I noticed a scratch on the surface.",
+      "translation": "Я заметил царапину на поверхности.",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 414
+    },
+    {
+      "phrase": "Is there a loyalty programme?",
+      "translation": "У вас есть программа лояльности?",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 415
+    },
+    {
+      "phrase": "Could I speak to the manager, please?",
+      "translation": "Можно поговорить с менеджером?",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 416
+    },
+    {
+      "phrase": "The item arrived damaged.",
+      "translation": "Товар пришёл повреждённым.",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 417
+    },
+    {
+      "phrase": "Do you price-match other stores?",
+      "translation": "Вы делаете скидку под цену конкурентов?",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 418
+    },
+    {
+      "phrase": "I would like to cancel my order.",
+      "translation": "Я бы хотел отменить заказ.",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 419
+    },
+    {
+      "phrase": "Could you recommend something within my budget?",
+      "translation": "Порекомендуете что-то в рамках моего бюджета?",
+      "category": "Покупки",
+      "level": "b2",
+      "id": 420
+    },
+    {
+      "phrase": "How is the new project going?",
+      "translation": "Как продвигается новый проект?",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 421
+    },
+    {
+      "phrase": "Did you manage to get away this summer?",
+      "translation": "Удалось выбраться куда-нибудь этим летом?",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 422
+    },
+    {
+      "phrase": "I have been meaning to try that café.",
+      "translation": "Я всё собирался попробовать то кафе.",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 423
+    },
+    {
+      "phrase": "What a coincidence running into you!",
+      "translation": "Какое совпадение — встретить тебя!",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 424
+    },
+    {
+      "phrase": "The city has changed so much lately.",
+      "translation": "Город так сильно изменился в последнее время.",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 425
+    },
+    {
+      "phrase": "Have you picked up any new hobbies?",
+      "translation": "Завёл какие-нибудь новые увлечения?",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 426
+    },
+    {
+      "phrase": "I hear you are quite the cook.",
+      "translation": "Я слышал, ты отлично готовишь.",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 427
+    },
+    {
+      "phrase": "It is freezing out there, isn't it?",
+      "translation": "На улице мороз, правда?",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 428
+    },
+    {
+      "phrase": "How do you unwind after a busy week?",
+      "translation": "Как ты расслабляешься после напряжённой недели?",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 429
+    },
+    {
+      "phrase": "Time flies, doesn't it?",
+      "translation": "Время летит, не правда ли?",
+      "category": "Small talk",
+      "level": "b2",
+      "id": 430
+    },
+    {
+      "phrase": "Let's get down to business.",
+      "translation": "Давайте перейдём к делу.",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 431
+    },
+    {
+      "phrase": "Could you walk me through the proposal?",
+      "translation": "Не могли бы вы провести меня по предложению?",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 432
+    },
+    {
+      "phrase": "We might be able to meet you halfway.",
+      "translation": "Возможно, мы сможем пойти вам навстречу.",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 433
+    },
+    {
+      "phrase": "I am afraid that is beyond our budget.",
+      "translation": "Боюсь, это выходит за рамки нашего бюджета.",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 434
+    },
+    {
+      "phrase": "Could we revisit the terms next quarter?",
+      "translation": "Можем вернуться к условиям в следующем квартале?",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 435
+    },
+    {
+      "phrase": "Let's put a pin in that for now.",
+      "translation": "Давайте пока отложим этот вопрос.",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 436
+    },
+    {
+      "phrase": "I will circulate the minutes afterwards.",
+      "translation": "Я разошлю протокол после встречи.",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 437
+    },
+    {
+      "phrase": "We are on the same page.",
+      "translation": "Мы одинаково это видим.",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 438
+    },
+    {
+      "phrase": "Could you elaborate on the risks?",
+      "translation": "Не могли бы вы подробнее рассказать о рисках?",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 439
+    },
+    {
+      "phrase": "Let's touch base early next week.",
+      "translation": "Давайте свяжемся в начале следующей недели.",
+      "category": "Деловые переговоры",
+      "level": "b2",
+      "id": 440
+    },
+    {
+      "phrase": "What have you been up to lately?",
+      "translation": "Чем ты занимался в последнее время?",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 441
+    },
+    {
+      "phrase": "It is been far too long.",
+      "translation": "Прошло слишком много времени.",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 442
+    },
+    {
+      "phrase": "I can't believe how time flies.",
+      "translation": "Поверить не могу, как летит время.",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 443
+    },
+    {
+      "phrase": "Do send my love to the kids.",
+      "translation": "Передавай привет детям.",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 444
+    },
+    {
+      "phrase": "I must dash, I am running late.",
+      "translation": "Мне пора бежать, я опаздываю.",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 445
+    },
+    {
+      "phrase": "Let's not leave it so long next time.",
+      "translation": "Давай в следующий раз не будем так надолго пропадать.",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 446
+    },
+    {
+      "phrase": "You are looking well!",
+      "translation": "Ты отлично выглядишь!",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 447
+    },
+    {
+      "phrase": "It is a real pleasure to make your acquaintance.",
+      "translation": "Искренне рад познакомиться с вами.",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 448
+    },
+    {
+      "phrase": "Feel free to reach out any time.",
+      "translation": "Обращайся в любое время.",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 449
+    },
+    {
+      "phrase": "I am glad we finally crossed paths.",
+      "translation": "Рад, что мы наконец пересеклись.",
+      "category": "Приветствия",
+      "level": "c1",
+      "id": 450
+    },
+    {
+      "phrase": "Could you talk me through the tasting menu?",
+      "translation": "Не расскажете подробнее о дегустационном меню?",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 451
+    },
+    {
+      "phrase": "What would you pair with the duck?",
+      "translation": "Что бы вы посоветовали к утке?",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 452
+    },
+    {
+      "phrase": "I would like my fish grilled, not fried.",
+      "translation": "Я бы хотел рыбу на гриле, а не жареную.",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 453
+    },
+    {
+      "phrase": "Could we have the sauce on the side?",
+      "translation": "Можно соус отдельно?",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 454
+    },
+    {
+      "phrase": "This is easily the best meal I have had in ages.",
+      "translation": "Это, безусловно, лучшая еда за долгое время.",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 455
+    },
+    {
+      "phrase": "Would it be possible to accommodate a nut allergy?",
+      "translation": "Можете учесть аллергию на орехи?",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 456
+    },
+    {
+      "phrase": "We are in a bit of a rush, could you speed things up?",
+      "translation": "Мы немного торопимся, можете ускорить подачу?",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 457
+    },
+    {
+      "phrase": "I am afraid the meat is rather tough.",
+      "translation": "Боюсь, мясо довольно жёсткое.",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 458
+    },
+    {
+      "phrase": "Could we move to a quieter table?",
+      "translation": "Можем пересесть за столик потише?",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 459
+    },
+    {
+      "phrase": "Compliments to the chef, everything was superb.",
+      "translation": "Передайте комплименты шефу, всё было превосходно.",
+      "category": "Ресторан",
+      "level": "c1",
+      "id": 460
+    },
+    {
+      "phrase": "Could you confirm whether my connection is protected?",
+      "translation": "Не подтвердите, что моя пересадка гарантирована авиакомпанией?",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 461
+    },
+    {
+      "phrase": "I would like to request an emergency exit row.",
+      "translation": "Я бы хотел место у аварийного выхода.",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 462
+    },
+    {
+      "phrase": "My baggage has been mishandled, where do I report it?",
+      "translation": "Мой багаж повредили при перевозке, где заявить об этом?",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 463
+    },
+    {
+      "phrase": "Is the lounge accessible with my fare class?",
+      "translation": "Доступен ли зал ожидания с моим тарифом?",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 464
+    },
+    {
+      "phrase": "Could you put me on the standby list for the earlier flight?",
+      "translation": "Можете включить меня в лист ожидания на более ранний рейс?",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 465
+    },
+    {
+      "phrase": "The flight was overbooked and I was bumped.",
+      "translation": "Рейс был перепродан, и меня сняли с него.",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 466
+    },
+    {
+      "phrase": "Where do I clear immigration for connecting passengers?",
+      "translation": "Где проходить паспортный контроль для трансферных пассажиров?",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 467
+    },
+    {
+      "phrase": "Am I entitled to compensation for the delay?",
+      "translation": "Имею ли я право на компенсацию за задержку?",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 468
+    },
+    {
+      "phrase": "Could you tag my bag all the way through?",
+      "translation": "Можете оформить багаж до конечного пункта?",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 469
+    },
+    {
+      "phrase": "I seem to have been selected for additional screening.",
+      "translation": "Кажется, меня выбрали на дополнительный досмотр.",
+      "category": "Аэропорт",
+      "level": "c1",
+      "id": 470
+    },
+    {
+      "phrase": "I would like to dispute a charge on my statement.",
+      "translation": "Я бы хотел оспорить списание в выписке.",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 471
+    },
+    {
+      "phrase": "Could you itemize the receipt for me?",
+      "translation": "Не могли бы вы расписать чек по позициям?",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 472
+    },
+    {
+      "phrase": "The product failed to live up to the description.",
+      "translation": "Товар не соответствовал описанию.",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 473
+    },
+    {
+      "phrase": "Is the warranty transferable if I resell it?",
+      "translation": "Переходит ли гарантия при перепродаже?",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 474
+    },
+    {
+      "phrase": "I would prefer to pay in instalments.",
+      "translation": "Я бы предпочёл платить в рассрочку.",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 475
+    },
+    {
+      "phrase": "Could you throw in free shipping?",
+      "translation": "Можете добавить бесплатную доставку?",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 476
+    },
+    {
+      "phrase": "This model has been discontinued, hasn't it?",
+      "translation": "Эта модель снята с производства, не так ли?",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 477
+    },
+    {
+      "phrase": "I am entitled to a full refund under consumer law.",
+      "translation": "По закону о защите прав потребителей мне положен полный возврат.",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 478
+    },
+    {
+      "phrase": "Do you offer a trade-in on old devices?",
+      "translation": "Вы принимаете старые устройства в зачёт?",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 479
+    },
+    {
+      "phrase": "Could I reserve it pending a price drop?",
+      "translation": "Можно зарезервировать товар в ожидании снижения цены?",
+      "category": "Покупки",
+      "level": "c1",
+      "id": 480
+    },
+    {
+      "phrase": "Let's not beat around the bush.",
+      "translation": "Давай не будем ходить вокруг да около.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 481
+    },
+    {
+      "phrase": "He let the cat out of the bag.",
+      "translation": "Он проболтался / выдал секрет.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 482
+    },
+    {
+      "phrase": "We will cross that bridge when we come to it.",
+      "translation": "Будем решать проблемы по мере их поступления.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 483
+    },
+    {
+      "phrase": "She is sitting on the fence.",
+      "translation": "Она занимает выжидательную позицию.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 484
+    },
+    {
+      "phrase": "It is a blessing in disguise.",
+      "translation": "Нет худа без добра.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 485
+    },
+    {
+      "phrase": "I am burning the midnight oil tonight.",
+      "translation": "Сегодня я работаю допоздна.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 486
+    },
+    {
+      "phrase": "That is the last straw.",
+      "translation": "Это последняя капля.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 487
+    },
+    {
+      "phrase": "He threw in the towel.",
+      "translation": "Он сдался / признал поражение.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 488
+    },
+    {
+      "phrase": "Let's get the ball rolling.",
+      "translation": "Давайте запустим процесс.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 489
+    },
+    {
+      "phrase": "You hit the nail on the head.",
+      "translation": "Ты попал в самую точку.",
+      "category": "Идиомы",
+      "level": "c1",
+      "id": 490
+    },
+    {
+      "phrase": "How are you settling into the new role?",
+      "translation": "Как осваиваешься в новой должности?",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 491
+    },
+    {
+      "phrase": "Did you catch that series everyone is raving about?",
+      "translation": "Смотрел тот сериал, о котором все в восторге?",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 492
+    },
+    {
+      "phrase": "I have been snowed under with work lately.",
+      "translation": "Я в последнее время завален работой.",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 493
+    },
+    {
+      "phrase": "What is your take on the match last night?",
+      "translation": "Что думаешь о вчерашнем матче?",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 494
+    },
+    {
+      "phrase": "It is pouring down, typical British weather.",
+      "translation": "Льёт как из ведра, типичная британская погода.",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 495
+    },
+    {
+      "phrase": "Have you got anything lined up for the bank holiday?",
+      "translation": "Есть планы на длинные выходные?",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 496
+    },
+    {
+      "phrase": "I gather you are quite the traveller.",
+      "translation": "Я наслышан, что ты большой путешественник.",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 497
+    },
+    {
+      "phrase": "The neighbourhood has really come up in the world.",
+      "translation": "Район заметно похорошел.",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 498
+    },
+    {
+      "phrase": "How do you juggle work and family?",
+      "translation": "Как ты совмещаешь работу и семью?",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 499
+    },
+    {
+      "phrase": "Small world, isn't it?",
+      "translation": "Мир тесен, не правда ли?",
+      "category": "Small talk",
+      "level": "c1",
+      "id": 500
+    },
+    {
+      "phrase": "Let's align on the key deliverables first.",
+      "translation": "Давайте сначала согласуем ключевые результаты.",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 501
+    },
+    {
+      "phrase": "I take your point, however the figures suggest otherwise.",
+      "translation": "Понимаю ваш аргумент, однако цифры говорят об обратном.",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 502
+    },
+    {
+      "phrase": "We would need some flexibility on the timeline.",
+      "translation": "Нам потребуется некоторая гибкость по срокам.",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 503
+    },
+    {
+      "phrase": "Could we explore a phased approach?",
+      "translation": "Можем рассмотреть поэтапный подход?",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 504
+    },
+    {
+      "phrase": "That is a deal-breaker for us, I am afraid.",
+      "translation": "Боюсь, для нас это неприемлемое условие.",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 505
+    },
+    {
+      "phrase": "Let's park the pricing discussion until legal reviews it.",
+      "translation": "Отложим обсуждение цены до проверки юристами.",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 506
+    },
+    {
+      "phrase": "I will loop in the relevant stakeholders.",
+      "translation": "Я подключу заинтересованных участников.",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 507
+    },
+    {
+      "phrase": "We are broadly in agreement, bar a few details.",
+      "translation": "В целом мы согласны, за исключением нескольких деталей.",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 508
+    },
+    {
+      "phrase": "Could you substantiate those projections?",
+      "translation": "Не могли бы вы обосновать эти прогнозы?",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 509
+    },
+    {
+      "phrase": "Let's formalise this in a memorandum.",
+      "translation": "Давайте оформим это меморандумом.",
+      "category": "Деловые переговоры",
+      "level": "c1",
+      "id": 510
+    },
+    {
+      "phrase": "Well, if it isn't my old partner in crime!",
+      "translation": "Ба, кого я вижу — мой старый сообщник!",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 511
+    },
+    {
+      "phrase": "How has life been treating you?",
+      "translation": "Как к тебе относится жизнь?",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 512
+    },
+    {
+      "phrase": "It seems an eternity since our last rendezvous.",
+      "translation": "Кажется, прошла вечность с нашей последней встречи.",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 513
+    },
+    {
+      "phrase": "Convey my warmest regards to your better half.",
+      "translation": "Передавай сердечный привет своей второй половинке.",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 514
+    },
+    {
+      "phrase": "I really ought to be making tracks.",
+      "translation": "Мне действительно пора отправляться.",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 515
+    },
+    {
+      "phrase": "Let's remedy this long silence soon.",
+      "translation": "Давай скоро исправим это долгое молчание.",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 516
+    },
+    {
+      "phrase": "You haven't aged a day, I swear.",
+      "translation": "Клянусь, ты ни на день не постарел.",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 517
+    },
+    {
+      "phrase": "It is an honour to finally put a face to the name.",
+      "translation": "Для меня честь наконец связать имя с лицом.",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 518
+    },
+    {
+      "phrase": "My door is always open should you need anything.",
+      "translation": "Моя дверь всегда открыта, если что-то понадобится.",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 519
+    },
+    {
+      "phrase": "Fate has a funny way of bringing us together.",
+      "translation": "Судьба забавно нас сводит.",
+      "category": "Приветствия",
+      "level": "c2",
+      "id": 520
+    },
+    {
+      "phrase": "Could you elucidate the provenance of the ingredients?",
+      "translation": "Не могли бы вы рассказать о происхождении ингредиентов?",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 521
+    },
+    {
+      "phrase": "Which vintage would complement the game?",
+      "translation": "Какой винтаж дополнит дичь?",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 522
+    },
+    {
+      "phrase": "I would appreciate the fish being poached rather than seared.",
+      "translation": "Я бы предпочёл рыбу припущенной, а не обжаренной.",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 523
+    },
+    {
+      "phrase": "Might we prevail upon you to adjust the seasoning?",
+      "translation": "Не могли бы вы скорректировать приправы?",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 524
+    },
+    {
+      "phrase": "The degustation was nothing short of exquisite.",
+      "translation": "Дегустационный ужин был не иначе как изысканным.",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 525
+    },
+    {
+      "phrase": "Could the kitchen accommodate a severe shellfish intolerance?",
+      "translation": "Может ли кухня учесть сильную непереносимость моллюсков?",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 526
+    },
+    {
+      "phrase": "We are somewhat pressed for time this evening.",
+      "translation": "Мы сегодня несколько ограничены во времени.",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 527
+    },
+    {
+      "phrase": "I regret to say the dish fell short of expectations.",
+      "translation": "С сожалением отмечу, что блюдо не оправдало ожиданий.",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 528
+    },
+    {
+      "phrase": "Would a more secluded alcove be available?",
+      "translation": "Найдётся ли более уединённая ниша?",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 529
+    },
+    {
+      "phrase": "Pray extend my compliments to the culinary team.",
+      "translation": "Прошу передать мои комплименты кулинарной команде.",
+      "category": "Ресторан",
+      "level": "c2",
+      "id": 530
+    },
+    {
+      "phrase": "Would you be so kind as to verify the interline agreement?",
+      "translation": "Не будете ли вы так добры проверить соглашение между авиакомпаниями?",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 531
+    },
+    {
+      "phrase": "I wish to lodge a formal complaint regarding the mishandling.",
+      "translation": "Я хочу подать официальную жалобу на ненадлежащую обработку багажа.",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 532
+    },
+    {
+      "phrase": "Might I be granted access to the first-class sanctuary?",
+      "translation": "Могу ли я получить доступ в зал первого класса?",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 533
+    },
+    {
+      "phrase": "The itinerary was altered without prior notification.",
+      "translation": "Маршрут изменили без предварительного уведомления.",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 534
+    },
+    {
+      "phrase": "Could you expedite the rebooking on the next available service?",
+      "translation": "Не могли бы вы ускорить перебронирование на ближайший рейс?",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 535
+    },
+    {
+      "phrase": "I was involuntarily denied boarding due to overcapacity.",
+      "translation": "Меня принудительно сняли с рейса из-за переполнения.",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 536
+    },
+    {
+      "phrase": "Where ought I to proceed for transit formalities?",
+      "translation": "Куда мне пройти для транзитных формальностей?",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 537
+    },
+    {
+      "phrase": "Am I eligible for redress under the applicable regulation?",
+      "translation": "Имею ли я право на возмещение по применимому регламенту?",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 538
+    },
+    {
+      "phrase": "Kindly ensure the baggage is checked through to the final leg.",
+      "translation": "Пожалуйста, убедитесь, что багаж оформлен до последнего сегмента.",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 539
+    },
+    {
+      "phrase": "I appear to have been singled out for enhanced scrutiny.",
+      "translation": "По-видимому, меня выделили для усиленного досмотра.",
+      "category": "Аэропорт",
+      "level": "c2",
+      "id": 540
+    },
+    {
+      "phrase": "I intend to contest the transaction as unauthorised.",
+      "translation": "Я намерен оспорить транзакцию как несанкционированную.",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 541
+    },
+    {
+      "phrase": "Would you furnish an itemised breakdown of the charges?",
+      "translation": "Не предоставите ли вы постатейную расшифровку начислений?",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 542
+    },
+    {
+      "phrase": "The merchandise materially deviated from its portrayal.",
+      "translation": "Товар существенно расходился с его описанием.",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 543
+    },
+    {
+      "phrase": "Does the guarantee extend to subsequent ownership?",
+      "translation": "Распространяется ли гарантия на последующих владельцев?",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 544
+    },
+    {
+      "phrase": "I would favour a staggered payment arrangement.",
+      "translation": "Я бы предпочёл график платежей с рассрочкой.",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 545
+    },
+    {
+      "phrase": "Might you waive the carriage fee as a goodwill gesture?",
+      "translation": "Не могли бы вы отменить плату за доставку в знак доброй воли?",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 546
+    },
+    {
+      "phrase": "This line has been rendered obsolete, has it not?",
+      "translation": "Эта линейка устарела, не так ли?",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 547
+    },
+    {
+      "phrase": "Statutory provisions entitle me to restitution in full.",
+      "translation": "Закон даёт мне право на полное возмещение.",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 548
+    },
+    {
+      "phrase": "Is a part-exchange scheme available for legacy hardware?",
+      "translation": "Доступна ли схема обмена старого оборудования?",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 549
+    },
+    {
+      "phrase": "Could you earmark the item pending a markdown?",
+      "translation": "Не могли бы вы зарезервировать товар до уценки?",
+      "category": "Покупки",
+      "level": "c2",
+      "id": 550
+    },
+    {
+      "phrase": "Let's not prevaricate any longer.",
+      "translation": "Давайте больше не будем уклоняться от сути.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 551
+    },
+    {
+      "phrase": "He inadvertently spilled the beans.",
+      "translation": "Он нечаянно разболтал секрет.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 552
+    },
+    {
+      "phrase": "We shall tackle that hurdle in due course.",
+      "translation": "Мы преодолеем это препятствие в своё время.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 553
+    },
+    {
+      "phrase": "She is hedging her bets rather than committing.",
+      "translation": "Она страхуется, а не принимает решение.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 554
+    },
+    {
+      "phrase": "Every cloud has a silver lining, they say.",
+      "translation": "Говорят, нет худа без добра.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 555
+    },
+    {
+      "phrase": "I have been burning the candle at both ends.",
+      "translation": "Я работаю на износ, без отдыха.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 556
+    },
+    {
+      "phrase": "That was the straw that broke the camel's back.",
+      "translation": "Это стала последняя капля, переполнившая чашу.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 557
+    },
+    {
+      "phrase": "He capitulated after a protracted struggle.",
+      "translation": "Он сдался после долгой борьбы.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 558
+    },
+    {
+      "phrase": "Let's set the wheels in motion forthwith.",
+      "translation": "Давайте немедленно запустим процесс.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 559
+    },
+    {
+      "phrase": "Your assessment was spot on, if I may say so.",
+      "translation": "Ваша оценка была абсолютно точной, смею заметить.",
+      "category": "Идиомы",
+      "level": "c2",
+      "id": 560
+    },
+    {
+      "phrase": "How are you acclimatising to the new posting?",
+      "translation": "Как акклиматизируешься на новом назначении?",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 561
+    },
+    {
+      "phrase": "Have you sampled that serial everyone is extolling?",
+      "translation": "Пробовал тот сериал, который все превозносят?",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 562
+    },
+    {
+      "phrase": "I have been inundated with obligations of late.",
+      "translation": "В последнее время я перегружен обязательствами.",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 563
+    },
+    {
+      "phrase": "What is your verdict on yesterday's fixture?",
+      "translation": "Каков твой вердикт по вчерашнему матчу?",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 564
+    },
+    {
+      "phrase": "It is teeming down, quintessential British weather.",
+      "translation": "Льёт как из ведра, квинтэссенция британской погоды.",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 565
+    },
+    {
+      "phrase": "Have you anything pencilled in for the long weekend?",
+      "translation": "Есть ли наброски планов на длинные выходные?",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 566
+    },
+    {
+      "phrase": "I understand you are something of a globetrotter.",
+      "translation": "Я наслышан, что ты изрядный путешественник.",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 567
+    },
+    {
+      "phrase": "The district has undergone quite the renaissance.",
+      "translation": "Район переживает настоящее возрождение.",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 568
+    },
+    {
+      "phrase": "How do you reconcile professional and domestic demands?",
+      "translation": "Как ты миришь профессиональные и домашние требования?",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 569
+    },
+    {
+      "phrase": "It is a small world after all, would you not agree?",
+      "translation": "В конце концов, мир тесен, не согласны ли вы?",
+      "category": "Small talk",
+      "level": "c2",
+      "id": 570
+    },
+    {
+      "phrase": "Let us first converge on the principal deliverables.",
+      "translation": "Давайте сперва сойдёмся по ключевым результатам.",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 571
+    },
+    {
+      "phrase": "I acknowledge your premise, yet the data intimates otherwise.",
+      "translation": "Признаю вашу предпосылку, однако данные намекают на обратное.",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 572
+    },
+    {
+      "phrase": "We would require a degree of latitude on the schedule.",
+      "translation": "Нам потребуется определённая свобода в графике.",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 573
+    },
+    {
+      "phrase": "Might we entertain an incremental methodology?",
+      "translation": "Можем ли мы рассмотреть инкрементальную методологию?",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 574
+    },
+    {
+      "phrase": "That stipulation is, regrettably, non-negotiable for us.",
+      "translation": "Это условие, к сожалению, для нас не подлежит обсуждению.",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 575
+    },
+    {
+      "phrase": "Let us defer the remuneration dialogue pending counsel's review.",
+      "translation": "Отложим диалог о вознаграждении до проверки юристами.",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 576
+    },
+    {
+      "phrase": "I shall enlist the pertinent stakeholders forthwith.",
+      "translation": "Я незамедлительно привлеку соответствующих участников.",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 577
+    },
+    {
+      "phrase": "We are in substantial accord, save for sundry particulars.",
+      "translation": "Мы в существенном согласии, за исключением отдельных деталей.",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 578
+    },
+    {
+      "phrase": "Could you corroborate those forecasts with evidence?",
+      "translation": "Не могли бы вы подкрепить эти прогнозы доказательствами?",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 579
+    },
+    {
+      "phrase": "Let us codify this understanding in a memorandum.",
+      "translation": "Давайте закрепим эту договорённость меморандумом.",
+      "category": "Деловые переговоры",
+      "level": "c2",
+      "id": 580
+    }
+  ]
+}

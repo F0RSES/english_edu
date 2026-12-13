@@ -55,6 +55,11 @@ final class DriftPhraseRepository implements PhraseRepository {
     });
   }
 
+  @override
+  Future<void> clear() async {
+    await _db.delete(_db.phrases).go();
+  }
+
   Phrase _toDomain(PhraseRow row) => Phrase(
     id: row.id,
     phrase: row.phrase,

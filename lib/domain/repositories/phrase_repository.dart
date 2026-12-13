@@ -2,8 +2,8 @@ import 'package:english_edu/domain/entities/phrase.dart';
 
 /// Справочник фраз (ADR-038).
 ///
-/// Только чтение: контент приходит из ассетов, пользователь его не правит —
-/// поэтому ни `save`, ни `delete` в контракте нет.
+/// Пользователь контент не правит; запись — только загрузка seed.
+/// [clear] нужен для обновления seed-контента при смене версии (Phase 65b).
 abstract interface class PhraseRepository {
   /// Все фразы в порядке `id`.
   Future<List<Phrase>> getAll();
@@ -16,4 +16,7 @@ abstract interface class PhraseRepository {
 
   /// Атомарно вставляет фразы (загрузка seed).
   Future<void> insertMany(Iterable<Phrase> phrases);
+
+  /// Удаляет все фразы (перезапись seed при смене версии, Phase 65b).
+  Future<void> clear();
 }

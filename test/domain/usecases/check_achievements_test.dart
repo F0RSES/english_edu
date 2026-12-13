@@ -515,12 +515,19 @@ void main() {
   test('should_unlock_full_set', () async {
     final repo = FakeAchievementRepository();
     final inventory = FakeInventoryRepository(
-      purchased: ['frame_gold', 'theme_ocean', 'font_serif', 'text_teal'],
+      purchased: [
+        'frame_gold',
+        'theme_ocean',
+        'font_serif',
+        'text_teal',
+        'voice_standard',
+      ],
       equipped: {
         ShopItemType.avatarFrame: 'frame_gold',
         ShopItemType.appTheme: 'theme_ocean',
         ShopItemType.font: 'font_serif',
         ShopItemType.textColor: 'text_teal',
+        ShopItemType.ttsVoice: 'voice_standard',
       },
     );
 

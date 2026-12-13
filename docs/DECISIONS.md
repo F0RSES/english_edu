@@ -1129,6 +1129,23 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** код-блоки шириной 100% переносятся по словам; inline-код и остальные элементы не затронуты. Тесты: длинное предложение (300+ символов) без горизонтального скролла внутри AssistantMarkdown и без overflow; softWrap true и ширина 100%.
 - **Open questions:** нет.
 
+### ADR-063: TTS voices shop and return to flutter_tts
+- **Status:** Proposed
+- **Date:** 2026-12-13
+- **Context:** Владелец хочет менять голос озвучки в «Аудио-диктанте» и «Аудио-предложениях» и покупать голоса в магазине (Phase 65d). `stts` (ADR-018) не управляет высотой голоса (pitch) и не отдаёт список системных голосов; `flutter_tts` даёт `setPitch`/`getVoices`. Актуальная версия flutter_tts — 4.2.5 (проверено по pub.dev API), та же, что ADR-018 отклонил из-за KGP-предупреждения.
+- **Decision:**
+  - Зависимость: `flutter_tts ^4.2.5` вместо `stts` (решение владельца; stts удалён — после переключения потребителей нет).
+  - Интерфейс `TtsService` расширен: `speak(text, {voice, speed, pitch})` и `availableVoices()`; реализация `FlutterTtsService` (API проверен по исходникам 4.2.5: setLanguage/setSpeechRate/setPitch/speak/stop/getVoices, MethodChannel 'flutter_tts').
+  - Скорость — шкала приложения 0.1..1.0 (0.5 — нормальная речь): Android ×2 (норма платформы 1.0), iOS как есть (норма 0.5); флаг `isAndroid` внедряется в конструктор, чтобы юнит-тесты не зависели от хостовой платформы. Pitch 0.5..2.0 передаётся напрямую с clamp.
+  - `ShopItemType.ttsVoice`; 5 голосов в каталоге, data — строка `lang:en-US,pitch:1.0,rate:0.5`; разбор — VO `TtsVoiceParams.parse` (FormatException на битых парах/значениях, неизвестные ключи игнорируются). Standard бесплатный: assert `ShopItem.price` ослаблен до `>= 0` (изменение контракта).
+  - Применение: `ttsParamsProvider` — экипированный предмет ttsVoice важнее `UserSettings.ttsVoice/ttsSpeed`; экраны прослушивания читают параметры только через него.
+  - Превью: кнопка «Прослушать» в `ShopItemPreviewSheet` озвучивает "Hello! This is how I sound." с параметрами предмета через `ttsProvider`.
+- **Alternatives considered:**
+  - (A) Остаться на stts и эмулировать pitch — отклонено: плагин не поддерживает pitch, кастомизация голоса невозможна.
+  - (B) Держать оба плагина — отклонено: два TTS-движка в APK, у stts после переключения нет потребителей.
+- **Consequences:** KGP-предупреждение ADR-018 возвращается (flutter_tts 4.2.5 применяет Kotlin Gradle Plugin): сборка на Flutter 3.47.9 проходит с предупреждением, будущее обновление Flutter может сломать сборку — слежение BL-154. `<queries>` TTS_SERVICE в AndroidManifest уже есть (ADR-018), minSdk 21 выполнен. Достижение purchasesAll теперь требует 45 предметов.
+- **Open questions:** реальное звучание голосов на устройстве (системный TTS) не проверено в среде разработки.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1194,3 +1211,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-060 | Working system fonts in shop catalog and font data format | Proposed |
 | ADR-061 | Custom TTF fonts from assets and shop UI fixes | Proposed |
 | ADR-062 | Word-wrapping code blocks in assistant markdown | Proposed |
+| ADR-063 | TTS voices shop and return to flutter_tts | Proposed |

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:english_edu/core/avatar/avatar_storage.dart';
@@ -130,6 +131,7 @@ import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/smart_review_item.dart';
 import 'package:english_edu/domain/value_objects/streak_info.dart';
 import 'package:english_edu/domain/value_objects/today_queue.dart';
+import 'package:english_edu/domain/value_objects/tts_voice_params.dart';
 import 'package:english_edu/domain/value_objects/typing_record.dart';
 import 'package:english_edu/domain/value_objects/user_category.dart';
 import 'package:english_edu/domain/value_objects/word_category.dart';
@@ -138,8 +140,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
-import 'package:stts/stts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Riverpod providers без codegen.
@@ -151,8 +153,32 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Озвучивание слов.
 ///
 /// В тестах переопределяется на фейк: реальный плагин требует платформенного
-/// канала.
-final ttsProvider = Provider<TtsService>((ref) => SttsTtsService(Tts()));
+/// канала. Флаг платформы внедряется здесь (композиционный корень), чтобы
+/// пересчёт скорости в `FlutterTtsService` был тестируем на любом хосте.
+final ttsProvider = Provider<TtsService>(
+  (ref) => FlutterTtsService(FlutterTts(), isAndroid: Platform.isAndroid),
+);
+
+/// Эффективные параметры озвучки (Phase 65d, ADR-063).
+///
+/// Экипированный голос магазина важнее настроек пользователя; без
+/// экипировки — `UserSettings.ttsVoice/ttsSpeed` (pitch обычный).
+/// Предмет читается одноразовым `getEquipped`: ждать `.future` потока
+/// экипировки ненадёжно — без слушателя состояния Riverpod паузит
+/// подписку, и future не завершается. Watch потока даёт пересчёт при
+/// смене экипировки.
+final ttsParamsProvider = FutureProvider<TtsVoiceParams>((ref) async {
+  ref.watch(equippedItemsProvider);
+  final equippedId = await ref
+      .watch(inventoryRepositoryProvider)
+      .getEquipped(ShopItemType.ttsVoice);
+  final item = equippedId == null ? null : ShopCatalog.byId(equippedId);
+  if (item != null) {
+    return TtsVoiceParams.parse(item.data);
+  }
+  final settings = await ref.watch(settingsRepositoryProvider).get();
+  return TtsVoiceParams(lang: settings.ttsVoice, rate: settings.ttsSpeed);
+});
 
 /// Пройден ли онбординг (BL-61).
 ///

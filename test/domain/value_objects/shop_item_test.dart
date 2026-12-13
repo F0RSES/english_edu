@@ -44,13 +44,26 @@ void main() {
     expect(other, isNot(_item));
   });
 
-  test('should_throw_when_price_not_positive', () {
+  test('should_allow_zero_price_when_item_free', () {
+    // Бесплатный Standard-голос (Phase 65d).
+    const free = ShopItem(
+      id: 'voice_standard',
+      name: 'Standard Voice',
+      type: ShopItemType.ttsVoice,
+      price: 0,
+      data: 'lang:en-US,pitch:1.0,rate:0.5',
+    );
+
+    expect(free.price, 0);
+  });
+
+  test('should_throw_when_price_negative', () {
     expect(
       () => ShopItem(
         id: 'x',
         name: 'X',
         type: ShopItemType.font,
-        price: 0,
+        price: -1,
         data: 'serif',
       ),
       throwsA(isA<AssertionError>()),

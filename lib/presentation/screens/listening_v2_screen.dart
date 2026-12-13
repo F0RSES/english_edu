@@ -106,7 +106,8 @@ class _ListeningV2ScreenState extends ConsumerState<ListeningV2Screen> {
     }
   }
 
-  /// Озвучивает текущее предложение настройками пользователя.
+  /// Озвучивает текущее предложение эффективным голосом (Phase 65d:
+  /// экипированный голос магазина важнее настроек пользователя).
   ///
   /// Ошибка плагина не ломает игру: озвучку можно повторить, а перевод
   /// раскрывается кнопкой — предложение можно ввести и по подсказке.
@@ -117,13 +118,14 @@ class _ListeningV2ScreenState extends ConsumerState<ListeningV2Screen> {
     }
     unawaited(HapticFeedback.selectionClick());
     try {
-      final settings = await ref.read(settingsRepositoryProvider).get();
+      final params = await ref.read(ttsParamsProvider.future);
       await ref
           .read(ttsProvider)
           .speak(
             puzzle.sentence,
-            voice: settings.ttsVoice,
-            speed: settings.ttsSpeed,
+            voice: params.lang,
+            speed: params.rate,
+            pitch: params.pitch,
           );
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('Listening TTS failed', error, stack);

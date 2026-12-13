@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-65c закрыта (чтение: 36 текстов A1–C2 в 6 темах по 100–200 слов, все ячейки уровень×тема; reading_v2.json + версионирование загрузчика (story_seed_version=2, clear+перезапись); фильтр чтения расширен до C2; скрипт generate_reading.dart для Worker-регенерации, тип generate_reading — BL-152 за владельцем). Схема v25, 22 таблицы; 1417 тестов, 62 ADR (ADR-046…062 Proposed). Следующая: по плану владельца.
+65d закрыта (магазин «Голоса»: 5 товаров ttsVoice, каталог 45; flutter_tts ^4.2.5 вместо stts — ADR-063 Proposed, KGP-риск BL-154; TtsService +pitch/availableVoices, TtsVoiceParams.parse, ttsParamsProvider: экипированный голос важнее настроек в обоих диктантах; «Прослушать» в шторке осмотра; ShopItem.price >= 0). Схема v25, 22 таблицы; 1442 теста, 63 ADR (ADR-046…063 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -92,6 +92,7 @@
 - Phase 65a — «Собери предложение»: полное предложение (BL-147): минимум 4 слова в примере (короткие пропускаются, нет подходящих → AI), AiClient валидирует sentence ≥4 слов; заголовок-перевод по дизайну; промпт Worker — BL-148 (владелец). 1405 тестов.
 - Phase 65b — Разговорник A1–C2 (BL-149): 580 фраз в 7 разделах (все ячейки ≥10), phrasebook_v2.json, версионирование PhraseSeedLoader (clear+перезапись при смене версии), PhraseRepository.clear(); tools/generate_phrasebook.dart (Worker generate_phrases — BL-150 за владельцем). 1410 тестов.
 - Phase 65c — Чтение A1–C2 (BL-151): 36 текстов 100–200 слов в 6 темах (все ячейки уровень×тема, C2 впервые), reading_v2.json, версионирование StorySeedLoader (clear+перезапись при смене версии), StoryRepository.clear(), фильтр экрана до C2; tools/generate_reading.dart (Worker generate_reading — BL-152 за владельцем). 1417 тестов.
+- Phase 65d — Магазин «Голоса» (BL-153, ADR-063 Proposed): flutter_tts ^4.2.5 вместо stts (KGP-риск — BL-154), TtsService +pitch/availableVoices, FlutterTtsService, TtsVoiceParams.parse; 5 голосов (каталог 45, Standard бесплатный — ShopItem.price >= 0), 5-й таб, «Прослушать» в шторке; ttsParamsProvider в обоих диктантах (экипировка > настроек). 1442 теста.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

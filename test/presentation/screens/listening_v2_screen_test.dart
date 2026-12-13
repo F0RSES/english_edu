@@ -5,6 +5,7 @@ import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/entities/word.dart';
 import 'package:english_edu/domain/usecases/generate_listening_sentence.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/word_id.dart';
 import 'package:english_edu/presentation/screens/listening_v2_screen.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../core/tts/fake_tts_service.dart';
+import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_sentence_generator.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
 import '../../domain/usecases/fakes/fake_word_repository.dart';
@@ -25,7 +27,12 @@ Word apple() => const Word(
   exampleSentence: _sentence,
 );
 
-Widget host({List<Word>? words, UserSettings? settings, FakeTtsService? tts}) {
+Widget host({
+  List<Word>? words,
+  UserSettings? settings,
+  FakeTtsService? tts,
+  Map<ShopItemType, String> equipped = const {},
+}) {
   final repository = FakeWordRepository(words ?? [apple()]);
   final fakeSettings = FakeSettingsRepository(settings);
   return ProviderScope(
@@ -33,6 +40,9 @@ Widget host({List<Word>? words, UserSettings? settings, FakeTtsService? tts}) {
       wordRepositoryProvider.overrideWithValue(repository),
       settingsRepositoryProvider.overrideWithValue(fakeSettings),
       ttsProvider.overrideWithValue(tts ?? FakeTtsService()),
+      inventoryRepositoryProvider.overrideWithValue(
+        FakeInventoryRepository(equipped: equipped),
+      ),
       sentenceGeneratorProvider.overrideWithValue(FakeSentenceGenerator()),
       generateListeningSentenceProvider.overrideWithValue(
         GenerateListeningSentence(
@@ -72,6 +82,22 @@ void main() {
     expect(tts.lastText, _sentence);
     expect(tts.lastVoice, 'en-US');
     expect(tts.lastSpeed, 0.5);
+  });
+
+  testWidgets('equipped shop voice overrides settings (65d)', (tester) async {
+    final tts = FakeTtsService();
+    await tester.pumpWidget(
+      host(tts: tts, equipped: {ShopItemType.ttsVoice: 'voice_slow'}),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('speak-button')));
+    await tester.pumpAndSettle();
+
+    expect(tts.lastText, _sentence);
+    expect(tts.lastVoice, 'en-US');
+    expect(tts.lastSpeed, 0.3);
+    expect(tts.lastPitch, 1.0);
   });
 
   testWidgets('show translation reveals the hint', (tester) async {

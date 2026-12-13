@@ -7,6 +7,7 @@ import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/purchase_result.dart';
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
+import 'package:english_edu/domain/value_objects/tts_voice_params.dart';
 import 'package:english_edu/presentation/theme.dart';
 import 'package:english_edu/presentation/widgets/shop_chat_preview_dialog.dart';
 import 'package:english_edu/presentation/widgets/shop_theme_preview_dialog.dart';
@@ -23,6 +24,9 @@ const _sheetSampleFontSize = 48.0;
 /// Размер аватара в превью рамки.
 const _previewAvatarSize = 96.0;
 
+/// Образец для прослушивания голоса (Phase 65d).
+const _voiceSampleText = 'Hello! This is how I sound.';
+
 /// Шторка осмотра предмета магазина (Phase 59c, ADR-056; 60a, ADR-057;
 /// 60b, ADR-058; 61, ADR-059).
 ///
@@ -30,8 +34,9 @@ const _previewAvatarSize = 96.0;
 /// шрифт/цвет — образец «Aa». «Попробовать» для рамки переключает превью
 /// локально внутри шторки («Сбросить» возвращает экипированное), для
 /// шрифта/цвета открывает макет чата, для темы — полноэкранный макет
-/// Главного экрана. Без записи в БД и без изменения глобальной темы;
-/// закрытие шторки ничего не меняет в UI.
+/// Главного экрана, для голоса — кнопка «Прослушать» озвучивает образец
+/// с параметрами предмета (65d). Без записи в БД и без изменения
+/// глобальной темы; закрытие шторки ничего не меняет в UI.
 class ShopItemPreviewSheet extends ConsumerStatefulWidget {
   /// Создаёт шторку осмотра [item].
   const ShopItemPreviewSheet({
@@ -145,6 +150,14 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
             fontSize: _sheetSampleFontSize,
           ),
         );
+      case ShopItemType.ttsVoice:
+        // Голос не показать картинкой: иконка + «Прослушать» (65d).
+        return Icon(
+          Icons.record_voice_over,
+          key: const Key('shop-preview-voice'),
+          size: _sheetSampleFontSize,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        );
     }
   }
 
@@ -179,6 +192,7 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
   }
 
   /// Кнопки: купить/применить/активно + «Попробовать» для некупленного.
+  /// Голоса (65d): «Прослушать» всегда, рядом — действие по состоянию.
   Widget _buttons(
     BuildContext context,
     WidgetRef ref, {
@@ -186,6 +200,15 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
     required bool equipped,
     required bool affordable,
   }) {
+    if (item.type == ShopItemType.ttsVoice) {
+      return _voiceButtons(
+        context,
+        ref,
+        owned: owned,
+        equipped: equipped,
+        affordable: affordable,
+      );
+    }
     if (owned) {
       if (equipped) {
         return OutlinedButton.icon(
@@ -234,6 +257,80 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
         unawaited(ShopThemePreviewDialog.show(context, item: item, lang: lang));
       case ShopItemType.avatarFrame:
         setState(() => _isTrying = !_isTrying);
+      case ShopItemType.ttsVoice:
+        unawaited(_listen());
+    }
+  }
+
+  /// Кнопки голоса (65d): «Прослушать» + купить/применить/активно.
+  Widget _voiceButtons(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool owned,
+    required bool equipped,
+    required bool affordable,
+  }) {
+    final Widget action;
+    if (owned) {
+      action = equipped
+          ? OutlinedButton.icon(
+              key: const Key('shop-preview-active'),
+              onPressed: null,
+              icon: const Icon(Icons.check, size: 18),
+              label: Text(S.shopActive(lang)),
+            )
+          : FilledButton(
+              key: const Key('shop-preview-apply'),
+              onPressed: () => _equip(context, ref),
+              child: Text(S.shopApply(lang)),
+            );
+    } else {
+      action = FilledButton(
+        key: const Key('shop-preview-buy'),
+        style: FilledButton.styleFrom(backgroundColor: Colors.green),
+        onPressed: affordable ? () => _buy(context, ref) : null,
+        child: Text(S.shopBuy(lang)),
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            key: const Key('shop-preview-listen'),
+            onPressed: () => unawaited(_listen()),
+            icon: const Icon(Icons.play_arrow, size: 18),
+            label: Text(S.shopListen(lang)),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: action),
+      ],
+    );
+  }
+
+  /// «Прослушать» (65d): озвучивает образец с параметрами предмета.
+  ///
+  /// Ошибка плагина не ломает осмотр: логируем и показываем подсказку,
+  /// что озвучка недоступна.
+  Future<void> _listen() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final params = TtsVoiceParams.parse(item.data);
+      await ref
+          .read(ttsProvider)
+          .speak(
+            _voiceSampleText,
+            voice: params.lang,
+            speed: params.rate,
+            pitch: params.pitch,
+          );
+    } on Object catch (error, stack) {
+      ref.read(loggerProvider).warn('Voice preview TTS failed', error, stack);
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(S.dictationTtsUnavailable(lang))),
+        );
+      }
     }
   }
 

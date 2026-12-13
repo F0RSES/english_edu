@@ -115,17 +115,23 @@ class _ListeningDictationScreenState
     }
   }
 
-  /// Озвучивает [term] настройками из `UserSettings`.
+  /// Озвучивает [term] эффективным голосом (Phase 65d: экипированный
+  /// голос магазина важнее настроек `UserSettings`).
   ///
   /// Ошибка плагина не ломает диктант: логируем и показываем подсказку, что
   /// озвучка недоступна — слово всё равно можно ввести, если пользователь
   /// помнит его.
   Future<void> _speak(String term) async {
     try {
-      final settings = await ref.read(settingsRepositoryProvider).get();
+      final params = await ref.read(ttsParamsProvider.future);
       await ref
           .read(ttsProvider)
-          .speak(term, voice: settings.ttsVoice, speed: settings.ttsSpeed);
+          .speak(
+            term,
+            voice: params.lang,
+            speed: params.rate,
+            pitch: params.pitch,
+          );
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('Dictation TTS failed', error, stack);
       if (mounted) {

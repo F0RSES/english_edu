@@ -1,6 +1,7 @@
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/theme/app_colors.dart';
+import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/usecases/purchase_shop_item.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
@@ -14,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../core/tts/fake_tts_service.dart';
 import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
 import '../../domain/usecases/fakes/fake_wallet_repository.dart';
@@ -24,6 +26,7 @@ Widget host({
   FakeInventoryRepository? inventory,
   PurchaseShopItem? purchase,
   Stream<List<String>>? inventoryStream,
+  TtsService? tts,
 }) => ProviderScope(
   overrides: [
     settingsRepositoryProvider.overrideWithValue(
@@ -35,6 +38,7 @@ Widget host({
     inventoryRepositoryProvider.overrideWithValue(
       inventory ?? FakeInventoryRepository(),
     ),
+    ttsProvider.overrideWithValue(tts ?? FakeTtsService()),
     if (purchase != null) purchaseShopItemProvider.overrideWithValue(purchase),
     if (inventoryStream != null)
       inventoryProvider.overrideWith((ref) => inventoryStream),
@@ -263,6 +267,60 @@ void main() {
     expect(find.byKey(const Key('shop-preview-frame')), findsOneWidget);
     expect(find.byKey(const Key('shop-preview-buy')), findsOneWidget);
     expect(find.byKey(const Key('shop-preview-try')), findsOneWidget);
+  });
+
+  testWidgets('should_show_voices_tab_with_five_cards', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Голоса'), findsOneWidget);
+    await tester.tap(find.text('Голоса'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('shop-grid-ttsVoice')), findsOneWidget);
+    expect(find.text('Стандартный'), findsOneWidget);
+    expect(find.text('Низкий голос'), findsOneWidget);
+    expect(find.text('Быстрый'), findsOneWidget);
+    expect(find.text('Британский акцент'), findsOneWidget);
+    expect(find.text('Медленный и чёткий'), findsOneWidget);
+  });
+
+  testWidgets('should_speak_sample_with_item_params_when_listen_tapped', (
+    tester,
+  ) async {
+    final tts = FakeTtsService();
+    await tester.pumpWidget(host(tts: tts));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Голоса'));
+    await tester.pumpAndSettle();
+
+    // Тап по карточке открывает осмотр голоса (65d).
+    await tester.tap(find.text('Низкий голос'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('shop-preview-voice')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('shop-preview-listen')));
+    await tester.pumpAndSettle();
+
+    expect(tts.lastText, 'Hello! This is how I sound.');
+    expect(tts.lastVoice, 'en-US');
+    expect(tts.lastSpeed, 0.5);
+    expect(tts.lastPitch, 0.5);
+  });
+
+  testWidgets('should_buy_free_standard_voice_when_zero_coins', (tester) async {
+    final wallet = FakeWalletRepository();
+    final inventory = FakeInventoryRepository();
+    await tester.pumpWidget(host(wallet: wallet, inventory: inventory));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Голоса'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('shop-buy-voice_standard')));
+    await tester.pumpAndSettle();
+
+    expect(wallet.coins, 0);
+    expect(inventory.purchased, contains('voice_standard'));
   });
 
   testWidgets('should_show_font_sample_and_keep_app_font_on_open', (

@@ -1,11 +1,13 @@
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 
-/// Локальный реестр товаров магазина (Phase 57a, ADR-050; 59b — 40 товаров).
+/// Локальный реестр товаров магазина (Phase 57a, ADR-050; 59b — 40 товаров;
+/// 65d — 45: +5 голосов озвучки).
 ///
 /// Статический каталог: товары не требуют сети и БД. По 10 позиций в каждой
-/// из 4 категорий (рамки, темы, шрифты, цвета текста). Цены в монетах;
-/// стартового бонуса (50) хватает на самый дешёвый товар. [ShopItem.name] —
+/// из 4 категорий (рамки, темы, шрифты, цвета текста) и 5 голосов озвучки
+/// (Phase 65d). Цены в монетах; стартового бонуса (50) хватает на самый
+/// дешёвый товар. [ShopItem.name] —
 /// английское продуктовое имя; UI показывает локализованное имя через
 /// `S.shopItemName(id, lang)` (Phase 64a, ключ = id товара).
 ///
@@ -304,6 +306,43 @@ final class ShopCatalog {
       type: ShopItemType.textColor,
       price: 60,
       data: '#455A64',
+    ),
+    // Голоса озвучки (Phase 65d): data — параметры TtsVoiceParams.parse.
+    // Standard бесплатный (price 0) и повторяет настройки по умолчанию.
+    ShopItem(
+      id: 'voice_standard',
+      name: 'Standard Voice',
+      type: ShopItemType.ttsVoice,
+      price: 0,
+      data: 'lang:en-US,pitch:1.0,rate:0.5',
+    ),
+    ShopItem(
+      id: 'voice_deep',
+      name: 'Deep Voice',
+      type: ShopItemType.ttsVoice,
+      price: 150,
+      data: 'lang:en-US,pitch:0.5,rate:0.5',
+    ),
+    ShopItem(
+      id: 'voice_fast',
+      name: 'Fast Talker',
+      type: ShopItemType.ttsVoice,
+      price: 120,
+      data: 'lang:en-US,pitch:1.0,rate:1.0',
+    ),
+    ShopItem(
+      id: 'voice_british',
+      name: 'British Accent',
+      type: ShopItemType.ttsVoice,
+      price: 200,
+      data: 'lang:en-GB,pitch:1.0,rate:0.5',
+    ),
+    ShopItem(
+      id: 'voice_slow',
+      name: 'Slow & Clear',
+      type: ShopItemType.ttsVoice,
+      price: 100,
+      data: 'lang:en-US,pitch:1.0,rate:0.3',
     ),
   ];
 

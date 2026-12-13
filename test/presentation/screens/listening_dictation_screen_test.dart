@@ -10,6 +10,7 @@ import 'package:english_edu/domain/usecases/update_challenge_progress.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/review_grade.dart';
 import 'package:english_edu/domain/value_objects/review_log_id.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/word_id.dart';
 import 'package:english_edu/presentation/screens/listening_dictation_screen.dart';
 import 'package:english_edu/presentation/widgets/ai_word_helper.dart';
@@ -21,6 +22,7 @@ import '../../core/fakes/fake_crash_reporter.dart';
 import '../../core/tts/fake_tts_service.dart';
 import '../../domain/usecases/fakes/fake_daily_challenge_repository.dart';
 import '../../domain/usecases/fakes/fake_frozen_days_repository.dart';
+import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_progress_repository.dart';
 import '../../domain/usecases/fakes/fake_review_log_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
@@ -69,6 +71,9 @@ final class Harness {
   late final FakeSettingsRepository settings;
   final FakeCrashReporter crashReporter = FakeCrashReporter();
   late final GenerateDictationQueue queue;
+
+  /// Экипировка магазина для ttsParamsProvider (Phase 65d): id по типам.
+  Map<ShopItemType, String> equipped = const {};
   var _nextId = 1;
 
   Widget app() => ProviderScope(
@@ -78,6 +83,9 @@ final class Harness {
       generateDictationQueueProvider.overrideWithValue(queue),
       ttsProvider.overrideWithValue(tts),
       settingsRepositoryProvider.overrideWithValue(settings),
+      inventoryRepositoryProvider.overrideWithValue(
+        FakeInventoryRepository(equipped: equipped),
+      ),
       translationGeneratorProvider.overrideWithValue(
         FakeTranslationGenerator(),
       ),
@@ -138,6 +146,20 @@ void main() {
     expect(harness.tts.lastText, 'apple');
     expect(harness.tts.lastVoice, 'en-GB');
     expect(harness.tts.lastSpeed, 0.6);
+  });
+
+  testWidgets('speaks with equipped shop voice over settings (65d)', (
+    tester,
+  ) async {
+    final harness = Harness()..equipped = {ShopItemType.ttsVoice: 'voice_deep'};
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+
+    // Экипированный голос важнее настроек Harness (en-GB/0.6).
+    expect(harness.tts.lastText, 'apple');
+    expect(harness.tts.lastVoice, 'en-US');
+    expect(harness.tts.lastSpeed, 0.5);
+    expect(harness.tts.lastPitch, 0.5);
   });
 
   testWidgets('tap speaker speaks again', (tester) async {

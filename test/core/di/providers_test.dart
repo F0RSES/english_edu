@@ -241,8 +241,8 @@ void main() {
     expect(container.read(seedLoaderProvider), isA<JsonSeedLoader>());
   });
 
-  test('tts provider resolves to the stts implementation', () {
-    expect(container.read(ttsProvider), isA<SttsTtsService>());
+  test('tts provider resolves to the flutter_tts implementation', () {
+    expect(container.read(ttsProvider), isA<FlutterTtsService>());
   });
 
   test('asset bundle can be overridden for seeding', () {

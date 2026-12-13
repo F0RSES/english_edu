@@ -11,6 +11,12 @@ final class FakeTtsService implements TtsService {
   /// Скорость последнего вызова `speak`.
   double? lastSpeed;
 
+  /// Высота голоса последнего вызова `speak` (Phase 65d).
+  double? lastPitch;
+
+  /// Голоса, которые возвращает `availableVoices`.
+  List<String> voices = const ['en-US'];
+
   /// Сколько раз вызывали `speak`.
   int speakCount = 0;
 
@@ -21,7 +27,12 @@ final class FakeTtsService implements TtsService {
   int stopCalls = 0;
 
   @override
-  Future<void> speak(String text, {String? voice, double? speed}) async {
+  Future<void> speak(
+    String text, {
+    String? voice,
+    double? speed,
+    double? pitch,
+  }) async {
     if (speakThrows) {
       throw Exception('TTS failure');
     }
@@ -29,10 +40,14 @@ final class FakeTtsService implements TtsService {
     lastText = text;
     lastVoice = voice;
     lastSpeed = speed;
+    lastPitch = pitch;
   }
 
   @override
   Future<void> stop() async {
     stopCalls++;
   }
+
+  @override
+  Future<List<String>> availableVoices() async => voices;
 }

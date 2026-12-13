@@ -68,6 +68,7 @@ class ShopScreen extends ConsumerWidget {
                 Tab(text: S.shopTabThemes(lang)),
                 Tab(text: S.shopTabFonts(lang)),
                 Tab(text: S.shopTabColors(lang)),
+                Tab(text: S.shopTabVoices(lang)),
               ],
             ),
             Expanded(
@@ -229,6 +230,19 @@ class _ItemCard extends ConsumerWidget {
             fontSize: _cardSampleFontSize,
             fontWeight: FontWeight.w600,
           ),
+        ),
+      ),
+    ),
+    // Голоса: иконка озвучки, звучание — в шторке осмотра (65d).
+    ShopItemType.ttsVoice => SizedBox(
+      width: _cardPreviewSize,
+      height: _cardPreviewSize,
+      child: Center(
+        child: Icon(
+          Icons.record_voice_over,
+          key: Key('shop-card-voice-${item.id}'),
+          size: _cardSampleFontSize,
+          color: equipped ? accent : theme.colorScheme.onSurfaceVariant,
         ),
       ),
     ),

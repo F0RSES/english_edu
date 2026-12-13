@@ -126,6 +126,7 @@ class _ShopChatPreviewDialogState extends State<ShopChatPreviewDialog> {
         return base.copyWith(color: AppColors.fromHex(widget.item.data));
       case ShopItemType.avatarFrame:
       case ShopItemType.appTheme:
+      case ShopItemType.ttsVoice:
         return base;
     }
   }

@@ -11,4 +11,7 @@ enum ShopItemType {
 
   /// Цвет текста.
   textColor,
+
+  /// Голос озвучки (Phase 65d).
+  ttsVoice,
 }

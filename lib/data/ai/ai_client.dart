@@ -77,6 +77,10 @@ const _analyzeSentenceTimeout = Duration(seconds: 15);
 /// Значение поля `type` для задания «Собери предложение» (Phase 35).
 const _sentenceType = 'sentence_builder';
 
+/// Минимум слов в предложении задания (Phase 65a): однословные и короткие
+/// ответы прокси делают игру бессмысленной.
+const _minSentenceWords = 4;
+
 /// Ошибка AI-подсказки: сеть, статус ответа или неожиданный формат.
 ///
 /// Отдельный тип нужен, чтобы UI отличал «нет подсказки» от прочих сбоев и не
@@ -521,6 +525,10 @@ final class AiClient
       throw const AiException('AI proxy returned no translation');
     }
     final tokens = sentence.trim().split(RegExp(r'\s+'));
+    // Полное предложение, а не одно слово: иначе игра бессмысленна (65a).
+    if (tokens.length < _minSentenceWords) {
+      throw const AiException('AI proxy returned a too short sentence');
+    }
     return SentencePuzzle(
       sentence: tokens.join(' '),
       shuffledWords: [...tokens]..shuffle(_random),

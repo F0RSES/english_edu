@@ -76,6 +76,32 @@ void main() {
     expect(find.byKey(const ValueKey('check-button')), findsOneWidget);
   });
 
+  testWidgets('short example falls back to a full sentence puzzle (65a)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        words: [
+          const Word(
+            id: WordId(1),
+            term: 'it',
+            translation: 'это',
+            exampleSentence: 'It is cold.',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Короткий пример не становится заданием: AI-фейк отдаёт полное
+    // предложение — в облаке 6 слов, а не 1–3, подсказка — перевод.
+    expect(find.text('Я ем яблоко каждый день'), findsOneWidget);
+    for (var index = 0; index < 6; index++) {
+      expect(find.byKey(ValueKey('word-$index')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('word-6')), findsNothing);
+  });
+
   testWidgets('tapping a cloud word moves it to the answer', (tester) async {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();

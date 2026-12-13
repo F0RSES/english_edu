@@ -403,4 +403,19 @@ void main() {
       throwsA(isA<AiException>().having((e) => e.statusCode, 'status', 500)),
     );
   });
+
+  test('generateSentencePuzzle throws on too short sentence (65a)', () async {
+    // Прокси вернул одно слово вместо предложения — игра бессмысленна.
+    final client = AiClient(
+      MockClient(
+        (_) async =>
+            jsonResponse({'sentence': 'Apple', 'translation': 'Яблоко'}, 200),
+      ),
+    );
+
+    await expectLater(
+      client.generateSentencePuzzle('eat', level: 'A1'),
+      throwsA(isA<AiException>()),
+    );
+  });
 }

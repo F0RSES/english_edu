@@ -129,5 +129,30 @@ void main() {
       );
       expect(generator.calls, 0);
     });
+
+    test('skips words with too short examples (65a)', () async {
+      final generator = FakeSentenceGenerator();
+
+      final puzzle = await generatorOf([
+        word(1, 'it', example: 'It is cold.'),
+        word(2, 'apple'),
+      ], generator: generator).call();
+
+      // Короткий пример (3 слова) не становится заданием.
+      expect(puzzle.sentence, 'I eat an apple every day');
+      expect(generator.calls, 0);
+    });
+
+    test('falls back to AI when all examples are too short (65a)', () async {
+      final generator = FakeSentenceGenerator();
+
+      final puzzle = await generatorOf([
+        word(1, 'it', example: 'It is cold.'),
+        word(2, 'i', example: 'I am here.'),
+      ], generator: generator).call();
+
+      expect(puzzle, generator.puzzle);
+      expect(generator.calls, 1);
+    });
   });
 }

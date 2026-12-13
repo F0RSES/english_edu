@@ -1114,6 +1114,21 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** каталог шрифтов реально различим офлайн; кириллица проверена инструментом (повторяемо: `dart run tools/check_fonts.dart`). Тесты: семейства каталога читаются из pubspec, italic-формат парсера покрыт прямым тестом, avatar-frame — DecoratedBox с пустой декорацией вместо отсутствия. Долг: ProfileScreen._avatar имеет тот же паттерн (Future на каждый build + FileImage) — BL-142.
 - **Open questions:** zip-архивы (~7.8 МБ) остались в `assets/google_fonts/` и бандлятся в APK — перенос из assets требует подтверждения владельца; визуальная проверка шрифтов на устройстве — за владельцем.
 
+### ADR-062: Word-wrapping code blocks in assistant markdown
+- **Status:** Proposed
+- **Date:** 2026-12-13
+- **Context:** Длинные английские предложения в примерах (код-блоки Markdown) не помещались на экран: flutter_markdown_plus по умолчанию оборачивает `pre` в горизонтальный SingleChildScrollView (builder.dart:351–363), требуя прокрутки. Пользователь хочет перенос по словам.
+- **Decision:**
+  - Кастомный `_WrappingCodeBuilder extends MarkdownElementBuilder` регистрируется через документированный параметр `MarkdownBody.builders: {'pre': ...}`: `visitText` возвращает `Padding(codeblockPadding) + SizedBox(width: double.infinity) + Text(softWrap: true)` с code-стилем. Горизонтальный скролл пакета не создаётся; декорацию (фон/рамка/скругление) пакет применяет сам в `visitElementAfter` (builder.dart:476–481).
+  - Нюанс API (проверено по исходникам 1.0.12): `preferredStyle` для 'pre' — стиль абзаца (`styles['pre'] = p`), поэтому code-стиль передаётся в builder явно из AssistantMarkdown; хвостовой `\n` обрезается как в пакетном `formatText`.
+  - **Зависимость:** `markdown: ^7.3.1` добавлена в pubspec как прямая (тип `md.Text` в override; линт depend_on_referenced_packages). Пакет уже был транзитивным через flutter_markdown_plus с той же версией в lock — новых пакетов в дереве нет.
+- **Alternatives considered:**
+  - (A) Оставить горизонтальный скролл — отклонено владельцем: примеры должны читаться без прокрутки.
+  - (B) Патч/форк пакета — отклонено: builders — штатная точка расширения, форк не нужен.
+  - (C) Перенос неразрывных строк посимвольно — не реализуется стандартным Text; случай пользователя — предложения с пробелами, переносятся по словам.
+- **Consequences:** код-блоки шириной 100% переносятся по словам; inline-код и остальные элементы не затронуты. Тесты: длинное предложение (300+ символов) без горизонтального скролла внутри AssistantMarkdown и без overflow; softWrap true и ширина 100%.
+- **Open questions:** нет.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1178,3 +1193,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-059 | Fullscreen theme preview dialog and dialog-wide font styling | Proposed |
 | ADR-060 | Working system fonts in shop catalog and font data format | Proposed |
 | ADR-061 | Custom TTF fonts from assets and shop UI fixes | Proposed |
+| ADR-062 | Word-wrapping code blocks in assistant markdown | Proposed |

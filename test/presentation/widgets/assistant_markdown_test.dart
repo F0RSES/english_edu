@@ -130,14 +130,40 @@ void main() {
     expect(hasCodeBackground, isTrue);
   });
 
-  testWidgets('should_scroll_long_code_line_without_overflow', (tester) async {
-    final longLine = 'x' * 300;
+  testWidgets('should_wrap_long_code_line_without_horizontal_scroll', (
+    tester,
+  ) async {
+    // Длинное английское предложение из примеров (64c): перенос по словам.
+    final longLine = 'The quick brown fox jumps over the lazy dog. ' * 7;
     await tester.pumpWidget(host('```\n$longLine\n```'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    // Пакет оборачивает код в горизонтальный скролл — перенос не нужен.
-    expect(find.byType(SingleChildScrollView), findsWidgets);
+    // Внутри AssistantMarkdown горизонтального скролла больше нет.
+    expect(
+      find.descendant(
+        of: find.byType(AssistantMarkdown),
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsNothing,
+    );
+    expect(find.text(longLine), findsOneWidget);
+  });
+
+  testWidgets('should_use_soft_wrap_and_full_width_for_code_block', (
+    tester,
+  ) async {
+    const line = 'apple banana cherry';
+    await tester.pumpWidget(host('```\n$line\n```'));
+    await tester.pumpAndSettle();
+
+    final text = tester.widget<Text>(find.text(line));
+    expect(text.softWrap, isTrue);
+    // Ширина блока — 100%: SizedBox с бесконечной шириной над Text.
+    final sizer = tester.widget<SizedBox>(
+      find.ancestor(of: find.text(line), matching: find.byType(SizedBox)).first,
+    );
+    expect(sizer.width, double.infinity);
   });
 
   testWidgets('should_render_table_cells', (tester) async {

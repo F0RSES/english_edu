@@ -10,6 +10,7 @@ import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/chat_role.dart';
 import 'package:english_edu/presentation/screens/chat_screen.dart';
 import 'package:english_edu/presentation/widgets/ai_avatar.dart';
+import 'package:english_edu/presentation/widgets/assistant_markdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,8 +28,8 @@ const _greeting =
     'Привет! Я Маффин 🧁. Твой личный помощник в английском. '
     'Задай любой вопрос или попроси объяснить слово!';
 
-http.Response okResponse() => http.Response(
-  jsonEncode({'message': 'Ответ бота'}),
+http.Response okResponse({String content = 'Ответ бота'}) => http.Response(
+  jsonEncode({'message': content}),
   200,
   headers: const {'content-type': 'application/json; charset=utf-8'},
 );
@@ -235,6 +236,108 @@ void main() {
 
     expect(find.byKey(const Key('chat-typing-indicator')), findsNothing);
     expect(find.text('Ответ бота'), findsOneWidget);
+  });
+
+  testWidgets('typing indicator pulses while sending', (tester) async {
+    // Анимации включены (в setUp они запрещены): точки пульсируют (64b).
+    TestWidgetsFlutterBinding
+            .instance
+            .platformDispatcher
+            .accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures();
+    final gate = Completer<void>();
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async {
+          await gate.future;
+          return okResponse();
+        }),
+      ),
+    );
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField), 'Привет');
+    await tester.tap(find.byKey(const Key('chat-send-button')));
+    await tester.pump();
+
+    final indicator = find.byKey(const Key('chat-typing-indicator'));
+    expect(indicator, findsOneWidget);
+    double firstDotOpacity() => tester
+        .widgetList<Opacity>(
+          find.descendant(of: indicator, matching: find.byType(Opacity)),
+        )
+        .first
+        .opacity;
+    final before = firstDotOpacity();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(firstDotOpacity(), isNot(before));
+
+    gate.complete();
+    // Индикатор транзиентный: после ответа тикер удаляется вместе с ним,
+    // поэтому pumpAndSettle завершается.
+    await tester.pumpAndSettle();
+    expect(indicator, findsNothing);
+    expect(find.text('Ответ бота'), findsOneWidget);
+  });
+
+  testWidgets('bot reply types out gradually and is saved immediately', (
+    tester,
+  ) async {
+    TestWidgetsFlutterBinding
+            .instance
+            .platformDispatcher
+            .accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures();
+    final reply = List.filled(
+      4,
+      'Маффин печатает длинный ответ символ за символом.',
+    ).join(' ');
+    final gate = Completer<void>();
+    final chat = FakeChatRepository();
+    await tester.pumpWidget(
+      host(
+        chat: chat,
+        httpClient: MockClient((_) async {
+          await gate.future;
+          return okResponse(content: reply);
+        }),
+      ),
+    );
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField), 'Привет');
+    await tester.tap(find.byKey(const Key('chat-send-button')));
+    await tester.pump();
+    gate.complete();
+
+    // Прокручиваем асинхронную цепочку ответа маленькими шагами, пока
+    // индикатор не сменится пузырём; pumpAndSettle здесь нельзя — он
+    // допечатал бы текст до конца.
+    var guard = 0;
+    while (find
+            .byKey(const Key('chat-typing-indicator'))
+            .evaluate()
+            .isNotEmpty &&
+        guard < 100) {
+      await tester.pump(const Duration(milliseconds: 20));
+      guard++;
+    }
+    expect(find.byKey(const Key('chat-typing-indicator')), findsNothing);
+
+    // В БД ответ уже полный, в UI — только начало (64b).
+    expect(chat.messages.last.content, reply);
+    final markdown = tester.widget<AssistantMarkdown>(
+      find.byType(AssistantMarkdown),
+    );
+    expect(markdown.data.length, lessThan(reply.length));
+    expect(reply.startsWith(markdown.data), isTrue);
+
+    // Допечатываем до конца: pumpAndSettle не ждёт таймеры между тиками,
+    // поэтому проматываем время печати явно.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(reply), findsOneWidget);
   });
 
   testWidgets('shows error snackbar on failure', (tester) async {

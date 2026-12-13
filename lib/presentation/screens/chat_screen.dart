@@ -22,6 +22,16 @@ const _maxBubbleWidthFactor = 0.8;
 /// Размер аватарки у пузыря сообщения (Phase 41).
 const _bubbleAvatarSize = 32.0;
 
+/// Период пульсации точек индикатора «печатает» (Phase 64b).
+const _typingPulseDuration = Duration(milliseconds: 1200);
+
+/// Шаг печати ответа посимвольно (Phase 64b).
+const _typewriterTick = Duration(milliseconds: 20);
+
+/// Максимум шагов печати: длинные ответы печатаются группами символов,
+/// чтобы анимация не длилась дольше ~2 секунд (Phase 64b).
+const _typewriterMaxTicks = 100;
+
 /// Чат с AI-помощником (Phase 25a, ADR-041).
 ///
 /// История хранится локально; сеть используется только по явной отправке
@@ -43,6 +53,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final ScrollController _scrollController = ScrollController();
   List<ChatMessage> _messages = [];
   bool _isSending = false;
+
+  /// Сообщение, которое печатается в UI посимвольно (64b): только свежий
+  /// ответ, история показывается сразу. В БД ответ уже сохранён целиком.
+  int? _animatingMessageId;
 
   /// Активная сессия (ADR-046); null — новый пустой чат, сессия создастся
   /// при первой отправке.
@@ -121,6 +135,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     setState(() {
       _activeSessionId = sessionId;
       _messages = [];
+      _animatingMessageId = null;
     });
     unawaited(_loadHistory());
   }
@@ -131,11 +146,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
     setState(() => _isSending = true);
+    var succeeded = false;
     try {
       final reply = await ref.read(sendChatMessageProvider)(
         text,
         sessionId: _activeSessionId,
       );
+      succeeded = true;
       _controller.clear();
       if (mounted) {
         setState(() => _activeSessionId = reply.sessionId);
@@ -171,7 +188,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         }
         ref.invalidate(chatSessionsProvider);
         await _loadHistory();
-        setState(() => _isSending = false);
+        setState(() {
+          // Свежий ответ печатается в UI; в БД он уже сохранён (64b).
+          if (succeeded &&
+              _messages.isNotEmpty &&
+              _messages.last.role == ChatRole.assistant) {
+            _animatingMessageId = _messages.last.id;
+          }
+          _isSending = false;
+        });
         _scrollToBottom();
       }
     }
@@ -269,7 +294,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 if (messageIndex >= _messages.length) {
                   return const _TypingIndicator();
                 }
-                return _MessageBubble(message: _messages[messageIndex]);
+                final message = _messages[messageIndex];
+                return _MessageBubble(
+                  key: ValueKey(message.id),
+                  message: message,
+                  animate: message.id == _animatingMessageId,
+                );
               },
             ),
           ),
@@ -311,9 +341,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
 /// Пузырь одного сообщения: user справа, assistant слева.
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message});
+  const _MessageBubble({
+    required this.message,
+    this.animate = false,
+    super.key,
+  });
 
   final ChatMessage message;
+
+  /// Печатать ли ответ посимвольно (64b): только свежий ответ API.
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
@@ -330,8 +367,10 @@ class _MessageBubble extends StatelessWidget {
       ),
       child: isUser
           ? Text(message.content, style: TextStyle(color: scheme.onPrimary))
-          // Ответы модели — Markdown (Phase 45, ADR-047); пользовательский
-          // ввод остаётся обычным текстом.
+          // Ответы модели — Markdown (Phase 45, ADR-047); свежий ответ
+          // печатается посимвольно (64b), история показывается сразу.
+          : animate
+          ? _TypewriterMarkdown(data: message.content)
           : AssistantMarkdown(data: message.content),
     );
     // Аватарки как в мессенджере (Phase 41): ассистент слева, пользователь
@@ -400,14 +439,57 @@ class _GreetingBubble extends StatelessWidget {
   }
 }
 
-/// Индикатор «помощник печатает»: три точки, без бесконечной анимации
-/// (иначе pumpAndSettle в тестах не завершится).
-class _TypingIndicator extends StatelessWidget {
+/// Индикатор «помощник печатает»: три пульсирующие точки (Phase 64b).
+///
+/// Пульсация уважает системный запрет анимаций (accessibility): при запрете
+/// точки статичны, а pumpAndSettle в тестах завершается. Индикатор
+/// транзиентный — удаляется вместе с ответом, тикер не переживает его.
+class _TypingIndicator extends StatefulWidget {
   const _TypingIndicator();
+
+  @override
+  State<_TypingIndicator> createState() => _TypingIndicatorState();
+}
+
+class _TypingIndicatorState extends State<_TypingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: _typingPulseDuration,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Треугольная волна 0→1→0 со сдвигом фазы для каждой точки.
+  double _pulse(int index) {
+    final t = (_controller.value - index * 0.2) % 1.0;
+    return t < 0.5 ? t * 2 : (1 - t) * 2;
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final animated = !MediaQuery.disableAnimationsOf(context);
     return Align(
       key: const Key('chat-typing-indicator'),
       alignment: Alignment.centerLeft,
@@ -418,23 +500,112 @@ class _TypingIndicator extends StatelessWidget {
           color: scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < 3; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: scheme.onSurfaceVariant,
-                  shape: BoxShape.circle,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Opacity(
+                  opacity: animated ? 0.25 + 0.75 * _pulse(i) : 1,
+                  child: Transform.scale(
+                    scale: animated ? 0.8 + 0.4 * _pulse(i) : 1,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: scheme.onSurfaceVariant,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Печать ответа посимвольно (Phase 64b): только UI, в БД ответ уже
+/// сохранён целиком. При запрете анимаций текст показывается сразу.
+///
+/// Шаг адаптивный: короткие ответы печатаются по символу за 20 мс,
+/// длинные — группами, чтобы анимация укладывалась в ~2 секунды.
+class _TypewriterMarkdown extends StatefulWidget {
+  const _TypewriterMarkdown({required this.data});
+
+  final String data;
+
+  @override
+  State<_TypewriterMarkdown> createState() => _TypewriterMarkdownState();
+}
+
+class _TypewriterMarkdownState extends State<_TypewriterMarkdown> {
+  int _revealed = 0;
+  Timer? _timer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_TypewriterMarkdown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.data != widget.data) {
+      _timer?.cancel();
+      _timer = null;
+      _revealed = 0;
+      _sync();
+    }
+  }
+
+  void _sync() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _timer?.cancel();
+      _timer = null;
+      if (_revealed != widget.data.length) {
+        setState(() => _revealed = widget.data.length);
+      }
+      return;
+    }
+    if (_timer != null || _revealed >= widget.data.length) {
+      return;
+    }
+    final step = _stepFor(widget.data.length);
+    _timer = Timer.periodic(_typewriterTick, (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        final next = _revealed + step;
+        _revealed = next >= widget.data.length ? widget.data.length : next;
+      });
+      if (_revealed >= widget.data.length) {
+        _timer?.cancel();
+        _timer = null;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      AssistantMarkdown(data: widget.data.substring(0, _revealed));
+}
+
+/// Шаг печати: не больше [_typewriterMaxTicks] шагов на весь ответ.
+int _stepFor(int length) {
+  final step = (length / _typewriterMaxTicks).ceil();
+  return step < 1 ? 1 : step;
 }

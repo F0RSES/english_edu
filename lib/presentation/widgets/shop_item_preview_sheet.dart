@@ -75,7 +75,7 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          item.name,
+          S.shopItemName(item.id, lang),
           textAlign: TextAlign.center,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,

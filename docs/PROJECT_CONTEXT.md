@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-63b закрыта (превью темы: переключатель солнца/луны показывает светлую/тёмную версию макета, по умолчанию наследуется brightness приложения; HomeScreenMockup перекрашивается через Theme без изменений; глобальная тема не меняется). Схема v25, 22 таблицы; 1396 тестов, 61 ADR (ADR-046…061 Proposed). Следующая: по плану владельца.
+64a закрыта (названия товаров магазина локализованы RU/EN: S.shopItemName по id, 40 ключей с адаптивными переводами, карточки и шторка показывают перевод; VO не менялся). Схема v25, 22 таблицы; 1398 тестов, 61 ADR (ADR-046…061 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -86,6 +86,7 @@
 - Phase 62c — Уникальные рабочие шрифты (BL-140, ADR-060 Proposed): 6 Google-имён → системные алиасы Android (sans-serif/-light/-black/-condensed, fantasy, serif|italic), id сохранены; shopFontOf во всех потребителях; italic всех стилей textTheme; стиль чата у всех текстов подтверждён. 1394 теста.
 - Phase 63a — Кастомные шрифты из zip + фиксы UI (BL-141, ADR-061 Proposed): 9 TTF + Inter (pubspec-семейства = имена файлов, tools/check_fonts.dart), id сохранены; Inter восстановлен из git; аватар без мерцания (стабильный AvatarFrame + _AvatarImage gaplessPlayback); табы scrollable+center; «Закрыть» стандартным стилем; долг BL-142 (ProfileScreen._avatar). 1395 тестов.
 - Phase 63b — Переключатель тем в превью (BL-143): ShopThemePreviewDialog StatefulWidget, _isDarkMode наследует brightness приложения, IconButton солнца/луны вне IgnorePointer, buildDarkTheme/buildLightTheme; макет перекрашивается через Theme.of без изменений. 1396 тестов.
+- Phase 64a — Локализация названий товаров (BL-144): S.shopItemName(id, lang), ключ shop.item.<id> (id как ключ, ShopItem не менялся), 40 ключей RU/EN; карточки витрины и заголовок шторки локализованы. 1398 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

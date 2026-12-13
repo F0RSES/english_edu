@@ -1076,6 +1076,13 @@ final class S {
   /// Валюта «Монеты»: подпись бейджа баланса (Phase 57a).
   static String shopCoins(AppLanguage l) => _t('shop.coins', l);
 
+  /// Локализованное имя товара магазина по id (Phase 64a).
+  ///
+  /// Ключ — `shop.item.<id>`; id каталога стабилен (инвентарь хранит id),
+  /// поэтому перевод не зависит от английского продуктового имени.
+  static String shopItemName(String id, AppLanguage l) =>
+      _t('shop.item.$id', l);
+
   /// SnackBar о награде за достижение (Phase 57d).
   static String achievementReward(String title, int n, AppLanguage l) {
     final coins = pluralize(
@@ -2713,6 +2720,74 @@ final class S {
     // Shop (Phase 57a).
     'shop': {'ru': 'Магазин', 'en': 'Shop'},
     'shop.coins': {'ru': 'Монеты', 'en': 'Coins'},
+    // Имена товаров магазина: ключ = id товара (Phase 64a).
+    'shop.item.frame_bronze': {'ru': 'Бронзовая рамка', 'en': 'Bronze Frame'},
+    'shop.item.frame_silver': {'ru': 'Серебряная рамка', 'en': 'Silver Frame'},
+    'shop.item.frame_gold': {'ru': 'Золотая рамка', 'en': 'Gold Frame'},
+    'shop.item.frame_neon': {'ru': 'Неоновая рамка', 'en': 'Neon Frame'},
+    'shop.item.frame_blood': {'ru': 'Кровавая рамка', 'en': 'Blood Frame'},
+    'shop.item.frame_azure': {'ru': 'Лазурная рамка', 'en': 'Azure Frame'},
+    'shop.item.frame_violet': {'ru': 'Фиолетовая рамка', 'en': 'Violet Frame'},
+    'shop.item.frame_rose': {'ru': 'Розовая рамка', 'en': 'Rose Frame'},
+    'shop.item.frame_ice': {'ru': 'Ледяная рамка', 'en': 'Ice Frame'},
+    'shop.item.frame_obsidian': {
+      'ru': 'Обсидиановая рамка',
+      'en': 'Obsidian Frame',
+    },
+    'shop.item.theme_forest': {'ru': 'Лесная тема', 'en': 'Forest Theme'},
+    'shop.item.theme_ocean': {'ru': 'Океанская тема', 'en': 'Ocean Theme'},
+    'shop.item.theme_sunset': {'ru': 'Тема заката', 'en': 'Sunset Theme'},
+    'shop.item.theme_cyberpunk': {
+      'ru': 'Тема киберпанка',
+      'en': 'Cyberpunk Theme',
+    },
+    'shop.item.theme_midnight': {
+      'ru': 'Полночная тема',
+      'en': 'Midnight Theme',
+    },
+    'shop.item.theme_crimson': {'ru': 'Багровая тема', 'en': 'Crimson Theme'},
+    'shop.item.theme_sakura': {'ru': 'Тема сакуры', 'en': 'Sakura Theme'},
+    'shop.item.theme_amber': {'ru': 'Янтарная тема', 'en': 'Amber Theme'},
+    'shop.item.theme_arctic': {'ru': 'Арктическая тема', 'en': 'Arctic Theme'},
+    'shop.item.theme_monochrome': {
+      'ru': 'Монохромная тема',
+      'en': 'Monochrome Theme',
+    },
+    'shop.item.font_serif': {'ru': 'Шрифт с засечками', 'en': 'Faust Antiqua'},
+    'shop.item.font_mono': {'ru': 'Пиксельный шрифт', 'en': 'Konpyuta Font'},
+    'shop.item.font_cursive': {
+      'ru': 'Рукописный шрифт',
+      'en': 'Handwritten Font',
+    },
+    'shop.item.font_inter': {'ru': 'Шрифт Inter', 'en': 'Inter Font'},
+    'shop.item.font_roboto_slab': {
+      'ru': 'Шрифт без засечек',
+      'en': 'Helvetsia Font',
+    },
+    'shop.item.font_merriweather': {
+      'ru': 'Округлый шрифт',
+      'en': 'Sorbonne Font',
+    },
+    'shop.item.font_oswald': {'ru': 'Узкий шрифт', 'en': 'Blanchard Font'},
+    'shop.item.font_lato': {'ru': 'Жирный шрифт', 'en': 'Burlington Black'},
+    'shop.item.font_montserrat': {
+      'ru': 'Декоративный шрифт',
+      'en': 'Allegro Deco',
+    },
+    'shop.item.font_playfair': {
+      'ru': 'Курсивный шрифт',
+      'en': 'Ronaldson Italic',
+    },
+    'shop.item.text_teal': {'ru': 'Бирюзовый текст', 'en': 'Teal Text'},
+    'shop.item.text_purple': {'ru': 'Фиолетовый текст', 'en': 'Purple Text'},
+    'shop.item.text_crimson': {'ru': 'Багровый текст', 'en': 'Crimson Text'},
+    'shop.item.text_green': {'ru': 'Зелёный текст', 'en': 'Green Text'},
+    'shop.item.text_blue': {'ru': 'Синий текст', 'en': 'Blue Text'},
+    'shop.item.text_neon': {'ru': 'Неоновый текст', 'en': 'Neon Text'},
+    'shop.item.text_amber': {'ru': 'Янтарный текст', 'en': 'Amber Text'},
+    'shop.item.text_rose': {'ru': 'Розовый текст', 'en': 'Rose Text'},
+    'shop.item.text_ice': {'ru': 'Ледяной текст', 'en': 'Ice Text'},
+    'shop.item.text_slate': {'ru': 'Сланцевый текст', 'en': 'Slate Text'},
     // Shop storefront (Phase 57b).
     'shop.tabFrames': {'ru': 'Рамки', 'en': 'Frames'},
     'shop.tabThemes': {'ru': 'Темы', 'en': 'Themes'},

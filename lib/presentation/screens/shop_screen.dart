@@ -311,7 +311,7 @@ class _ItemCard extends ConsumerWidget {
             _preview(theme, accent),
             const SizedBox(height: 6),
             Text(
-              item.name,
+              S.shopItemName(item.id, lang),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

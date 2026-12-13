@@ -2,6 +2,7 @@ import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/domain/value_objects/achievement_type.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/daily_challenge_type.dart';
+import 'package:english_edu/domain/value_objects/shop_catalog.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -532,6 +533,31 @@ void main() {
     test('typingLetterHint uses letter/letters in English', () {
       expect(S.typingLetterHint(1, 'm', AppLanguage.en), '1 letter, m...');
       expect(S.typingLetterHint(4, 'm', AppLanguage.en), '4 letters, m...');
+    });
+
+    test('every shop item has ru and en names (Phase 64a)', () {
+      // Динамически покрывает все 40 товаров: новый товар без перевода
+      // упадёт здесь (fallback вернул бы сам ключ).
+      for (final item in ShopCatalog.items) {
+        for (final lang in AppLanguage.values) {
+          final name = S.shopItemName(item.id, lang);
+          expect(name, isNotEmpty, reason: '${item.id} $lang');
+          expect(
+            name,
+            isNot(equals('shop.item.${item.id}')),
+            reason: '${item.id} $lang',
+          );
+        }
+      }
+      // Красивые адаптивные переводы, не транслит.
+      expect(
+        S.shopItemName('frame_silver', AppLanguage.ru),
+        'Серебряная рамка',
+      );
+      expect(S.shopItemName('theme_forest', AppLanguage.ru), 'Лесная тема');
+      expect(S.shopItemName('font_serif', AppLanguage.ru), 'Шрифт с засечками');
+      expect(S.shopItemName('text_blue', AppLanguage.ru), 'Синий текст');
+      expect(S.shopItemName('frame_silver', AppLanguage.en), 'Silver Frame');
     });
   });
 }

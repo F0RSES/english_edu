@@ -65,9 +65,9 @@ void main() {
     expect(find.text('Темы'), findsOneWidget);
     expect(find.text('Шрифты'), findsOneWidget);
     expect(find.text('Цвет текста'), findsOneWidget);
-    expect(find.text('Bronze Frame'), findsOneWidget);
-    expect(find.text('Silver Frame'), findsOneWidget);
-    expect(find.text('Gold Frame'), findsOneWidget);
+    expect(find.text('Бронзовая рамка'), findsOneWidget);
+    expect(find.text('Серебряная рамка'), findsOneWidget);
+    expect(find.text('Золотая рамка'), findsOneWidget);
     // Рамки в карточках — контур цвета предмета, не иконка (60a).
     final framePreview = tester.widget<Container>(
       find.byKey(const Key('shop-card-frame-frame_bronze')),
@@ -206,7 +206,7 @@ void main() {
     await tester.tap(find.text('Темы'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Forest Theme'), findsOneWidget);
+    expect(find.text('Лесная тема'), findsOneWidget);
     // Темы в карточках — кружок seed-цвета, не иконка (60a).
     final themeCircle = tester.widget<Container>(
       find.byKey(const Key('shop-card-theme-theme_ocean')),
@@ -230,6 +230,24 @@ void main() {
     expect(find.text('Frames'), findsOneWidget);
     expect(find.text('Buy'), findsWidgets);
     expect(find.text('Need 30 more'), findsOneWidget);
+    // Имена товаров тоже локализованы (64a).
+    expect(find.text('Bronze Frame'), findsOneWidget);
+  });
+
+  testWidgets('should_localize_item_names_when_language_changes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    expect(find.text('Серебряная рамка'), findsOneWidget);
+    expect(find.text('Silver Frame'), findsNothing);
+
+    await tester.pumpWidget(
+      host(settings: const UserSettings(language: AppLanguage.en)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Silver Frame'), findsOneWidget);
+    expect(find.text('Серебряная рамка'), findsNothing);
   });
 
   testWidgets('should_open_preview_sheet_when_card_tapped', (tester) async {
@@ -237,7 +255,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Тап по карточке (не по кнопке «Купить») открывает осмотр.
-    await tester.tap(find.text('Bronze Frame'));
+    await tester.tap(find.text('Бронзовая рамка'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AppBottomSheet), findsOneWidget);
@@ -263,7 +281,7 @@ void main() {
 
     await tester.tap(find.text('Шрифты'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Faust Antiqua'));
+    await tester.tap(find.text('Шрифт с засечками'));
     await tester.pumpAndSettle();
 
     // Образец шрифта вместо панграммы; приложение не изменилось (60b).
@@ -292,7 +310,7 @@ void main() {
     );
     final schemeBefore = container.read(appThemeProvider).colorScheme;
 
-    await tester.tap(find.text('Bronze Frame'));
+    await tester.tap(find.text('Бронзовая рамка'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pumpAndSettle();
@@ -318,7 +336,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Bronze Frame'));
+    await tester.tap(find.text('Бронзовая рамка'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('shop-preview-apply')), findsOneWidget);
@@ -336,7 +354,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Silver Frame'));
+    await tester.tap(find.text('Серебряная рамка'));
     await tester.pumpAndSettle();
 
     // До «Попробовать» превью показывает экипированную бронзовую рамку.
@@ -377,7 +395,7 @@ void main() {
 
     await tester.tap(find.text('Темы'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ocean Theme'));
+    await tester.tap(find.text('Океанская тема'));
     await tester.pumpAndSettle();
 
     // Старого мини-макета в шторке больше нет (61).
@@ -436,7 +454,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Темы'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ocean Theme'));
+    await tester.tap(find.text('Океанская тема'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pump();
@@ -466,7 +484,7 @@ void main() {
 
     await tester.tap(find.text('Темы'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ocean Theme'));
+    await tester.tap(find.text('Океанская тема'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pump();
@@ -551,7 +569,7 @@ void main() {
 
     await tester.tap(find.text('Шрифты'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Faust Antiqua'));
+    await tester.tap(find.text('Шрифт с засечками'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pump();
@@ -618,7 +636,7 @@ void main() {
 
     await tester.tap(find.text('Цвет текста'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Purple Text'));
+    await tester.tap(find.text('Фиолетовый текст'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pump();
@@ -664,9 +682,9 @@ void main() {
 
     await tester.tap(find.text('Шрифты'));
     await tester.pumpAndSettle();
-    // Ronaldson Italic — 10-я карточка, ниже видимой области сетки.
+    // Курсивный шрифт — 10-я карточка, ниже видимой области сетки.
     await tester.scrollUntilVisible(
-      find.text('Ronaldson Italic'),
+      find.text('Курсивный шрифт'),
       200,
       scrollable: find.descendant(
         of: find.byKey(const Key('shop-grid-font')),
@@ -674,7 +692,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ronaldson Italic'));
+    await tester.tap(find.text('Курсивный шрифт'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-try')));
     await tester.pump();
@@ -714,7 +732,7 @@ void main() {
 
     await tester.tap(find.text('Шрифты'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Faust Antiqua'));
+    await tester.tap(find.text('Шрифт с засечками'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('shop-preview-apply')));
     await tester.pumpAndSettle();

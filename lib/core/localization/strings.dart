@@ -2794,15 +2794,15 @@ final class S {
     'shop.item.text_rose': {'ru': 'Розовый текст', 'en': 'Rose Text'},
     'shop.item.text_ice': {'ru': 'Ледяной текст', 'en': 'Ice Text'},
     'shop.item.text_slate': {'ru': 'Сланцевый текст', 'en': 'Slate Text'},
-    // Голоса озвучки (Phase 65d).
+    // Голоса озвучки Kokoro (Phase 66).
     'shop.item.voice_standard': {'ru': 'Стандартный', 'en': 'Standard'},
-    'shop.item.voice_deep': {'ru': 'Низкий голос', 'en': 'Deep Voice'},
-    'shop.item.voice_fast': {'ru': 'Быстрый', 'en': 'Fast Talker'},
+    'shop.item.voice_deep': {'ru': 'Адам', 'en': 'Adam'},
+    'shop.item.voice_fast': {'ru': 'Белла', 'en': 'Bella'},
     'shop.item.voice_british': {
-      'ru': 'Британский акцент',
-      'en': 'British Accent',
+      'ru': 'Эмма (британский)',
+      'en': 'Emma (British)',
     },
-    'shop.item.voice_slow': {'ru': 'Медленный и чёткий', 'en': 'Slow & Clear'},
+    'shop.item.voice_slow': {'ru': 'Сара', 'en': 'Sarah'},
     // Shop storefront (Phase 57b).
     'shop.tabFrames': {'ru': 'Рамки', 'en': 'Frames'},
     'shop.tabThemes': {'ru': 'Темы', 'en': 'Themes'},

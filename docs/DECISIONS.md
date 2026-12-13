@@ -1146,6 +1146,23 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** KGP-предупреждение ADR-018 возвращается (flutter_tts 4.2.5 применяет Kotlin Gradle Plugin): сборка на Flutter 3.47.9 проходит с предупреждением, будущее обновление Flutter может сломать сборку — слежение BL-154. `<queries>` TTS_SERVICE в AndroidManifest уже есть (ADR-018), minSdk 21 выполнен. Достижение purchasesAll теперь требует 45 предметов.
 - **Open questions:** реальное звучание голосов на устройстве (системный TTS) не проверено в среде разработки.
 
+### ADR-064: Offline neural TTS (Kokoro) with embedded voices
+- **Status:** Proposed
+- **Date:** 2026-12-13
+- **Context:** Владелец хочет «живые» нейросетевые голоса вместо системного TTS, полностью офлайн, встроенные в APK (Phase 66). Разведка pub.dev + исходников: `neural_tts 0.4.1` — download-centric (dio, `downloader.getEngineDir`), не соответствует критерию «только локальные ассеты»; `kokoro_tts_flutter 0.2.0+1` — `KokoroConfig(modelPath, voicesPath, isInt8)`, модель и голоса через `rootBundle`, фонемизация malsami (Dart G2P, словари в пакете) — данные espeak-ng не нужны.
+- **Decision:**
+  - Зависимости: `kokoro_tts_flutter ^0.2.0+1` + `just_audio ^0.10.6` (воспроизведение WAV: пакет синтезирует PCM, плеера не содержит); `flutter_tts` удалён (выбор движка ADR-063 заменён).
+  - Ассеты: `assets/tts/kokoro/kokoro-v1.0.int8.onnx` (92 МБ; fp32 325 МБ отклонён по размеру) + `voices.json` — подмножество 5 голосов из `voices-v1.0.bin` (конвертация numpy по README пакета); `assets/tokenizer_vocab.json` и `assets/lexicon.json` — обязательны: пакет читает их по фиксированным путям `assets/` (не `packages/`).
+  - `KokoroTtsService implements TtsService`: ленивая инициализация при первом speak (модель копируется во временный файл — требование flutter_onnxruntime), `createTTS` асинхронный (нативный инференс, UI не блокируется), скорость приложения 0.1..1.0 ×2 → шкала Kokoro 0.5..2.0 с clamp, PCM16 → WAV → just_audio. `pitch` удалён из интерфейса: Kokoro не управляет высотой.
+  - Магазин: data формата `voice:<kokoro_id>`; id и цены сохранены (инвентарь хранит id): voice_standard→af_heart (бесплатный), voice_deep→am_adam, voice_fast→af_bella, voice_british→bf_emma, voice_slow→af_sarah. VO `TtsVoice.parse` заменяет `TtsVoiceParams` (65d).
+  - `equippedVoiceProvider` (`FutureProvider<String>`): экипированный голос, иначе af_heart; паттерн 65d — одноразовый `getEquipped` + watch потока для инвалидации. Все потребители TTS (оба диктанта, word_card, тестовая кнопка настроек, превью магазина) озвучивают экипированным голосом.
+- **Alternatives considered:**
+  - (A) neural_tts — отклонён: требует скачивания моделей, критерий владельца «локальные ассеты» не выполнен.
+  - (B) sherpa_onnx — отклонён: требует espeak-ng-data и ручной реализации воспроизведения, интеграция тяжелее при том же результате.
+  - (C) fp32-модель — отклонена: 325 МБ против 92 МБ int8 при сопоставимом качестве для учебных фраз.
+- **Consequences:** APK растёт на ~100+ МБ (модель, голоса, нативные библиотеки ORT); первая инициализация копирует 92 МБ во временный файл (разово на процесс); выбор голоса в настройках (`ttsVoice`, BCP-47) больше не влияет на озвучку — долг BL-156; KGP-предупреждение теперь от flutter_onnxruntime (BL-154 обновлён). Реальное звучание на устройстве не проверено в среде разработки.
+- **Open questions:** качество int8 против fp32 и задержка синтеза на слабых устройствах — проверка владельцем на устройстве.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1212,3 +1229,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-061 | Custom TTF fonts from assets and shop UI fixes | Proposed |
 | ADR-062 | Word-wrapping code blocks in assistant markdown | Proposed |
 | ADR-063 | TTS voices shop and return to flutter_tts | Proposed |
+| ADR-064 | Offline neural TTS (Kokoro) with embedded voices | Proposed |

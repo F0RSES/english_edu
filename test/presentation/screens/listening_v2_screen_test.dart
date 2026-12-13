@@ -80,11 +80,11 @@ void main() {
 
     expect(tts.speakCount, 1);
     expect(tts.lastText, _sentence);
-    expect(tts.lastVoice, 'en-US');
+    expect(tts.lastVoice, 'af_heart');
     expect(tts.lastSpeed, 0.5);
   });
 
-  testWidgets('equipped shop voice overrides settings (65d)', (tester) async {
+  testWidgets('equipped shop voice overrides settings (66)', (tester) async {
     final tts = FakeTtsService();
     await tester.pumpWidget(
       host(tts: tts, equipped: {ShopItemType.ttsVoice: 'voice_slow'}),
@@ -95,9 +95,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tts.lastText, _sentence);
-    expect(tts.lastVoice, 'en-US');
-    expect(tts.lastSpeed, 0.3);
-    expect(tts.lastPitch, 1.0);
+    expect(tts.lastVoice, 'af_sarah');
+    expect(tts.lastSpeed, 0.5);
   });
 
   testWidgets('show translation reveals the hint', (tester) async {

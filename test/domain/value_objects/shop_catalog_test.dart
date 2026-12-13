@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:english_edu/domain/value_objects/shop_catalog.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
-import 'package:english_edu/domain/value_objects/tts_voice_params.dart';
+import 'package:english_edu/domain/value_objects/tts_voice.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -53,11 +53,7 @@ void main() {
       (item) => item.type == ShopItemType.ttsVoice,
     );
     for (final item in voices) {
-      expect(
-        () => TtsVoiceParams.parse(item.data),
-        returnsNormally,
-        reason: item.id,
-      );
+      expect(() => TtsVoice.parse(item.data), returnsNormally, reason: item.id);
     }
     expect(ShopCatalog.byId('voice_standard')!.price, 0);
   });

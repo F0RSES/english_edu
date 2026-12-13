@@ -69,16 +69,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  /// Пробная озвучка экипированным голосом Kokoro (Phase 66); скорость —
+  /// из настроек.
   Future<void> _testSpeak(UserSettings settings) async {
     final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
     try {
+      final voice = await ref.read(equippedVoiceProvider.future);
       await ref
           .read(ttsProvider)
-          .speak(
-            'Hello world',
-            voice: settings.ttsVoice,
-            speed: settings.ttsSpeed,
-          );
+          .speak('Hello world', voice: voice, speed: settings.ttsSpeed);
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('TTS failed', error, stack);
       if (mounted) {

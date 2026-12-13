@@ -38,20 +38,18 @@ class _WordCardState extends ConsumerState<WordCard> {
   String? _association;
   bool _loading = false;
 
-  /// Озвучивает термин настройками из `UserSettings`.
+  /// Озвучивает термин экипированным голосом Kokoro (Phase 66); скорость —
+  /// из настроек.
   ///
-  /// Ошибка плагина не должна ломать урок: логируем и показываем SnackBar.
+  /// Ошибка движка не должна ломать урок: логируем и показываем SnackBar.
   Future<void> _speak() async {
     final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
     try {
+      final voice = await ref.read(equippedVoiceProvider.future);
       final settings = await ref.read(settingsRepositoryProvider).get();
       await ref
           .read(ttsProvider)
-          .speak(
-            widget.word.term,
-            voice: settings.ttsVoice,
-            speed: settings.ttsSpeed,
-          );
+          .speak(widget.word.term, voice: voice, speed: settings.ttsSpeed);
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('TTS failed', error, stack);
       if (mounted) {

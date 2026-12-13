@@ -279,10 +279,10 @@ void main() {
 
     expect(find.byKey(const Key('shop-grid-ttsVoice')), findsOneWidget);
     expect(find.text('Стандартный'), findsOneWidget);
-    expect(find.text('Низкий голос'), findsOneWidget);
-    expect(find.text('Быстрый'), findsOneWidget);
-    expect(find.text('Британский акцент'), findsOneWidget);
-    expect(find.text('Медленный и чёткий'), findsOneWidget);
+    expect(find.text('Адам'), findsOneWidget);
+    expect(find.text('Белла'), findsOneWidget);
+    expect(find.text('Эмма (британский)'), findsOneWidget);
+    expect(find.text('Сара'), findsOneWidget);
   });
 
   testWidgets('should_speak_sample_with_item_params_when_listen_tapped', (
@@ -294,8 +294,8 @@ void main() {
     await tester.tap(find.text('Голоса'));
     await tester.pumpAndSettle();
 
-    // Тап по карточке открывает осмотр голоса (65d).
-    await tester.tap(find.text('Низкий голос'));
+    // Тап по карточке открывает осмотр голоса (65d, 66: Kokoro).
+    await tester.tap(find.text('Адам'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('shop-preview-voice')), findsOneWidget);
@@ -303,9 +303,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tts.lastText, 'Hello! This is how I sound.');
-    expect(tts.lastVoice, 'en-US');
-    expect(tts.lastSpeed, 0.5);
-    expect(tts.lastPitch, 0.5);
+    expect(tts.lastVoice, 'am_adam');
   });
 
   testWidgets('should_buy_free_standard_voice_when_zero_coins', (tester) async {

@@ -307,42 +307,42 @@ final class ShopCatalog {
       price: 60,
       data: '#455A64',
     ),
-    // Голоса озвучки (Phase 65d): data — параметры TtsVoiceParams.parse.
-    // Standard бесплатный (price 0) и повторяет настройки по умолчанию.
+    // Голоса озвучки Kokoro (Phase 66): data — 'voice:<kokoro_id>'.
+    // Standard бесплатный (price 0); id сохранены от 65d (инвентарь).
     ShopItem(
       id: 'voice_standard',
-      name: 'Standard Voice',
+      name: 'Default Voice',
       type: ShopItemType.ttsVoice,
       price: 0,
-      data: 'lang:en-US,pitch:1.0,rate:0.5',
+      data: 'voice:af_heart',
     ),
     ShopItem(
       id: 'voice_deep',
-      name: 'Deep Voice',
+      name: 'Adam Voice',
       type: ShopItemType.ttsVoice,
       price: 150,
-      data: 'lang:en-US,pitch:0.5,rate:0.5',
+      data: 'voice:am_adam',
     ),
     ShopItem(
       id: 'voice_fast',
-      name: 'Fast Talker',
+      name: 'Bella Voice',
       type: ShopItemType.ttsVoice,
       price: 120,
-      data: 'lang:en-US,pitch:1.0,rate:1.0',
+      data: 'voice:af_bella',
     ),
     ShopItem(
       id: 'voice_british',
-      name: 'British Accent',
+      name: 'Emma British Voice',
       type: ShopItemType.ttsVoice,
       price: 200,
-      data: 'lang:en-GB,pitch:1.0,rate:0.5',
+      data: 'voice:bf_emma',
     ),
     ShopItem(
       id: 'voice_slow',
-      name: 'Slow & Clear',
+      name: 'Sarah Voice',
       type: ShopItemType.ttsVoice,
       price: 100,
-      data: 'lang:en-US,pitch:1.0,rate:0.3',
+      data: 'voice:af_sarah',
     ),
   ];
 

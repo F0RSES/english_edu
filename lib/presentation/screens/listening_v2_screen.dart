@@ -106,10 +106,10 @@ class _ListeningV2ScreenState extends ConsumerState<ListeningV2Screen> {
     }
   }
 
-  /// Озвучивает текущее предложение эффективным голосом (Phase 65d:
-  /// экипированный голос магазина важнее настроек пользователя).
+  /// Озвучивает текущее предложение экипированным голосом Kokoro
+  /// (Phase 66); скорость — из настроек пользователя.
   ///
-  /// Ошибка плагина не ломает игру: озвучку можно повторить, а перевод
+  /// Ошибка движка не ломает игру: озвучку можно повторить, а перевод
   /// раскрывается кнопкой — предложение можно ввести и по подсказке.
   Future<void> _speak() async {
     final puzzle = _puzzle;
@@ -118,15 +118,11 @@ class _ListeningV2ScreenState extends ConsumerState<ListeningV2Screen> {
     }
     unawaited(HapticFeedback.selectionClick());
     try {
-      final params = await ref.read(ttsParamsProvider.future);
+      final voice = await ref.read(equippedVoiceProvider.future);
+      final settings = await ref.read(settingsRepositoryProvider).get();
       await ref
           .read(ttsProvider)
-          .speak(
-            puzzle.sentence,
-            voice: params.lang,
-            speed: params.rate,
-            pitch: params.pitch,
-          );
+          .speak(puzzle.sentence, voice: voice, speed: settings.ttsSpeed);
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('Listening TTS failed', error, stack);
       if (mounted) {

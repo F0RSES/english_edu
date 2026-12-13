@@ -7,7 +7,7 @@ import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/purchase_result.dart';
 import 'package:english_edu/domain/value_objects/shop_item.dart';
 import 'package:english_edu/domain/value_objects/shop_item_type.dart';
-import 'package:english_edu/domain/value_objects/tts_voice_params.dart';
+import 'package:english_edu/domain/value_objects/tts_voice.dart';
 import 'package:english_edu/presentation/theme.dart';
 import 'package:english_edu/presentation/widgets/shop_chat_preview_dialog.dart';
 import 'package:english_edu/presentation/widgets/shop_theme_preview_dialog.dart';
@@ -308,22 +308,15 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
     );
   }
 
-  /// «Прослушать» (65d): озвучивает образец с параметрами предмета.
+  /// «Прослушать» (65d, 66): озвучивает образец голосом Kokoro предмета.
   ///
-  /// Ошибка плагина не ломает осмотр: логируем и показываем подсказку,
+  /// Ошибка движка не ломает осмотр: логируем и показываем подсказку,
   /// что озвучка недоступна.
   Future<void> _listen() async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final params = TtsVoiceParams.parse(item.data);
-      await ref
-          .read(ttsProvider)
-          .speak(
-            _voiceSampleText,
-            voice: params.lang,
-            speed: params.rate,
-            pitch: params.pitch,
-          );
+      final voice = TtsVoice.parse(item.data);
+      await ref.read(ttsProvider).speak(_voiceSampleText, voice: voice.id);
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('Voice preview TTS failed', error, stack);
       if (mounted) {

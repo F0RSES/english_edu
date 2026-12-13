@@ -142,24 +142,23 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    // Настройки из UserSettings, а не дефолты плагина.
+    // Голос Kokoro по умолчанию (без экипировки), скорость из настроек.
     expect(harness.tts.lastText, 'apple');
-    expect(harness.tts.lastVoice, 'en-GB');
+    expect(harness.tts.lastVoice, 'af_heart');
     expect(harness.tts.lastSpeed, 0.6);
   });
 
-  testWidgets('speaks with equipped shop voice over settings (65d)', (
+  testWidgets('speaks with equipped shop voice over settings (66)', (
     tester,
   ) async {
     final harness = Harness()..equipped = {ShopItemType.ttsVoice: 'voice_deep'};
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    // Экипированный голос важнее настроек Harness (en-GB/0.6).
+    // Экипированный голос Adam важнее настроек; скорость — из настроек.
     expect(harness.tts.lastText, 'apple');
-    expect(harness.tts.lastVoice, 'en-US');
-    expect(harness.tts.lastSpeed, 0.5);
-    expect(harness.tts.lastPitch, 0.5);
+    expect(harness.tts.lastVoice, 'am_adam');
+    expect(harness.tts.lastSpeed, 0.6);
   });
 
   testWidgets('tap speaker speaks again', (tester) async {

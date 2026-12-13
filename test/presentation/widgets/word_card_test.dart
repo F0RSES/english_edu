@@ -3,6 +3,7 @@ import 'package:english_edu/domain/entities/user_settings.dart';
 import 'package:english_edu/domain/entities/word.dart';
 import 'package:english_edu/domain/usecases/get_word_hint.dart';
 import 'package:english_edu/domain/value_objects/cefr_level.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/word_id.dart';
 import 'package:english_edu/presentation/widgets/word_card.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../core/tts/fake_tts_service.dart';
 import '../../domain/usecases/fakes/fake_hint_generator.dart';
+import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
 import '../../domain/usecases/fakes/fake_word_hint_repository.dart';
 
@@ -29,11 +31,15 @@ Widget host({
   VoidCallback? onTap,
   GetWordHint? hint,
   Word? wordOverride,
+  Map<ShopItemType, String> equipped = const {},
 }) => ProviderScope(
   overrides: [
     ttsProvider.overrideWithValue(tts ?? FakeTtsService()),
     settingsRepositoryProvider.overrideWithValue(
       FakeSettingsRepository(settings),
+    ),
+    inventoryRepositoryProvider.overrideWithValue(
+      FakeInventoryRepository(equipped: equipped),
     ),
     if (hint != null) getWordHintProvider.overrideWithValue(hint),
   ],
@@ -82,7 +88,9 @@ void main() {
     expect(tts.lastText, 'hello');
   });
 
-  testWidgets('speaks with voice and speed from settings', (tester) async {
+  testWidgets('speaks with default kokoro voice and speed from settings (66)', (
+    tester,
+  ) async {
     final tts = FakeTtsService();
     final settings = UserSettings.defaults().copyWith(
       ttsVoice: 'en-GB',
@@ -95,8 +103,29 @@ void main() {
     await tester.tap(find.byIcon(Icons.volume_up));
     await tester.pumpAndSettle();
 
-    expect(tts.lastVoice, 'en-GB');
+    // Голос — экипированный Kokoro (дефолт), не BCP-47 из настроек;
+    // скорость — из настроек.
+    expect(tts.lastVoice, 'af_heart');
     expect(tts.lastSpeed, 0.8);
+  });
+
+  testWidgets('speaks with equipped kokoro voice when item active (66)', (
+    tester,
+  ) async {
+    final tts = FakeTtsService();
+    await tester.pumpWidget(
+      host(
+        revealed: false,
+        tts: tts,
+        equipped: {ShopItemType.ttsVoice: 'voice_british'},
+      ),
+    );
+
+    await tester.tap(find.byIcon(Icons.volume_up));
+    await tester.pumpAndSettle();
+
+    expect(tts.lastText, 'hello');
+    expect(tts.lastVoice, 'bf_emma');
   });
 
   testWidgets('shows a snackbar when speech fails', (tester) async {

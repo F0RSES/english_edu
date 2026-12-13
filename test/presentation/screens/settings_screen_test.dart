@@ -16,6 +16,7 @@ import '../../core/sync/fake_cloud_auth_service.dart';
 import '../../core/sync/fake_cloud_sync_service.dart';
 import '../../core/tts/fake_tts_service.dart';
 import '../../domain/usecases/fakes/fake_frozen_days_repository.dart';
+import '../../domain/usecases/fakes/fake_inventory_repository.dart';
 import '../../domain/usecases/fakes/fake_progress_repository.dart';
 import '../../domain/usecases/fakes/fake_review_log_repository.dart';
 import '../../domain/usecases/fakes/fake_settings_repository.dart';
@@ -59,6 +60,7 @@ final class Harness {
       progressRepositoryProvider.overrideWithValue(progressRepo),
       reviewLogRepositoryProvider.overrideWithValue(logRepo),
       ttsProvider.overrideWithValue(tts),
+      inventoryRepositoryProvider.overrideWithValue(FakeInventoryRepository()),
       notificationServiceProvider.overrideWithValue(notifications),
       cloudAuthServiceProvider.overrideWithValue(auth),
       cloudSyncServiceProvider.overrideWithValue(sync),
@@ -160,7 +162,9 @@ void main() {
     expect(saved, greaterThan(0.5));
   });
 
-  testWidgets('test button speaks with the current settings', (tester) async {
+  testWidgets('test button speaks with the equipped kokoro voice (66)', (
+    tester,
+  ) async {
     final harness = Harness(
       settings: UserSettings.defaults().copyWith(
         ttsVoice: 'en-GB',
@@ -178,8 +182,10 @@ void main() {
     await tester.tap(find.text('Проверить'));
     await tester.pumpAndSettle();
 
+    // Голос — экипированный Kokoro (дефолт af_heart), не BCP-47 настроек;
+    // скорость — из настроек.
     expect(harness.tts.lastText, 'Hello world');
-    expect(harness.tts.lastVoice, 'en-GB');
+    expect(harness.tts.lastVoice, 'af_heart');
     expect(harness.tts.lastSpeed, 0.7);
   });
 

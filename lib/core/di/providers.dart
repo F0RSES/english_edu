@@ -1,10 +1,11 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:english_edu/core/avatar/avatar_storage.dart';
 import 'package:english_edu/core/crash_reporter.dart';
 import 'package:english_edu/core/logger.dart';
 import 'package:english_edu/core/notifications/notification_service.dart';
+import 'package:english_edu/core/tts/just_audio_wav_player.dart';
+import 'package:english_edu/core/tts/kokoro_tts_service.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/data/ai/ai_client.dart';
 import 'package:english_edu/data/db/app_database.dart';
@@ -131,7 +132,7 @@ import 'package:english_edu/domain/value_objects/shop_item_type.dart';
 import 'package:english_edu/domain/value_objects/smart_review_item.dart';
 import 'package:english_edu/domain/value_objects/streak_info.dart';
 import 'package:english_edu/domain/value_objects/today_queue.dart';
-import 'package:english_edu/domain/value_objects/tts_voice_params.dart';
+import 'package:english_edu/domain/value_objects/tts_voice.dart';
 import 'package:english_edu/domain/value_objects/typing_record.dart';
 import 'package:english_edu/domain/value_objects/user_category.dart';
 import 'package:english_edu/domain/value_objects/word_category.dart';
@@ -140,8 +141,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
+import 'package:kokoro_tts_flutter/kokoro_tts_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Riverpod providers без codegen.
@@ -150,34 +151,40 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// намеренно не реализованы и переопределяются в `main`/тестах: база данных,
 /// источник идентификаторов логов и отчётчик сбоев.
 
-/// Озвучивание слов.
+/// Озвучивание нейросетевым Kokoro (Phase 66, ADR-064).
 ///
-/// В тестах переопределяется на фейк: реальный плагин требует платформенного
-/// канала. Флаг платформы внедряется здесь (композиционный корень), чтобы
-/// пересчёт скорости в `FlutterTtsService` был тестируем на любом хосте.
+/// В тестах переопределяется на фейк: реальный движок требует ассетов
+/// модели и нативного ONNX Runtime. Инициализация ленивая — при первом
+/// speak, старт приложения не задерживается.
 final ttsProvider = Provider<TtsService>(
-  (ref) => FlutterTtsService(FlutterTts(), isAndroid: Platform.isAndroid),
+  (ref) => KokoroTtsService(
+    engine: Kokoro(
+      const KokoroConfig(
+        modelPath: kokoroModelAssetPath,
+        voicesPath: kokoroVoicesAssetPath,
+        isInt8: true,
+      ),
+    ),
+    player: JustAudioWavPlayer(),
+  ),
 );
 
-/// Эффективные параметры озвучки (Phase 65d, ADR-063).
+/// Экипированный голос Kokoro (Phase 66, ADR-064).
 ///
-/// Экипированный голос магазина важнее настроек пользователя; без
-/// экипировки — `UserSettings.ttsVoice/ttsSpeed` (pitch обычный).
-/// Предмет читается одноразовым `getEquipped`: ждать `.future` потока
-/// экипировки ненадёжно — без слушателя состояния Riverpod паузит
-/// подписку, и future не завершается. Watch потока даёт пересчёт при
-/// смене экипировки.
-final ttsParamsProvider = FutureProvider<TtsVoiceParams>((ref) async {
+/// Голос магазина важнее настроек; без экипировки — бесплатный Default
+/// (`af_heart`). Предмет читается одноразовым `getEquipped` (паттерн 65d:
+/// `.future` StreamProvider без слушателя состояния не завершается);
+/// watch потока даёт пересчёт при смене экипировки.
+final equippedVoiceProvider = FutureProvider<String>((ref) async {
   ref.watch(equippedItemsProvider);
   final equippedId = await ref
       .watch(inventoryRepositoryProvider)
       .getEquipped(ShopItemType.ttsVoice);
   final item = equippedId == null ? null : ShopCatalog.byId(equippedId);
-  if (item != null) {
-    return TtsVoiceParams.parse(item.data);
+  if (item == null) {
+    return TtsVoice.defaultId;
   }
-  final settings = await ref.watch(settingsRepositoryProvider).get();
-  return TtsVoiceParams(lang: settings.ttsVoice, rate: settings.ttsSpeed);
+  return TtsVoice.parse(item.data).id;
 });
 
 /// Пройден ли онбординг (BL-61).

@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:isolate';
-import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:english_edu/core/tts/kokoro_engine_port.dart';
 import 'package:english_edu/core/tts/kokoro_tts_service.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:kokoro_tts_flutter/kokoro_tts_flutter.dart';
 
@@ -18,8 +20,9 @@ const String _cmdWhoAmI = 'whoami';
 ///
 /// Долгоживущий изолят владеет движком: загрузка 92-МБ модели, разбор
 /// 14-МБ voices.json, словари malsami, фонемизация и инференс выполняются
-/// вне main-изолята — UI не блокируется. Внутри изолята инициализируется
-/// [BackgroundIsolateBinaryMessenger], поэтому rootBundle, path_provider и
+/// вне main-изолята — UI не блокируется. Внутри изолята инициализируются
+/// [BackgroundIsolateBinaryMessenger] и минимальный ServicesBinding
+/// ([initKokoroWorkerServices]), поэтому rootBundle, path_provider и
 /// каналы плагинов работают там. PCM возвращается через
 /// [TransferableTypedData] без копии; WAV и воспроизведение — на main.
 ///
@@ -187,6 +190,105 @@ final class IsolateKokoroEngine implements KokoroEnginePort {
   }
 }
 
+/// Инициализирует сервисы Flutter в background-изоляте воркера (Phase 69).
+///
+/// [BackgroundIsolateBinaryMessenger.ensureInitialized] регистрирует только
+/// мессенджер: `rootBundle` обращается к `ServicesBinding.instance`, который
+/// в background-изоляте не создан — `BindingBase.checkInstance` завершается
+/// `instance!` (в release assert вырезан) и падает с «Null check operator
+/// used on a null value». Создаёт минимальный binding, чей мессенджер
+/// делегирует в [BackgroundIsolateBinaryMessenger]. Вызывать только внутри
+/// воркера; идемпотентна (повторный вызов ничего не делает).
+///
+/// Ограничение хоста: flutter_tester не маршрутизирует ответы платформенных
+/// каналов в background-изоляты, поэтому полная загрузка ассетов проверяется
+/// только на устройстве (ADR-066).
+void initKokoroWorkerServices(RootIsolateToken token) {
+  if (_workerBinding != null) {
+    return;
+  }
+  BackgroundIsolateBinaryMessenger.ensureInitialized(token);
+  _workerBinding = _WorkerBinding();
+}
+
+/// Binding воркера — изолят-локальный синглтон (паттерн `_instance` SDK):
+/// BindingBase допускает один binding на изолят, guard защищает от повторного
+/// создания.
+_WorkerBinding? _workerBinding;
+
+/// Минимальный binding воркера: rootBundle и каналы без UI.
+///
+/// [SchedulerBinding] обязателен: `mixin ServicesBinding on BindingBase,
+/// SchedulerBinding` (services/binding.dart); кадровые колбэки движок в
+/// background-изоляте не вызывает, его initInstances безопасен.
+final class _WorkerBinding extends BindingBase
+    with SchedulerBinding, ServicesBinding {
+  @override
+  void initInstances() {
+    try {
+      super.initInstances();
+      // UnsupportedError — документированный отказ SDK регистрировать
+      // входящие хендлеры в background-изоляте, не баг приложения; ловим
+      // узко вокруг initInstances, обоснование — ADR-066.
+      // ignore: avoid_catching_errors
+    } on UnsupportedError {
+      // UnsupportedError здесь — документированный отказ SDK, не баг
+      // приложения (обоснование подавления — ADR-066). В background-изоляте
+      // каналы резолвятся в BackgroundIsolateBinaryMessenger
+      // (_findBinaryMessenger, platform_channel.dart), который запрещает
+      // setMessageHandler. initInstances обрывается на первой регистрации
+      // системного хендлера (RestorationManager). К этому моменту
+      // ServicesBinding._instance и defaultBinaryMessenger уже установлены —
+      // rootBundle работает. Входящие хендлеры воркеру не нужны: сообщения
+      // платформы всегда идут в root-изолят.
+    }
+  }
+
+  @override
+  BinaryMessenger createBinaryMessenger() => const _IsolateMessenger();
+
+  @override
+  void addTimingsCallback(TimingsCallback callback) {
+    // Нативный SetNeedsReportTimings доступен только root-изоляту, а
+    // SchedulerBinding.initInstances зовёт его в debug/profile. Воркер не
+    // рендерит кадры — frame timings ему не нужны.
+  }
+
+  @override
+  void readInitialLifecycleStateFromNativeWindow() {
+    // Движок заполняет initialLifecycleState (late String) только в
+    // root-изоляте: чтение здесь дало бы LateInitializationError.
+  }
+}
+
+/// Мессенджер воркера: send — в [BackgroundIsolateBinaryMessenger],
+/// регистрация входящих хендлеров — no-op.
+///
+/// ServicesBinding.initInstances регистрирует системные хендлеры
+/// (SystemChannels, TextInput, RestorationManager), а SDK запрещает
+/// setMessageHandler в background-изоляте (UnsupportedError) — глушим.
+final class _IsolateMessenger extends BinaryMessenger {
+  const _IsolateMessenger();
+
+  @override
+  Future<ByteData?>? send(String channel, ByteData? message) =>
+      BackgroundIsolateBinaryMessenger.instance.send(channel, message);
+
+  @override
+  void setMessageHandler(String channel, MessageHandler? handler) {
+    // Входящие сообщения платформенных каналов всегда идут в root-изолят.
+  }
+
+  @override
+  Future<void> handlePlatformMessage(
+    String channel,
+    ByteData? data,
+    ui.PlatformMessageResponseCallback? callback,
+  ) {
+    throw UnimplementedError('handlePlatformMessage is deprecated.');
+  }
+}
+
 /// Воркер engine-изолята: владеет Kokoro, команды выполняет последовательно.
 ///
 /// Top-level функция: замыкания через `Isolate.spawn` не передаются.
@@ -201,6 +303,7 @@ void kokoroIsolateWorker(Map<String, Object?> init) {
   final token = init['token'];
   if (token is RootIsolateToken) {
     BackgroundIsolateBinaryMessenger.ensureInitialized(token);
+    initKokoroWorkerServices(token);
   }
   final commands = ReceivePort();
   handshake.send(commands.sendPort);

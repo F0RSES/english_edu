@@ -162,7 +162,7 @@ void main() {
     expect(saved, greaterThan(0.5));
   });
 
-  testWidgets('test button speaks with the equipped kokoro voice (66)', (
+  testWidgets('test button speaks with the equipped piper voice (70)', (
     tester,
   ) async {
     final harness = Harness(
@@ -182,10 +182,10 @@ void main() {
     await tester.tap(find.text('Проверить'));
     await tester.pumpAndSettle();
 
-    // Голос — экипированный Kokoro (дефолт af_heart), не BCP-47 настроек;
+    // Голос — экипированный Piper (дефолт lessac), не BCP-47 настроек;
     // скорость — из настроек.
     expect(harness.tts.lastText, 'Hello world');
-    expect(harness.tts.lastVoice, 'af_heart');
+    expect(harness.tts.lastVoice, 'en_US-lessac-medium');
     expect(harness.tts.lastSpeed, 0.7);
   });
 

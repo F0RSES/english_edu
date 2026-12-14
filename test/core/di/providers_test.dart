@@ -1,7 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/di/review_log_id_generator.dart';
-import 'package:english_edu/core/tts/kokoro_tts_service.dart';
+import 'package:english_edu/core/tts/piper_tts_service.dart';
 import 'package:english_edu/data/db/app_database.dart';
 import 'package:english_edu/data/seed_loader.dart';
 import 'package:english_edu/domain/entities/daily_stats.dart';
@@ -241,8 +241,8 @@ void main() {
     expect(container.read(seedLoaderProvider), isA<JsonSeedLoader>());
   });
 
-  test('tts provider resolves to the Kokoro implementation', () {
-    expect(container.read(ttsProvider), isA<KokoroTtsService>());
+  test('tts provider resolves to the Piper implementation', () {
+    expect(container.read(ttsProvider), isA<PiperTtsService>());
   });
 
   test('asset bundle can be overridden for seeding', () {

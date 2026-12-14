@@ -80,7 +80,7 @@ void main() {
 
     expect(tts.speakCount, 1);
     expect(tts.lastText, _sentence);
-    expect(tts.lastVoice, 'af_heart');
+    expect(tts.lastVoice, 'en_US-lessac-medium');
     expect(tts.lastSpeed, 0.5);
   });
 
@@ -95,7 +95,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tts.lastText, _sentence);
-    expect(tts.lastVoice, 'af_sarah');
+    expect(tts.lastVoice, 'en_US-lessac-medium');
     expect(tts.lastSpeed, 0.5);
   });
 

@@ -38,7 +38,7 @@ class _WordCardState extends ConsumerState<WordCard> {
   String? _association;
   bool _loading = false;
 
-  /// Озвучивает термин экипированным голосом Kokoro (Phase 66); скорость —
+  /// Озвучивает термин экипированным голосом Piper (Phase 70); скорость —
   /// из настроек.
   ///
   /// Ошибка движка не должна ломать урок: логируем и показываем SnackBar.

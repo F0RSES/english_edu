@@ -296,7 +296,7 @@ void main() {
     await tester.tap(find.text('Голоса'));
     await tester.pumpAndSettle();
 
-    // Тап по карточке открывает осмотр голоса (65d, 66: Kokoro).
+    // Тап по карточке открывает осмотр голоса (65d, 70: Piper).
     await tester.tap(find.text('Адам'));
     await tester.pumpAndSettle();
 
@@ -305,7 +305,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tts.lastText, 'Hello! This is how I sound.');
-    expect(tts.lastVoice, 'am_adam');
+    expect(tts.lastVoice, 'en_US-lessac-medium');
   });
 
   testWidgets('should_buy_free_standard_voice_when_zero_coins', (tester) async {

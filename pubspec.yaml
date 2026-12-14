@@ -14,16 +14,15 @@ dependencies:
   flutter_animate: ^4.5.0
   flutter_local_notifications: ^22.3.3
   flutter_markdown_plus: ^1.0.12
+  # Нейросетевой TTS Piper из локальных ассетов (Phase 70, ADR-067):
+  # синтез + плеер в пакете, нативная сборка через native assets (Rust).
+  flutter_piper_tts: ^0.5.2
   flutter_riverpod: ^3.4.3
   flutter_timezone: ^5.1.1
   go_router: ^18.1.3
   google_fonts: ^6.2.1
   http: ^1.2.0
   image_picker: ^1.1.0
-  # Воспроизведение WAV, синтезированного Kokoro (Phase 66, ADR-064).
-  just_audio: ^0.10.6
-  # Нейросетевой TTS Kokoro из локальных ассетов (Phase 66, ADR-064).
-  kokoro_tts_flutter: ^0.2.0+1
   # Прямая зависимость с 64c: тип md.Text для кастомного builder'а
   # код-блоков; версия та же, что транзитивно у flutter_markdown_plus.
   markdown: ^7.3.1
@@ -58,16 +57,8 @@ flutter:
     - assets/seed/phrasebook_v2.json
     # Чтение A1–C2 (Phase 65c): stories_v1.json — история для tools, не в APK.
     - assets/seed/reading_v2.json
-    # Нейросетевой TTS Kokoro (Phase 66): модель int8 + голоса, офлайн.
-    - assets/tts/kokoro/
-    # Словари токенизатора kokoro_tts_flutter: пакет читает их по
-    # фиксированным путям assets/ (не packages/), копия обязательна.
-    - assets/tokenizer_vocab.json
-    - assets/lexicon.json
-    # Словари malsami (G2P): Lexicon.initialize грузит assets/us_*.json
-    # по голым путям при первом phonemize (Phase 67, найдено host-тестом).
-    - assets/us_gold.json
-    - assets/us_silver.json
+    # Нейросетевой TTS Piper (Phase 70): модели medium + конфиги, офлайн.
+    - assets/tts/piper/
   # Кастомные шрифты магазина (Phase 63a): семейства совпадают с именами
   # файлов; кириллица+латиница проверены tools/check_fonts.dart.
   fonts:

@@ -1,10 +1,11 @@
 import 'package:meta/meta.dart';
 
-/// Выбранный голос Kokoro (Phase 66, ADR-064).
+/// Выбранный голос Piper (Phase 70, ADR-067).
 ///
-/// Data предмета магазина — строка `voice:<id>` (например `voice:af_heart`).
-/// Идентификатор голоса Kokoro: `<язык><пол>_<имя>` (`af_heart`, `am_adam`,
-/// `bf_emma`).
+/// Data предмета магазина — строка `voice:<id>` (например
+/// `voice:en_US-lessac-medium`). Идентификатор — имя модели Piper:
+/// `<язык>_<РЕГИОН>-<имя>-<качество>` (`en_US-lessac-medium`,
+/// `en_GB-alba-medium`).
 @immutable
 final class TtsVoice {
   /// Создаёт выбор голоса; [id] непустой.
@@ -21,16 +22,16 @@ final class TtsVoice {
       throw FormatException('voice data must start with voice:', pair);
     }
     final id = pair.substring(prefix.length).trim();
-    if (!RegExp(r'^[a-z]{2}_[a-z0-9]+$').hasMatch(id)) {
-      throw FormatException('invalid kokoro voice id', pair);
+    if (!RegExp(r'^[a-z]{2}_[A-Z]{2}-[a-z]+-(low|medium|high)$').hasMatch(id)) {
+      throw FormatException('invalid piper voice id', pair);
     }
     return TtsVoice(id);
   }
 
-  /// Голос по умолчанию: бесплатный Standard (af_heart).
-  static const String defaultId = 'af_heart';
+  /// Голос по умолчанию: бесплатный Standard (en_US-lessac-medium).
+  static const String defaultId = 'en_US-lessac-medium';
 
-  /// Идентификатор голоса Kokoro.
+  /// Идентификатор голоса Piper (имя модели).
   final String id;
 
   @override

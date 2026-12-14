@@ -69,7 +69,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  /// Пробная озвучка экипированным голосом Kokoro (Phase 66); скорость —
+  /// Пробная озвучка экипированным голосом Piper (Phase 70); скорость —
   /// из настроек.
   Future<void> _testSpeak(UserSettings settings) async {
     final lang = ref.read(languageProvider).value ?? AppLanguage.ru;

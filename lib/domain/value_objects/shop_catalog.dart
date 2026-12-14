@@ -307,42 +307,44 @@ final class ShopCatalog {
       price: 60,
       data: '#455A64',
     ),
-    // Голоса озвучки Kokoro (Phase 66): data — 'voice:<kokoro_id>'.
+    // Голоса озвучки Piper (Phase 70, ADR-067): data — 'voice:<piper_id>'.
     // Standard бесплатный (price 0); id сохранены от 65d (инвентарь).
+    // Deep/Fast/Slow — алиасы lessac: физических моделей две (размер APK),
+    // расширение набора голосов — долг BL-161.
     ShopItem(
       id: 'voice_standard',
       name: 'Default Voice',
       type: ShopItemType.ttsVoice,
       price: 0,
-      data: 'voice:af_heart',
+      data: 'voice:en_US-lessac-medium',
     ),
     ShopItem(
       id: 'voice_deep',
       name: 'Adam Voice',
       type: ShopItemType.ttsVoice,
       price: 150,
-      data: 'voice:am_adam',
+      data: 'voice:en_US-lessac-medium',
     ),
     ShopItem(
       id: 'voice_fast',
       name: 'Bella Voice',
       type: ShopItemType.ttsVoice,
       price: 120,
-      data: 'voice:af_bella',
+      data: 'voice:en_US-lessac-medium',
     ),
     ShopItem(
       id: 'voice_british',
       name: 'Emma British Voice',
       type: ShopItemType.ttsVoice,
       price: 200,
-      data: 'voice:bf_emma',
+      data: 'voice:en_GB-alba-medium',
     ),
     ShopItem(
       id: 'voice_slow',
       name: 'Sarah Voice',
       type: ShopItemType.ttsVoice,
       price: 100,
-      data: 'voice:af_sarah',
+      data: 'voice:en_US-lessac-medium',
     ),
   ];
 

@@ -14,7 +14,7 @@ final class FakeTtsService implements TtsService {
   double? lastSpeed;
 
   /// Голоса, которые возвращает `availableVoices`.
-  List<String> voices = const ['af_heart'];
+  List<String> voices = const ['en_US-lessac-medium'];
 
   /// Сколько раз вызывали `speak`.
   int speakCount = 0;

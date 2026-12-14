@@ -142,9 +142,9 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    // Голос Kokoro по умолчанию (без экипировки), скорость из настроек.
+    // Голос Piper по умолчанию (без экипировки), скорость из настроек.
     expect(harness.tts.lastText, 'apple');
-    expect(harness.tts.lastVoice, 'af_heart');
+    expect(harness.tts.lastVoice, 'en_US-lessac-medium');
     expect(harness.tts.lastSpeed, 0.6);
   });
 
@@ -155,9 +155,10 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    // Экипированный голос Adam важнее настроек; скорость — из настроек.
+    // Экипированный voice_deep (алиас lessac, 70) важнее настроек;
+    // скорость — из настроек.
     expect(harness.tts.lastText, 'apple');
-    expect(harness.tts.lastVoice, 'am_adam');
+    expect(harness.tts.lastVoice, 'en_US-lessac-medium');
     expect(harness.tts.lastSpeed, 0.6);
   });
 

@@ -4,9 +4,8 @@ import 'package:english_edu/core/avatar/avatar_storage.dart';
 import 'package:english_edu/core/crash_reporter.dart';
 import 'package:english_edu/core/logger.dart';
 import 'package:english_edu/core/notifications/notification_service.dart';
-import 'package:english_edu/core/tts/isolate_kokoro_engine.dart';
-import 'package:english_edu/core/tts/just_audio_wav_player.dart';
-import 'package:english_edu/core/tts/kokoro_tts_service.dart';
+import 'package:english_edu/core/tts/local_piper_engine.dart';
+import 'package:english_edu/core/tts/piper_tts_service.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/data/ai/ai_client.dart';
 import 'package:english_edu/data/db/app_database.dart';
@@ -151,24 +150,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// намеренно не реализованы и переопределяются в `main`/тестах: база данных,
 /// источник идентификаторов логов и отчётчик сбоев.
 
-/// Озвучивание нейросетевым Kokoro (Phase 66; 68 — engine-изолят).
+/// Озвучивание нейросетевым Piper (Phase 70, ADR-067).
 ///
 /// В тестах переопределяется на фейк: реальный движок требует ассетов
-/// модели и нативного ONNX Runtime. Инициализация ленивая — при первом
-/// speak, тяжёлая работа идёт в изоляте, старт приложения не задерживается.
+/// моделей и нативной библиотеки. Инициализация ленивая — при первом
+/// speak, синтез и воспроизведение идут в изоляте пакета, старт приложения
+/// не задерживается.
 final ttsProvider = Provider<TtsService>(
-  (ref) => KokoroTtsService(
-    engine: IsolateKokoroEngine(),
-    player: JustAudioWavPlayer(),
+  (ref) => PiperTtsService(
+    engine: LocalPiperEngine(),
     logger: ref.watch(loggerProvider),
   ),
 );
 
-/// Экипированный голос Kokoro (Phase 66, ADR-064).
+/// Экипированный голос Piper (Phase 66; 70 — Piper, ADR-067).
 ///
 /// Голос магазина важнее настроек; без экипировки — бесплатный Default
-/// (`af_heart`). Предмет читается одноразовым `getEquipped` (паттерн 65d:
-/// `.future` StreamProvider без слушателя состояния не завершается);
+/// (`en_US-lessac-medium`). Предмет читается одноразовым `getEquipped`
+/// (паттерн 65d: `.future` StreamProvider без слушателя состояния не
+/// завершается);
 /// watch потока даёт пересчёт при смене экипировки.
 final equippedVoiceProvider = FutureProvider<String>((ref) async {
   ref.watch(equippedItemsProvider);

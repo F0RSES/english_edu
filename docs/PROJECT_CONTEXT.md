@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-69 закрыта (TTS-краш «Null check operator…»: initKokoroWorkerServices — минимальный ServicesBinding в engine-изоляте (ADR-066 Proposed), rootBundle через мессенджер-делегат BackgroundIsolateBinaryMessenger; isInt8/модель/зависимости не менялись; flutter_tester не маршрутизирует каналы background-изолятов — полный loadString только на устройстве; проверка на устройстве за владельцем — стоп-условие: другая ошибка TTS → fallback Piper). Схема v25, 22 таблицы; 1463 теста, 66 ADR (ADR-046…066 Proposed). Следующая: по плану владельца.
+70 закрыта (TTS: Kokoro → Piper — flutter_piper_tts, 2 модели medium (lessac + alba), 5 id магазина сохранены (deep/fast/slow — алиасы lessac), скорость через inference.length_scale; guard/idle-dispose Phase 68 сохранены; Kokoro/ORT/just_audio удалены; APK 187.3 МБ arm64-only (ort без prebuilt armv7/x64; сборка с ANDROID_NDK_HOME); QA на устройстве за владельцем). Схема v25, 22 таблицы; 1456 тестов, 67 ADR (ADR-046…067 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -97,6 +97,7 @@
 - Phase 67 — Фиксы перевода и TTS: «Собери предложение» — AI-основной путь (перевод всего предложения, валидация ≥2 слов), офлайн-фолбэк (BL-157); TTS — словари malsami в ассетах (host-тест воспроизвёл ошибку), isInt8-каст вывода исправлен (ONNX output FLOAT), поэтапные логи + TtsException + конкретная ошибка в SnackBar. 1449 тестов.
 - Phase 68 — TTS-краш «Прослушать» (BL-158, ADR-065 Proposed): engine-изолят (порт + BackgroundIsolateBinaryMessenger + PCM TransferableTypedData), idle-dispose 60 с + dispose при закрытии шторки/фоне (AppLifecycleListener), in-flight guard, busy UI + «Отмена», largeHeap. 1461 тест.
 - Phase 69 — TTS: краш init Kokoro в изоляте (BL-159, ADR-066 Proposed): initKokoroWorkerServices (_WorkerBinding: SchedulerBinding+ServicesBinding, мессенджер-делегат, no-op timings/lifecycle, catch UnsupportedError регистрации хендлеров); host-регрессия упавшего выражения ServicesBinding.instance + негативный контроль. 1463 теста.
+- Phase 70 — TTS: Kokoro → Piper (BL-160, ADR-067 Proposed): flutter_piper_tts ^0.5.2 (Rust/native assets, изолят внутри пакета), 2 модели medium (lessac + alba), 5 id магазина сохранены (алиасы), PiperTtsService (guard/idle-dispose 60 с/disposeNow), скорость через inference.length_scale; Kokoro/ORT/just_audio + ассеты удалены; хост-сборке нужен libasound2-dev. 1456 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

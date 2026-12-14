@@ -88,7 +88,7 @@ void main() {
     expect(tts.lastText, 'hello');
   });
 
-  testWidgets('speaks with default kokoro voice and speed from settings (66)', (
+  testWidgets('speaks with default piper voice and speed from settings (70)', (
     tester,
   ) async {
     final tts = FakeTtsService();
@@ -103,13 +103,13 @@ void main() {
     await tester.tap(find.byIcon(Icons.volume_up));
     await tester.pumpAndSettle();
 
-    // Голос — экипированный Kokoro (дефолт), не BCP-47 из настроек;
+    // Голос — экипированный Piper (дефолт), не BCP-47 из настроек;
     // скорость — из настроек.
-    expect(tts.lastVoice, 'af_heart');
+    expect(tts.lastVoice, 'en_US-lessac-medium');
     expect(tts.lastSpeed, 0.8);
   });
 
-  testWidgets('speaks with equipped kokoro voice when item active (66)', (
+  testWidgets('speaks with equipped piper voice when item active (70)', (
     tester,
   ) async {
     final tts = FakeTtsService();
@@ -125,7 +125,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tts.lastText, 'hello');
-    expect(tts.lastVoice, 'bf_emma');
+    expect(tts.lastVoice, 'en_GB-alba-medium');
   });
 
   testWidgets('shows a snackbar when speech fails', (tester) async {

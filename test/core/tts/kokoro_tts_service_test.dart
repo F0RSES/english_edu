@@ -1,8 +1,32 @@
 import 'dart:typed_data';
 
+import 'package:english_edu/core/logger.dart';
 import 'package:english_edu/core/tts/kokoro_tts_service.dart';
+import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kokoro_tts_flutter/kokoro_tts_flutter.dart';
+
+/// Логгер-шпион: запоминает сообщения и ошибки.
+final class RecordingLogger implements Logger {
+  final List<String> messages = [];
+  final List<Object> errors = [];
+
+  @override
+  void debug(String message) => messages.add(message);
+
+  @override
+  void info(String message) => messages.add(message);
+
+  @override
+  void warn(String message, [Object? error, StackTrace? stackTrace]) =>
+      messages.add(message);
+
+  @override
+  void error(String message, Object error, StackTrace stackTrace) {
+    messages.add(message);
+    errors.add(error);
+  }
+}
 
 /// Фейк движка: наследует Kokoro, не трогает ассеты и ONNX Runtime.
 final class FakeKokoro extends Kokoro {
@@ -12,12 +36,16 @@ final class FakeKokoro extends Kokoro {
   String? lastText;
   String? lastVoice;
   double? lastSpeed;
+  bool initThrows = false;
   bool createThrows = false;
   List<String> voiceIds = ['af_heart', 'am_adam'];
 
   @override
   Future<void> initialize() async {
     initCalls++;
+    if (initThrows) {
+      throw Exception('model load failure');
+    }
   }
 
   @override
@@ -60,11 +88,15 @@ final class FakeWavPlayer implements AudioPlayerPort {
   Uint8List? lastWav;
   int playCalls = 0;
   int stopCalls = 0;
+  bool playThrows = false;
 
   @override
   Future<void> playWav(Uint8List bytes) async {
     playCalls++;
     lastWav = bytes;
+    if (playThrows) {
+      throw Exception('playback failure');
+    }
   }
 
   @override
@@ -76,12 +108,14 @@ final class FakeWavPlayer implements AudioPlayerPort {
 void main() {
   late FakeKokoro engine;
   late FakeWavPlayer player;
+  late RecordingLogger logger;
   late KokoroTtsService service;
 
   setUp(() {
     engine = FakeKokoro();
     player = FakeWavPlayer();
-    service = KokoroTtsService(engine: engine, player: player);
+    logger = RecordingLogger();
+    service = KokoroTtsService(engine: engine, player: player, logger: logger);
   });
 
   test('should_pass_voice_and_scaled_speed_when_speak', () async {
@@ -144,10 +178,62 @@ void main() {
     expect(engine.initCalls, 1);
   });
 
-  test('should_propagate_error_when_engine_fails', () async {
+  test('should_propagate_synthesis_stage_when_engine_fails', () async {
     engine.createThrows = true;
 
-    await expectLater(service.speak('hello'), throwsException);
+    await expectLater(
+      service.speak('hello'),
+      throwsA(
+        isA<TtsException>().having((e) => e.stage, 'stage', TtsStage.synthesis),
+      ),
+    );
     expect(player.playCalls, 0);
+    expect(logger.errors, isNotEmpty);
+  });
+
+  test('should_propagate_init_stage_when_model_load_fails', () async {
+    engine.initThrows = true;
+
+    await expectLater(
+      service.speak('hello'),
+      throwsA(
+        isA<TtsException>().having((e) => e.stage, 'stage', TtsStage.init),
+      ),
+    );
+    expect(logger.messages, contains('Kokoro init failed'));
+  });
+
+  test('should_propagate_playback_stage_when_player_fails', () async {
+    player.playThrows = true;
+
+    await expectLater(
+      service.speak('hello'),
+      throwsA(
+        isA<TtsException>().having((e) => e.stage, 'stage', TtsStage.playback),
+      ),
+    );
+    expect(logger.messages, contains('Kokoro playback failed'));
+  });
+
+  test('should_log_stages_without_text_content_when_speak', () async {
+    await service.speak('secret lesson text', voice: 'am_adam');
+
+    expect(
+      logger.messages.where((m) => m.startsWith('Kokoro init start')),
+      isNotEmpty,
+    );
+    expect(
+      logger.messages.where((m) => m.startsWith('Kokoro synthesis start')),
+      isNotEmpty,
+    );
+    expect(
+      logger.messages.where((m) => m.startsWith('Kokoro playback start')),
+      isNotEmpty,
+    );
+    // Содержимое учебных данных в логи не попадает.
+    expect(
+      logger.messages.any((m) => m.contains('secret lesson text')),
+      isFalse,
+    );
   });
 }

@@ -6,13 +6,15 @@ import 'package:english_edu/domain/repositories/word_repository.dart';
 import 'package:english_edu/domain/services/sentence_generator.dart';
 import 'package:english_edu/domain/value_objects/sentence_puzzle.dart';
 
-/// Собирает задание «Собери предложение» (Phase 35).
+/// Собирает задание «Собери предложение» (Phase 35; 67 — перевод предложения).
 ///
-/// Офлайн-путь: у слова есть `exampleSentence` не короче [_minSentenceWords]
-/// слов — оно становится заданием, сеть не используется, перевод слова
-/// служит подсказкой. Короткие примеры (2–3 слова) делают игру бессмысленной
-/// и пропускаются (Phase 65a); если подходящих примеров на уровне нет —
-/// задание генерирует AI. `Random` приходит снаружи: тесты подставляют
+/// Основной путь — AI: задание и перевод ВСЕГО предложения приходят из
+/// ответа `sentence_builder` (Phase 67: перевод одного слова из словаря
+/// вводил в заблуждение — «фамилия» вместо перевода примера). Офлайн-фолбэк
+/// при недоступности AI: пример словаря не короче [_minSentenceWords] слов;
+/// переводов примеров в seed нет, поэтому подсказкой остаётся перевод слова
+/// (ограничение BL-157). Короткие примеры (2–3 слова) делают игру бессмысленной
+/// и пропускаются (Phase 65a). `Random` приходит снаружи: тесты подставляют
 /// `Random(seed)`, иначе перестановка недетерминирована.
 final class GenerateSentencePuzzle {
   /// Создаёт генератор.
@@ -43,26 +45,31 @@ final class GenerateSentencePuzzle {
   /// Возвращает задание по случайному слову выбранного уровня.
   ///
   /// Пустой словарь — [StateError]: экран покажет состояние ошибки с retry,
-  /// а не пустую игру.
+  /// а не пустую игру. Ошибка AI без подходящего офлайн-примера пробрасывается.
   Future<SentencePuzzle> call() async {
     final level = (await _settings.get()).preferredLevel;
     final allWords = await _words.getByLevel(level);
     if (allWords.isEmpty) {
       throw StateError('dictionary is empty');
     }
-    final suitable = allWords
-        .where((word) => _exampleTokens(word).length >= _minSentenceWords)
-        .toList();
-    if (suitable.isEmpty) {
-      // Полных примеров на уровне нет — задание генерирует AI.
-      final word = allWords[_random.nextInt(allWords.length)];
+    final word = allWords[_random.nextInt(allWords.length)];
+    try {
+      // Основной путь — AI: перевод всего предложения, а не слова (67).
       return await _generator.generateSentencePuzzle(
         word.term,
         level: level.label,
       );
+    } on Object {
+      // Офлайн-фолбэк: полный пример словаря, подсказка — перевод слова.
+      final suitable = allWords
+          .where((w) => _exampleTokens(w).length >= _minSentenceWords)
+          .toList();
+      if (suitable.isEmpty) {
+        rethrow;
+      }
+      final offlineWord = suitable[_random.nextInt(suitable.length)];
+      return _offlinePuzzle(offlineWord, _exampleTokens(offlineWord));
     }
-    final word = suitable[_random.nextInt(suitable.length)];
-    return _offlinePuzzle(word, _exampleTokens(word));
   }
 
   /// Токены примера слова; пустой или отсутствующий пример — пустой список.

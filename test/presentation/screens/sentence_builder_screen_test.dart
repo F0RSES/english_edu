@@ -67,7 +67,9 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
 
-    expect(find.text('яблоко'), findsOneWidget);
+    // Заголовок — перевод всего предложения (67), а не перевод слова.
+    expect(find.text('Я ем яблоко каждый день'), findsOneWidget);
+    expect(find.text('яблоко'), findsNothing);
     expect(find.text('Собери предложение из слов'), findsOneWidget);
     expect(find.text('0/5'), findsOneWidget);
     for (var index = 0; index < 6; index++) {

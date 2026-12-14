@@ -20,11 +20,18 @@ final class FakeTtsService implements TtsService {
   /// Если true, `speak` бросает исключение.
   bool speakThrows = false;
 
+  /// Если задано, `speak` бросает эту ошибку (диагностика этапов, 67).
+  TtsException? ttsException;
+
   /// Сколько раз вызывали `stop`.
   int stopCalls = 0;
 
   @override
   Future<void> speak(String text, {String? voice, double? speed}) async {
+    final stageError = ttsException;
+    if (stageError != null) {
+      throw stageError;
+    }
     if (speakThrows) {
       throw Exception('TTS failure');
     }

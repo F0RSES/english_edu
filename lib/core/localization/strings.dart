@@ -1,4 +1,5 @@
 import 'package:english_edu/core/text/plural.dart';
+import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/value_objects/achievement_type.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/daily_challenge_type.dart';
@@ -303,6 +304,24 @@ final class S {
 
   /// Ошибка озвучки.
   static String ttsFailed(AppLanguage l) => _t('settings.ttsFailed', l);
+
+  /// Сообщение об ошибке озвучки (Phase 67): этап и причина для
+  /// [TtsException], иначе переданный generic-текст.
+  static String ttsErrorDetail(
+    Object error,
+    AppLanguage l, {
+    required String fallback,
+  }) {
+    if (error is! TtsException) {
+      return fallback;
+    }
+    final stage = switch (error.stage) {
+      TtsStage.init => _t('tts.errorInit', l),
+      TtsStage.synthesis => _t('tts.errorSynthesis', l),
+      TtsStage.playback => _t('tts.errorPlayback', l),
+    };
+    return '$stage: ${error.cause}';
+  }
 
   /// Секция резервной копии.
   static String backupSection(AppLanguage l) => _t('settings.backup', l);
@@ -2234,6 +2253,19 @@ final class S {
     'settings.themeDark': {'ru': 'Тёмная', 'en': 'Dark'},
     'settings.speechRate': {'ru': 'Скорость речи', 'en': 'Speech rate'},
     'settings.ttsFailed': {'ru': 'Озвучка недоступна', 'en': 'TTS unavailable'},
+    // Диагностика TTS по этапам (Phase 67).
+    'tts.errorInit': {
+      'ru': 'Ошибка загрузки модели',
+      'en': 'Model loading error',
+    },
+    'tts.errorSynthesis': {
+      'ru': 'Ошибка синтеза речи',
+      'en': 'Speech synthesis error',
+    },
+    'tts.errorPlayback': {
+      'ru': 'Ошибка воспроизведения',
+      'en': 'Playback error',
+    },
     'settings.backup': {'ru': 'Резервная копия', 'en': 'Backup'},
     'settings.achievements': {'ru': 'Достижения', 'en': 'Achievements'},
     'settings.achievementsSubtitle': {

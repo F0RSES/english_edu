@@ -158,14 +158,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// speak, старт приложения не задерживается.
 final ttsProvider = Provider<TtsService>(
   (ref) => KokoroTtsService(
-    engine: Kokoro(
-      const KokoroConfig(
-        modelPath: kokoroModelAssetPath,
-        voicesPath: kokoroVoicesAssetPath,
-        isInt8: true,
-      ),
-    ),
+    engine: Kokoro(kokoroConfig),
     player: JustAudioWavPlayer(),
+    logger: ref.watch(loggerProvider),
   ),
 );
 

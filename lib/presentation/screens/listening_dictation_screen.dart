@@ -133,7 +133,15 @@ class _ListeningDictationScreenState
       if (mounted) {
         final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(S.dictationTtsUnavailable(lang))),
+          SnackBar(
+            content: Text(
+              S.ttsErrorDetail(
+                error,
+                lang,
+                fallback: S.dictationTtsUnavailable(lang),
+              ),
+            ),
+          ),
         );
       }
     }

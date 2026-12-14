@@ -64,6 +64,10 @@ flutter:
     # фиксированным путям assets/ (не packages/), копия обязательна.
     - assets/tokenizer_vocab.json
     - assets/lexicon.json
+    # Словари malsami (G2P): Lexicon.initialize грузит assets/us_*.json
+    # по голым путям при первом phonemize (Phase 67, найдено host-тестом).
+    - assets/us_gold.json
+    - assets/us_silver.json
   # Кастомные шрифты магазина (Phase 63a): семейства совпадают с именами
   # файлов; кириллица+латиница проверены tools/check_fonts.dart.
   fonts:

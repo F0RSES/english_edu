@@ -81,8 +81,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('TTS failed', error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(S.ttsFailed(lang))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              S.ttsErrorDetail(error, lang, fallback: S.ttsFailed(lang)),
+            ),
+          ),
+        );
       }
     }
   }

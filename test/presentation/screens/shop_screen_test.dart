@@ -321,6 +321,26 @@ void main() {
     expect(inventory.purchased, contains('voice_standard'));
   });
 
+  testWidgets('should_show_stage_error_when_listen_fails (67)', (tester) async {
+    final tts = FakeTtsService()
+      ..ttsException = const TtsException(TtsStage.init, 'model file missing');
+    await tester.pumpWidget(host(tts: tts));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Голоса'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Адам'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('shop-preview-listen')));
+    await tester.pumpAndSettle();
+
+    // Конкретная ошибка этапа вместо generic «Озвучка недоступна».
+    expect(
+      find.text('Ошибка загрузки модели: model file missing'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('should_show_font_sample_and_keep_app_font_on_open', (
     tester,
   ) async {

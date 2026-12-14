@@ -524,6 +524,10 @@ final class AiClient
     if (translation is! String || translation.trim().isEmpty) {
       throw const AiException('AI proxy returned no translation');
     }
+    // Перевод всего предложения, а не одного слова (Phase 67).
+    if (translation.trim().split(RegExp(r'\s+')).length < 2) {
+      throw const AiException('AI proxy returned a single-word translation');
+    }
     final tokens = sentence.trim().split(RegExp(r'\s+'));
     // Полное предложение, а не одно слово: иначе игра бессмысленна (65a).
     if (tokens.length < _minSentenceWords) {

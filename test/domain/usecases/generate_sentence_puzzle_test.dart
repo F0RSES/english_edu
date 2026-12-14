@@ -38,16 +38,20 @@ GenerateSentencePuzzle generatorOf(
 
 void main() {
   group('GenerateSentencePuzzle', () {
-    test('uses exampleSentence without calling AI', () async {
+    test('uses AI puzzle with full sentence translation (67)', () async {
       final generator = FakeSentenceGenerator();
 
       final puzzle = await generatorOf([
         word(1, 'apple'),
       ], generator: generator).call();
 
-      expect(puzzle.sentence, 'I eat an apple every day');
-      expect(puzzle.translation, 'переводapple');
-      expect(generator.calls, 0);
+      expect(puzzle, generator.puzzle);
+      expect(generator.calls, 1);
+      // Заголовок — перевод всего предложения (несколько слов), а не
+      // перевод слова из словаря (Phase 67).
+      expect(puzzle.translation, 'Я ем яблоко каждый день');
+      expect(puzzle.translation.split(' ').length, greaterThan(1));
+      expect(puzzle.translation, isNot('переводapple'));
     });
 
     test('shuffled words are the same multiset as the sentence', () async {
@@ -63,7 +67,7 @@ void main() {
       expect(puzzle.shuffledWords.join(' '), isNot(puzzle.sentence));
     });
 
-    test('falls back to AI when exampleSentence is null', () async {
+    test('calls AI even when exampleSentence is null (67)', () async {
       final generator = FakeSentenceGenerator();
 
       final puzzle = await generatorOf([
@@ -76,7 +80,7 @@ void main() {
       expect(generator.levels, ['A1']);
     });
 
-    test('falls back to AI when exampleSentence is blank', () async {
+    test('calls AI even when exampleSentence is blank (67)', () async {
       final generator = FakeSentenceGenerator();
 
       await generatorOf([
@@ -87,17 +91,23 @@ void main() {
     });
 
     test('uses only preferred level words', () async {
-      final puzzle = await generatorOf([
-        word(1, 'apple'),
-        word(
-          2,
-          'facility',
-          example: 'The facility is new',
-          level: CefrLevel.b2,
-        ),
-      ], settings: const UserSettings(preferredLevel: CefrLevel.b2)).call();
+      final generator = FakeSentenceGenerator();
 
-      expect(puzzle.sentence, 'The facility is new');
+      await generatorOf(
+        [
+          word(1, 'apple'),
+          word(
+            2,
+            'facility',
+            example: 'The facility is new',
+            level: CefrLevel.b2,
+          ),
+        ],
+        generator: generator,
+        settings: const UserSettings(preferredLevel: CefrLevel.b2),
+      ).call();
+
+      expect(generator.levels, ['B2']);
     });
 
     test('uses provided Random (deterministic)', () async {
@@ -112,12 +122,27 @@ void main() {
       expect(first, second);
     });
 
-    test('normalizes whitespace in the example', () async {
+    test('normalizes whitespace in offline fallback (67)', () async {
+      final generator = FakeSentenceGenerator(error: Exception('offline'));
+
       final puzzle = await generatorOf([
         word(1, 'apple', example: 'I  eat   an apple.'),
-      ]).call();
+      ], generator: generator).call();
 
       expect(puzzle.sentence, 'I eat an apple.');
+    });
+
+    test('offline fallback keeps word translation hint (67)', () async {
+      final generator = FakeSentenceGenerator(error: Exception('offline'));
+
+      final puzzle = await generatorOf([
+        word(1, 'apple'),
+      ], generator: generator).call();
+
+      expect(puzzle.sentence, 'I eat an apple every day');
+      // Переводов примеров в seed нет: офлайн-подсказка — перевод слова
+      // (ограничение BL-157), основной путь — AI с переводом предложения.
+      expect(puzzle.translation, 'переводapple');
     });
 
     test('throws StateError when the dictionary is empty', () async {
@@ -130,8 +155,8 @@ void main() {
       expect(generator.calls, 0);
     });
 
-    test('skips words with too short examples (65a)', () async {
-      final generator = FakeSentenceGenerator();
+    test('offline fallback skips short examples (65a, 67)', () async {
+      final generator = FakeSentenceGenerator(error: Exception('offline'));
 
       final puzzle = await generatorOf([
         word(1, 'it', example: 'It is cold.'),
@@ -140,18 +165,19 @@ void main() {
 
       // Короткий пример (3 слова) не становится заданием.
       expect(puzzle.sentence, 'I eat an apple every day');
-      expect(generator.calls, 0);
+      expect(generator.calls, 1);
     });
 
-    test('falls back to AI when all examples are too short (65a)', () async {
-      final generator = FakeSentenceGenerator();
+    test('rethrows AI error when no suitable offline example (67)', () async {
+      final generator = FakeSentenceGenerator(error: Exception('AI down'));
 
-      final puzzle = await generatorOf([
-        word(1, 'it', example: 'It is cold.'),
-        word(2, 'i', example: 'I am here.'),
-      ], generator: generator).call();
-
-      expect(puzzle, generator.puzzle);
+      await expectLater(
+        generatorOf([
+          word(1, 'it', example: 'It is cold.'),
+          word(2, 'i', example: 'I am here.'),
+        ], generator: generator).call(),
+        throwsException,
+      );
       expect(generator.calls, 1);
     });
   });

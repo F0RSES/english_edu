@@ -53,8 +53,13 @@ class _WordCardState extends ConsumerState<WordCard> {
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('TTS failed', error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(S.ttsFailed(lang))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              S.ttsErrorDetail(error, lang, fallback: S.ttsFailed(lang)),
+            ),
+          ),
+        );
       }
     }
   }

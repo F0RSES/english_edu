@@ -321,7 +321,15 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
       ref.read(loggerProvider).warn('Voice preview TTS failed', error, stack);
       if (mounted) {
         messenger.showSnackBar(
-          SnackBar(content: Text(S.dictationTtsUnavailable(lang))),
+          SnackBar(
+            content: Text(
+              S.ttsErrorDetail(
+                error,
+                lang,
+                fallback: S.dictationTtsUnavailable(lang),
+              ),
+            ),
+          ),
         );
       }
     }

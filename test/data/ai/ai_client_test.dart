@@ -393,6 +393,25 @@ void main() {
     );
   });
 
+  test(
+    'generateSentencePuzzle throws on single-word translation (67)',
+    () async {
+      final client = AiClient(
+        MockClient(
+          (_) async => jsonResponse({
+            'sentence': 'Please write your surname on the form.',
+            'translation': 'фамилия',
+          }, 200),
+        ),
+      );
+
+      await expectLater(
+        client.generateSentencePuzzle('surname', level: 'B1'),
+        throwsA(isA<AiException>()),
+      );
+    },
+  );
+
   test('generateSentencePuzzle throws AiException on 500', () async {
     final client = AiClient(
       MockClient((_) async => http.Response('boom', 500)),

@@ -1,4 +1,5 @@
 import 'package:english_edu/core/localization/strings.dart';
+import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/value_objects/achievement_type.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/daily_challenge_type.dart';
@@ -7,6 +8,30 @@ import 'package:test/test.dart';
 
 void main() {
   group('S', () {
+    test('ttsErrorDetail shows stage and cause for TtsException (67)', () {
+      const error = TtsException(TtsStage.init, 'model file missing');
+
+      expect(
+        S.ttsErrorDetail(error, AppLanguage.ru, fallback: 'generic'),
+        'Ошибка загрузки модели: model file missing',
+      );
+      expect(
+        S.ttsErrorDetail(error, AppLanguage.en, fallback: 'generic'),
+        'Model loading error: model file missing',
+      );
+      expect(
+        S.ttsErrorDetail(
+          const TtsException(TtsStage.synthesis, 'bad tensor'),
+          AppLanguage.ru,
+          fallback: 'generic',
+        ),
+        'Ошибка синтеза речи: bad tensor',
+      );
+      expect(
+        S.ttsErrorDetail(Exception('x'), AppLanguage.ru, fallback: 'generic'),
+        'generic',
+      );
+    });
     // Все параметризованные методы: вывод не должен содержать плейсхолдеров.
     final parameterized = <String Function(AppLanguage)>[
       (l) => S.weakWords(3, l),

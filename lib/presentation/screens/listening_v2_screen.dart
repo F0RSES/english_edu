@@ -128,7 +128,15 @@ class _ListeningV2ScreenState extends ConsumerState<ListeningV2Screen> {
       if (mounted) {
         final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
         _messenger?.showSnackBar(
-          SnackBar(content: Text(S.dictationTtsUnavailable(lang))),
+          SnackBar(
+            content: Text(
+              S.ttsErrorDetail(
+                error,
+                lang,
+                fallback: S.dictationTtsUnavailable(lang),
+              ),
+            ),
+          ),
         );
       }
     }

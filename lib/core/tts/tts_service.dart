@@ -16,3 +16,33 @@ abstract interface class TtsService {
   /// Идентификаторы доступных голосов Kokoro из локальных ассетов.
   Future<List<String>> availableVoices();
 }
+
+/// Этап озвучки, на котором произошла ошибка (Phase 67).
+enum TtsStage {
+  /// Инициализация движка и загрузка модели.
+  init,
+
+  /// Синтез речи.
+  synthesis,
+
+  /// Воспроизведение аудио.
+  playback,
+}
+
+/// Ошибка озвучки с этапом и причиной (Phase 67).
+///
+/// Причина сохраняется как есть: UI показывает её в SnackBar для
+/// диагностики («Ошибка загрузки модели: ...»), логгер пишет со стеком.
+final class TtsException implements Exception {
+  /// Создаёт ошибку этапа [stage] с причиной [cause].
+  const TtsException(this.stage, this.cause);
+
+  /// Этап, на котором произошла ошибка.
+  final TtsStage stage;
+
+  /// Исходная ошибка движка/плеера.
+  final Object cause;
+
+  @override
+  String toString() => 'TtsException($stage): $cause';
+}

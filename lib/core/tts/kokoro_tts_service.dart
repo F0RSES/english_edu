@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:english_edu/core/logger.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/value_objects/tts_voice.dart';
 import 'package:kokoro_tts_flutter/kokoro_tts_flutter.dart';
@@ -9,6 +10,18 @@ const kokoroModelAssetPath = 'assets/tts/kokoro/kokoro-v1.0.int8.onnx';
 
 /// Ассет голосов Kokoro: JSON-подмножество voices-v1.0.bin.
 const kokoroVoicesAssetPath = 'assets/tts/kokoro/voices.json';
+
+/// Конфигурация движка Kokoro (Phase 67).
+///
+/// `isInt8` не включаем (дефолт false) при int8-модели — не ошибка: флаг
+/// пакета управляет кастом ВЫХОДА, а не квантованием весов. Граф модели
+/// проверен парсингом ONNX: выход `audio` имеет elem_type FLOAT (квантованы
+/// только веса), а int8-путь пакета кастует сэмплы `as int` и падает на
+/// синтезе.
+const kokoroConfig = KokoroConfig(
+  modelPath: kokoroModelAssetPath,
+  voicesPath: kokoroVoicesAssetPath,
+);
 
 /// Порт плеера WAV: сервис не зависит от плагина воспроизведения.
 abstract interface class AudioPlayerPort {
@@ -29,13 +42,18 @@ abstract interface class AudioPlayerPort {
 /// пересчитывается ×2 в шкалу Kokoro 0.5..2.0 (1.0 — норма) с clamp.
 /// Высота голоса Kokoro не управляется — параметра pitch нет.
 final class KokoroTtsService implements TtsService {
-  /// Создаёт сервис; [engine] и [player] внедряются для тестируемости.
-  KokoroTtsService({required Kokoro engine, required AudioPlayerPort player})
-    : _engine = engine,
-      _player = player;
+  /// Создаёт сервис; [engine], [player] и [logger] внедряются.
+  KokoroTtsService({
+    required Kokoro engine,
+    required AudioPlayerPort player,
+    required Logger logger,
+  }) : _engine = engine,
+       _player = player,
+       _logger = logger;
 
   final Kokoro _engine;
   final AudioPlayerPort _player;
+  final Logger _logger;
 
   /// Скорость по умолчанию в шкале приложения.
   static const double _defaultSpeed = 0.5;
@@ -55,8 +73,16 @@ final class KokoroTtsService implements TtsService {
     if (_initialized) {
       return;
     }
-    await _engine.initialize();
-    _initialized = true;
+    _logger.info('Kokoro init start: model=$kokoroModelAssetPath');
+    final watch = Stopwatch()..start();
+    try {
+      await _engine.initialize();
+      _initialized = true;
+      _logger.info('Kokoro init done in ${watch.elapsedMilliseconds}ms');
+    } on Object catch (error, stack) {
+      _logger.error('Kokoro init failed', error, stack);
+      throw TtsException(TtsStage.init, error);
+    }
   }
 
   @override
@@ -66,13 +92,37 @@ final class KokoroTtsService implements TtsService {
       _minKokoroSpeed,
       _maxKokoroSpeed,
     );
-    final result = await _engine.createTTS(
-      text: text,
-      voice: voice ?? TtsVoice.defaultId,
-      speed: kokoroSpeed,
+    final voiceId = voice ?? TtsVoice.defaultId;
+    // Текст не логируется: содержимое учебных данных не уходит в логи.
+    _logger.info(
+      'Kokoro synthesis start: voice=$voiceId, speed=$kokoroSpeed, '
+      'textLength=${text.length}',
+    );
+    final watch = Stopwatch()..start();
+    final TtsResult result;
+    try {
+      result = await _engine.createTTS(
+        text: text,
+        voice: voiceId,
+        speed: kokoroSpeed,
+      );
+    } on Object catch (error, stack) {
+      _logger.error('Kokoro synthesis failed', error, stack);
+      throw TtsException(TtsStage.synthesis, error);
+    }
+    _logger.info(
+      'Kokoro synthesis done in ${watch.elapsedMilliseconds}ms: '
+      'samples=${result.audio.length}',
     );
     final wav = encodeWav(result.toInt16PCM(), result.sampleRate);
-    await _player.playWav(wav);
+    _logger.info('Kokoro playback start: wavBytes=${wav.length}');
+    try {
+      await _player.playWav(wav);
+      _logger.info('Kokoro playback done');
+    } on Object catch (error, stack) {
+      _logger.error('Kokoro playback failed', error, stack);
+      throw TtsException(TtsStage.playback, error);
+    }
   }
 
   @override

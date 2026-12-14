@@ -4,6 +4,7 @@ import 'package:english_edu/core/avatar/avatar_storage.dart';
 import 'package:english_edu/core/crash_reporter.dart';
 import 'package:english_edu/core/logger.dart';
 import 'package:english_edu/core/notifications/notification_service.dart';
+import 'package:english_edu/core/tts/isolate_kokoro_engine.dart';
 import 'package:english_edu/core/tts/just_audio_wav_player.dart';
 import 'package:english_edu/core/tts/kokoro_tts_service.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
@@ -142,7 +143,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:http/http.dart' as http;
-import 'package:kokoro_tts_flutter/kokoro_tts_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Riverpod providers без codegen.
@@ -151,14 +151,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// намеренно не реализованы и переопределяются в `main`/тестах: база данных,
 /// источник идентификаторов логов и отчётчик сбоев.
 
-/// Озвучивание нейросетевым Kokoro (Phase 66, ADR-064).
+/// Озвучивание нейросетевым Kokoro (Phase 66; 68 — engine-изолят).
 ///
 /// В тестах переопределяется на фейк: реальный движок требует ассетов
 /// модели и нативного ONNX Runtime. Инициализация ленивая — при первом
-/// speak, старт приложения не задерживается.
+/// speak, тяжёлая работа идёт в изоляте, старт приложения не задерживается.
 final ttsProvider = Provider<TtsService>(
   (ref) => KokoroTtsService(
-    engine: Kokoro(kokoroConfig),
+    engine: IsolateKokoroEngine(),
     player: JustAudioWavPlayer(),
     logger: ref.watch(loggerProvider),
   ),

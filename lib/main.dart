@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:english_edu/core/crash_reporter.dart';
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/di/review_log_id_generator.dart';
@@ -345,12 +347,41 @@ Future<void> _initCloud(Logger logger) async {
 }
 
 /// Корневой виджет приложения.
-class EnglishEduApp extends ConsumerWidget {
+///
+/// Слушает lifecycle (Phase 68): при уходе в фон/закрытии немедленно
+/// освобождает движок TTS — 92-МБ модель не держится в памяти без нужды.
+class EnglishEduApp extends ConsumerStatefulWidget {
   /// Создаёт корневой виджет.
   const EnglishEduApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EnglishEduApp> createState() => _EnglishEduAppState();
+}
+
+class _EnglishEduAppState extends ConsumerState<EnglishEduApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
+  }
+
+  void _onLifecycle(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      unawaited(ref.read(ttsProvider).disposeNow());
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider).value;
     final themeMode = switch (settings?.appThemeMode ?? AppThemeMode.system) {
       AppThemeMode.system => ThemeMode.system,

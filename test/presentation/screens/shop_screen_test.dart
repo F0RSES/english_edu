@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/theme/app_colors.dart';
@@ -339,6 +341,71 @@ void main() {
       find.text('Ошибка загрузки модели: model file missing'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('should_disable_listen_and_show_progress_while_busy (68)', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final tts = FakeTtsService()..speakCompleter = gate;
+    await tester.pumpWidget(host(tts: tts));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Голоса'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Адам'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('shop-preview-listen')));
+    await tester.pump();
+
+    // Пока идёт работа: кнопка скрыта/отключена, индикатор и «Отмена».
+    expect(find.byKey(const Key('shop-preview-listen')), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    expect(find.byKey(const Key('shop-preview-cancel')), findsOneWidget);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shop-preview-listen')), findsOneWidget);
+  });
+
+  testWidgets('should_stop_playback_when_cancel_tapped (68)', (tester) async {
+    final gate = Completer<void>();
+    final tts = FakeTtsService()..speakCompleter = gate;
+    await tester.pumpWidget(host(tts: tts));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Голоса'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Адам'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('shop-preview-listen')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('shop-preview-cancel')));
+    await tester.pump();
+
+    expect(tts.stopCalls, 1);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('should_dispose_engine_when_sheet_closed (68)', (tester) async {
+    final tts = FakeTtsService();
+    await tester.pumpWidget(host(tts: tts));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Голоса'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Адам'));
+    await tester.pumpAndSettle();
+
+    // Закрытие шторки: pop модального маршрута.
+    final sheetContext = tester.element(
+      find.byKey(const Key('shop-preview-sheet')),
+    );
+    Navigator.of(sheetContext).pop();
+    await tester.pumpAndSettle();
+
+    expect(tts.disposeNowCalls, greaterThanOrEqualTo(1));
   });
 
   testWidgets('should_show_font_sample_and_keep_app_font_on_open', (

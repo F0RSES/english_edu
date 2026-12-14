@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-67 закрыта (фиксы: «Собери предложение» — AI-основной путь с переводом всего предложения, офлайн-фолбэк с переводом слова (BL-157); TTS Kokoro — словари malsami добавлены в ассеты (us_gold/us_silver), isInt8-каст вывода исправлен (выход ONNX FLOAT), поэтапное логирование + TtsException + конкретная ошибка в SnackBar). Схема v25, 22 таблицы; 1449 тестов, 64 ADR (ADR-046…064 Proposed). Следующая: по плану владельца.
+68 закрыта (TTS-краш: engine-изолят Kokoro (ADR-065 Proposed), idle-dispose 60 с + dispose при закрытии шторки/фоне, in-flight guard, busy UI + «Отмена», largeHeap; проверка на устройстве за владельцем — стоп-условие OOM → fallback Piper). Схема v25, 22 таблицы; 1461 тест, 65 ADR (ADR-046…065 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -95,6 +95,7 @@
 - Phase 65d — Магазин «Голоса» (BL-153, ADR-063 Proposed): flutter_tts ^4.2.5 вместо stts (KGP-риск — BL-154), TtsService +pitch/availableVoices, FlutterTtsService, TtsVoiceParams.parse; 5 голосов (каталог 45, Standard бесплатный — ShopItem.price >= 0), 5-й таб, «Прослушать» в шторке; ttsParamsProvider в обоих диктантах (экипировка > настроек). 1442 теста.
 - Phase 66 — Нейросетевой TTS Kokoro (BL-155, ADR-064 Proposed): kokoro_tts_flutter + just_audio вместо flutter_tts; модель int8 + voices.json (5 голосов) в ассетах, офлайн; KokoroTtsService (WAV→just_audio), TtsVoice.parse, equippedVoiceProvider; все потребители TTS (оба диктанта, word_card, настройки, превью) на экипированном голосе; пикер голоса настроек — долг BL-156. 1438 тестов.
 - Phase 67 — Фиксы перевода и TTS: «Собери предложение» — AI-основной путь (перевод всего предложения, валидация ≥2 слов), офлайн-фолбэк (BL-157); TTS — словари malsami в ассетах (host-тест воспроизвёл ошибку), isInt8-каст вывода исправлен (ONNX output FLOAT), поэтапные логи + TtsException + конкретная ошибка в SnackBar. 1449 тестов.
+- Phase 68 — TTS-краш «Прослушать» (BL-158, ADR-065 Proposed): engine-изолят (порт + BackgroundIsolateBinaryMessenger + PCM TransferableTypedData), idle-dispose 60 с + dispose при закрытии шторки/фоне (AppLifecycleListener), in-flight guard, busy UI + «Отмена», largeHeap. 1461 тест.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

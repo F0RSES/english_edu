@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:english_edu/core/logger.dart';
+import 'package:english_edu/core/tts/kokoro_engine_port.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/value_objects/tts_voice.dart';
 import 'package:kokoro_tts_flutter/kokoro_tts_flutter.dart';
@@ -32,28 +34,40 @@ abstract interface class AudioPlayerPort {
   Future<void> stop();
 }
 
-/// Нейросетевой TTS Kokoro из локальных ассетов (Phase 66, ADR-064).
+/// Нейросетевой TTS Kokoro из локальных ассетов (Phase 66; 68 — изолят).
 ///
-/// Движок инициализируется лениво при первом [speak]: модель int8 (~92 МБ)
-/// копируется из ассетов во временный файл (требование flutter_onnxruntime),
-/// голоса и словари фонемизации читаются из ассетов — сеть не нужна.
-/// Синтез асинхронный: инференс ONNX выполняется на нативной стороне,
-/// UI не блокируется. Скорость приложения 0.1..1.0 (0.5 — норма)
-/// пересчитывается ×2 в шкалу Kokoro 0.5..2.0 (1.0 — норма) с clamp.
-/// Высота голоса Kokoro не управляется — параметра pitch нет.
+/// Тяжёлая работа движка (92-МБ модель, 14-МБ голоса, словари, инференс)
+/// выполняется за [KokoroEnginePort] — в engine-изоляте, main-изолят не
+/// блокируется. Движок инициализируется лениво при первом [speak] и
+/// освобождается по idle-таймауту [_engineIdleTimeout], а также немедленно
+/// через [disposeNow] (закрытие шторки, фон приложения). Повторный [speak]
+/// в пределах таймаута переиспользует живую сессию.
+///
+/// Единый in-flight lock: параллельные [speak] игнорируются — повторный тап
+/// не запускает вторую загрузку модели и не пишет во второй WAV.
+/// Скорость приложения 0.1..1.0 (0.5 — норма) пересчитывается ×2 в шкалу
+/// Kokoro 0.5..2.0 с clamp. Высота голоса Kokoro не управляется.
 final class KokoroTtsService implements TtsService {
-  /// Создаёт сервис; [engine], [player] и [logger] внедряются.
+  /// Создаёт сервис; зависимости внедряются для тестируемости.
+  ///
+  /// [idleTimeout] — пауза без озвучки до автоматического dispose движка.
   KokoroTtsService({
-    required Kokoro engine,
+    required KokoroEnginePort engine,
     required AudioPlayerPort player,
     required Logger logger,
+    Duration idleTimeout = _engineIdleTimeout,
   }) : _engine = engine,
        _player = player,
-       _logger = logger;
+       _logger = logger,
+       _idleTimeout = idleTimeout;
 
-  final Kokoro _engine;
+  final KokoroEnginePort _engine;
   final AudioPlayerPort _player;
   final Logger _logger;
+  final Duration _idleTimeout;
+
+  /// Пауза без озвучки до автоматического освобождения движка (Phase 68).
+  static const Duration _engineIdleTimeout = Duration(seconds: 60);
 
   /// Скорость по умолчанию в шкале приложения.
   static const double _defaultSpeed = 0.5;
@@ -68,11 +82,19 @@ final class KokoroTtsService implements TtsService {
   static const double _maxKokoroSpeed = 2;
 
   bool _initialized = false;
+  Future<void>? _initInFlight;
+  Future<void>? _speakInFlight;
+  Timer? _idleTimer;
 
-  Future<void> _ensureInitialized() async {
+  Future<void> _ensureInitialized() {
     if (_initialized) {
-      return;
+      return Future<void>.value();
     }
+    // Единый in-flight init: параллельные вызовы ждут одну загрузку.
+    return _initInFlight ??= _doInit();
+  }
+
+  Future<void> _doInit() async {
     _logger.info('Kokoro init start: model=$kokoroModelAssetPath');
     final watch = Stopwatch()..start();
     try {
@@ -82,11 +104,29 @@ final class KokoroTtsService implements TtsService {
     } on Object catch (error, stack) {
       _logger.error('Kokoro init failed', error, stack);
       throw TtsException(TtsStage.init, error);
+    } finally {
+      _initInFlight = null;
     }
   }
 
   @override
   Future<void> speak(String text, {String? voice, double? speed}) async {
+    // Повторный тап во время работы игнорируется (Phase 68).
+    if (_speakInFlight != null) {
+      return;
+    }
+    _idleTimer?.cancel();
+    final run = _doSpeak(text, voice: voice, speed: speed);
+    _speakInFlight = run;
+    try {
+      await run;
+    } finally {
+      _speakInFlight = null;
+      _scheduleIdleDispose();
+    }
+  }
+
+  Future<void> _doSpeak(String text, {String? voice, double? speed}) async {
     await _ensureInitialized();
     final kokoroSpeed = ((speed ?? _defaultSpeed) * _kokoroSpeedScale).clamp(
       _minKokoroSpeed,
@@ -101,8 +141,8 @@ final class KokoroTtsService implements TtsService {
     final watch = Stopwatch()..start();
     final TtsResult result;
     try {
-      result = await _engine.createTTS(
-        text: text,
+      result = await _engine.synthesize(
+        text,
         voice: voiceId,
         speed: kokoroSpeed,
       );
@@ -125,13 +165,48 @@ final class KokoroTtsService implements TtsService {
     }
   }
 
+  void _scheduleIdleDispose() {
+    _idleTimer?.cancel();
+    if (!_initialized) {
+      return;
+    }
+    _idleTimer = Timer(_idleTimeout, () {
+      unawaited(disposeNow());
+    });
+  }
+
   @override
   Future<void> stop() => _player.stop();
 
   @override
+  Future<void> disposeNow() async {
+    _idleTimer?.cancel();
+    _idleTimer = null;
+    await _player.stop();
+    final inFlight = _speakInFlight;
+    if (inFlight != null) {
+      // Сессию нельзя закрывать во время инференса: ждём завершения.
+      // Нативный инференс не отменяется (ограничение плагина).
+      await inFlight.catchError((Object _) {});
+    }
+    if (!_initialized) {
+      return;
+    }
+    _initialized = false;
+    try {
+      await _engine.dispose();
+      _logger.info('Kokoro engine disposed');
+    } on Object catch (error, stack) {
+      _logger.warn('Kokoro dispose failed', error, stack);
+    }
+  }
+
+  @override
   Future<List<String>> availableVoices() async {
     await _ensureInitialized();
-    return _engine.availableVoices.keys.toList();
+    final voices = await _engine.availableVoices();
+    _scheduleIdleDispose();
+    return voices;
   }
 
   /// Кодирует PCM16 mono в WAV: 44-байтный заголовок RIFF + данные.

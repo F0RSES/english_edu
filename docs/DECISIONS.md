@@ -1163,6 +1163,24 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** APK растёт на ~100+ МБ (модель, голоса, нативные библиотеки ORT); первая инициализация копирует 92 МБ во временный файл (разово на процесс); выбор голоса в настройках (`ttsVoice`, BCP-47) больше не влияет на озвучку — долг BL-156; KGP-предупреждение теперь от flutter_onnxruntime (BL-154 обновлён). Реальное звучание на устройстве не проверено в среде разработки.
 - **Open questions:** качество int8 против fp32 и задержка синтеза на слабых устройствах — проверка владельцем на устройстве.
 
+### ADR-065: Kokoro engine isolate, idle dispose and OOM mitigations
+- **Status:** Proposed
+- **Date:** 2026-12-14
+- **Context:** После Phase 67 TTS перестал показывать ошибки, но на устройстве «Прослушать» зависает и вылетает. Диагностика по исходникам: (1) вся тяжёлая Dart-работа шла на main-изоляте — jsonDecode 14-МБ voices.json + обработка ~650k значений, словари malsami (~6 МБ JSON + расширение); (2) пик памяти: 92-МБ ByteData в куче main-изолята + нативная сессия ORT (~100+ МБ) + транзиентный мусор JSON; largeHeap не был включён; (3) гонка двойного тапа: две параллельные инициализации (2×92 МБ). Нативный ORT при этом НЕ на main-потоке: flutter_onnxruntime 1.10.0 регистрирует канал с makeBackgroundTaskQueue. Изолятов в пакете нет.
+- **Decision:**
+  - **Engine-изолят:** `IsolateKokoroEngine` (порт `KokoroEnginePort`) — долгоживущий изолят владеет Kokoro; внутри `BackgroundIsolateBinaryMessenger.ensureInitialized(rootIsolateToken)`, поэтому rootBundle/path_provider/каналы плагинов работают там. Вся тяжёлая работа — вне main-изолята; PCM обратно через `TransferableTypedData` без копии; WAV и just_audio — на main. Команды последовательны (очередь в воркере), ошибки пробрасываются текстом.
+  - **Dispose-политика (решение владельца):** idle-таймаут 60 с (`_engineIdleTimeout`) после последнего speak → dispose сессии в изоляте; немедленно — при закрытии шторки предпросмотра (dispose виджета, кэш сервиса в поле: ref в dispose небезопасен в Riverpod 3) и при AppLifecycleState.paused/detached (AppLifecycleListener в EnglishEduApp). Повторный speak в пределах 60 с переиспользует живую сессию. НЕ dispose после каждого синтеза (каждый тап = 5–15 с реинициализации).
+  - **Guard:** единый in-flight lock на init и speak; повторный тап игнорируется; параллельные speak не пишут в один WAV.
+  - **UI busy:** «Прослушать» disabled + CircularProgressIndicator + «Отмена» (S.cancel, существующий ключ). Отмена останавливает воспроизведение и игнорирует результат; нативный инференс не отменяется (ограничение плагина, зафиксировано в dartdoc).
+  - **largeHeap:** `android:largeHeap="true"` в AndroidManifest (манифест приложения не перезаписывается плагинами — merger объединяет).
+  - **Память:** воркер обнуляет ссылку на Kokoro при dispose — словари malsami и голоса освобождаются GC; 92-МБ ByteData пакета — локальная переменная initialize, после создания сессии недостижима.
+- **Alternatives considered:**
+  - (A) dispose после каждого синтеза — отклонено владельцем: 5–15 с на каждый тап.
+  - (B) Piper (flutter_piper_tts, ~60 МБ) — отложен как fallback: только если OOM останется на устройстве (стоп-условие владельца).
+  - (C) sherpa_onnx (FFI, те же Kokoro-модели) — отложен: требует espeak-ng-data, смена движка не нужна если изолят решает проблему.
+- **Consequences:** первый тап по-прежнему грузит 92 МБ (в изоляте, UI отзывчив); повторные тапы в пределах 60 с быстрые; остаточная память активной сессии ~100–150 МБ native + ~20–30 МБ куча изолята (словари/голоса), после dispose освобождается. Отмена не прерывает нативный инференс. Проверка на устройстве — за владельцем (стоп-условие: OOM → отчёт с текстом ошибки → обсуждение Piper).
+- **Open questions:** реальное поведение на 2-ГБ устройствах с largeHeap; замер времени инициализации на устройстве.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1230,3 +1248,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-062 | Word-wrapping code blocks in assistant markdown | Proposed |
 | ADR-063 | TTS voices shop and return to flutter_tts | Proposed |
 | ADR-064 | Offline neural TTS (Kokoro) with embedded voices | Proposed |
+| ADR-065 | Kokoro engine isolate, idle dispose and OOM mitigations | Proposed |

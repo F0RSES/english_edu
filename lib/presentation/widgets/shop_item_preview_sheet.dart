@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/theme/app_colors.dart';
+import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/purchase_result.dart';
 import 'package:english_edu/domain/value_objects/shop_item.dart';
@@ -60,6 +61,25 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
   /// Локальное превью рамки (60a): true — выбранная рамка, false —
   /// экипированная. Состояние живёт только внутри шторки.
   bool _isTrying = false;
+
+  /// Идёт озвучка (Phase 68): кнопка отключена, индикатор + «Отмена».
+  bool _isListening = false;
+
+  /// Кэш сервиса для dispose: ref в dispose небезопасен (Riverpod 3).
+  TtsService? _tts;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tts = ref.read(ttsProvider);
+  }
+
+  @override
+  void dispose() {
+    // Закрытие шторки: немедленно освобождаем движок TTS (Phase 68).
+    unawaited(_tts?.disposeNow());
+    super.dispose();
+  }
 
   ShopItem get item => widget.item;
 
@@ -295,12 +315,29 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton.icon(
-            key: const Key('shop-preview-listen'),
-            onPressed: () => unawaited(_listen()),
-            icon: const Icon(Icons.play_arrow, size: 18),
-            label: Text(S.shopListen(lang)),
-          ),
+          child: _isListening
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      key: const Key('shop-preview-cancel'),
+                      onPressed: _cancelListen,
+                      child: Text(S.cancel(lang)),
+                    ),
+                  ],
+                )
+              : OutlinedButton.icon(
+                  key: const Key('shop-preview-listen'),
+                  onPressed: () => unawaited(_listen()),
+                  icon: const Icon(Icons.play_arrow, size: 18),
+                  label: Text(S.shopListen(lang)),
+                ),
         ),
         const SizedBox(width: 8),
         Expanded(child: action),
@@ -311,8 +348,12 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
   /// «Прослушать» (65d, 66): озвучивает образец голосом Kokoro предмета.
   ///
   /// Ошибка движка не ломает осмотр: логируем и показываем подсказку,
-  /// что озвучка недоступна.
+  /// что озвучка недоступна. Пока идёт работа, кнопка отключена (68).
   Future<void> _listen() async {
+    if (_isListening) {
+      return;
+    }
+    setState(() => _isListening = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
       final voice = TtsVoice.parse(item.data);
@@ -332,7 +373,19 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
           ),
         );
       }
+    } finally {
+      if (mounted) {
+        setState(() => _isListening = false);
+      }
     }
+  }
+
+  /// «Отмена» (68): останавливает воспроизведение и игнорирует результат.
+  ///
+  /// Нативный инференс в изоляте не отменяется (ограничение плагина):
+  /// он дорабатывает до конца, результат просто не используется.
+  void _cancelListen() {
+    unawaited(ref.read(ttsProvider).stop());
   }
 
   Future<void> _buy(BuildContext context, WidgetRef ref) async {

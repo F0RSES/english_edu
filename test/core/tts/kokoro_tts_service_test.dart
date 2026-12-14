@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:english_edu/core/logger.dart';
+import 'package:english_edu/core/tts/kokoro_engine_port.dart';
 import 'package:english_edu/core/tts/kokoro_tts_service.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,40 +30,41 @@ final class RecordingLogger implements Logger {
   }
 }
 
-/// Фейк движка: наследует Kokoro, не трогает ассеты и ONNX Runtime.
-final class FakeKokoro extends Kokoro {
-  FakeKokoro() : super(const KokoroConfig(modelPath: 'm', voicesPath: 'v'));
-
+/// Фейк движка: порт без изолята и ONNX.
+final class FakeEngine implements KokoroEnginePort {
   int initCalls = 0;
+  int disposeCalls = 0;
   String? lastText;
   String? lastVoice;
   double? lastSpeed;
   bool initThrows = false;
-  bool createThrows = false;
+  bool synthThrows = false;
   List<String> voiceIds = ['af_heart', 'am_adam'];
+  Completer<void>? initGate;
 
   @override
   Future<void> initialize() async {
     initCalls++;
+    final gate = initGate;
+    if (gate != null) {
+      await gate.future;
+    }
     if (initThrows) {
       throw Exception('model load failure');
     }
   }
 
   @override
-  Future<TtsResult> createTTS({
-    required String text,
-    required dynamic voice,
-    double speed = 1.0,
-    String lang = 'en-us',
-    bool isPhonemes = false,
-    bool trim = true,
+  Future<TtsResult> synthesize(
+    String text, {
+    required String voice,
+    required double speed,
   }) async {
-    if (createThrows) {
+    if (synthThrows) {
       throw Exception('synthesis failure');
     }
     lastText = text;
-    lastVoice = '$voice';
+    lastVoice = voice;
     lastSpeed = speed;
     return const TtsResult(
       audio: [0.0, 0.5, -0.5, 1.0],
@@ -72,15 +75,12 @@ final class FakeKokoro extends Kokoro {
   }
 
   @override
-  Map<String, Voice> get availableVoices => {
-    for (final id in voiceIds)
-      id: Voice(
-        id: id,
-        name: id,
-        styleVectors: const [],
-        languageCode: 'en-us',
-      ),
-  };
+  Future<List<String>> availableVoices() async => voiceIds;
+
+  @override
+  Future<void> dispose() async {
+    disposeCalls++;
+  }
 }
 
 /// Фейк плеера: запоминает WAV-байты.
@@ -106,16 +106,23 @@ final class FakeWavPlayer implements AudioPlayerPort {
 }
 
 void main() {
-  late FakeKokoro engine;
+  late FakeEngine engine;
   late FakeWavPlayer player;
   late RecordingLogger logger;
   late KokoroTtsService service;
 
   setUp(() {
-    engine = FakeKokoro();
+    engine = FakeEngine();
     player = FakeWavPlayer();
     logger = RecordingLogger();
-    service = KokoroTtsService(engine: engine, player: player, logger: logger);
+    // Короткий idle-таймаут: тесты не ждут 60 с и не оставляют pending Timer.
+    service = KokoroTtsService(
+      engine: engine,
+      player: player,
+      logger: logger,
+      idleTimeout: const Duration(milliseconds: 20),
+    );
+    addTearDown(() => service.disposeNow());
   });
 
   test('should_pass_voice_and_scaled_speed_when_speak', () async {
@@ -150,6 +157,50 @@ void main() {
     expect(engine.initCalls, 1);
   });
 
+  test('should_ignore_parallel_speak_when_one_in_flight', () async {
+    final gate = Completer<void>();
+    engine.initGate = gate;
+
+    final first = service.speak('one');
+    final second = service.speak('two');
+    gate.complete();
+    await Future.wait([first, second]);
+
+    // Единый in-flight lock: одна инициализация, второй вызов проигнорирован.
+    expect(engine.initCalls, 1);
+    expect(engine.lastText, 'one');
+    expect(player.playCalls, 1);
+  });
+
+  test('should_dispose_engine_after_idle_timeout', () async {
+    await service.speak('hello');
+    expect(engine.disposeCalls, 0);
+
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(engine.disposeCalls, 1);
+
+    // Повторный speak после idle-dispose реинициализирует движок.
+    await service.speak('again');
+    expect(engine.initCalls, 2);
+  });
+
+  test('should_reuse_session_within_idle_timeout', () async {
+    await service.speak('one');
+    await service.speak('two');
+
+    expect(engine.initCalls, 1);
+    expect(engine.disposeCalls, 0);
+  });
+
+  test('should_dispose_immediately_when_dispose_now', () async {
+    await service.speak('hello');
+
+    await service.disposeNow();
+
+    expect(engine.disposeCalls, 1);
+    expect(player.stopCalls, greaterThanOrEqualTo(1));
+  });
+
   test('should_encode_wav_header_when_speak', () async {
     await service.speak('hello');
 
@@ -179,7 +230,7 @@ void main() {
   });
 
   test('should_propagate_synthesis_stage_when_engine_fails', () async {
-    engine.createThrows = true;
+    engine.synthThrows = true;
 
     await expectLater(
       service.speak('hello'),

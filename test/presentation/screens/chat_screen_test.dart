@@ -24,6 +24,7 @@ import 'package:http/testing.dart';
 import '../../core/chat_images/fake_chat_image_picker.dart';
 import '../../core/chat_images/fake_chat_image_storage.dart';
 import '../../core/stt/fake_speech_input.dart';
+import '../../core/tts/fake_tts_service.dart';
 import '../../domain/usecases/fakes/fake_chat_repository.dart';
 import '../../domain/usecases/fakes/fake_chat_session_repository.dart';
 import '../../domain/usecases/fakes/fake_inventory_repository.dart';
@@ -97,9 +98,11 @@ Widget host({
   SpeechInputPort? stt,
   ChatImagePickerPort? imagePicker,
   ChatImageStoragePort? imageStorage,
+  FakeTtsService? tts,
 }) => ProviderScope(
   overrides: [
     if (stt != null) speechInputProvider.overrideWithValue(stt),
+    if (tts != null) ttsProvider.overrideWithValue(tts),
     if (imagePicker != null)
       chatImagePickerProvider.overrideWithValue(imagePicker),
     if (imageStorage != null)
@@ -1265,5 +1268,134 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('chat-image-preview')), findsNothing);
+  });
+
+  group('assistant TTS button (76b)', () {
+    /// Чат с историей: сообщение пользователя id=1, ответ ассистента id=2.
+    Future<FakeTtsService> pumpChatWithHistory(
+      WidgetTester tester, {
+      UserSettings? settings,
+      String assistantContent = '**Hello** there.',
+    }) async {
+      final tts = FakeTtsService();
+      final chat = FakeChatRepository([
+        message(id: 1, sessionId: 1, content: 'My question'),
+        message(
+          id: 2,
+          sessionId: 1,
+          content: assistantContent,
+          role: ChatRole.assistant,
+        ),
+      ]);
+      final sessions = FakeChatSessionRepository([
+        session(id: 1, title: 'Session'),
+      ]);
+      await tester.pumpWidget(
+        host(
+          chat: chat,
+          sessions: sessions,
+          httpClient: MockClient((_) async => okResponse()),
+          settings: settings,
+          tts: tts,
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tts;
+    }
+
+    testWidgets('assistant bubble has TTS button, user bubble does not', (
+      tester,
+    ) async {
+      await pumpChatWithHistory(tester);
+
+      expect(find.byKey(const Key('message-tts-button-2')), findsOneWidget);
+      expect(find.byKey(const Key('message-tts-button-1')), findsNothing);
+    });
+
+    testWidgets('empty assistant message has no TTS button', (tester) async {
+      await pumpChatWithHistory(tester, assistantContent: '   ');
+
+      expect(find.byKey(const Key('message-tts-button-2')), findsNothing);
+    });
+
+    testWidgets('tap calls speakText with content, voice and settings speed', (
+      tester,
+    ) async {
+      final tts = await pumpChatWithHistory(
+        tester,
+        settings: UserSettings.defaults().copyWith(ttsSpeed: 0.8),
+      );
+
+      await tester.tap(find.byKey(const Key('message-tts-button-2')));
+      await tester.pumpAndSettle();
+
+      expect(tts.speakTextCount, 1);
+      // Очистка Markdown — внутри speakText (ADR-073): UI передаёт content
+      // как есть, «очищенный текст доходит до движка» проверяет сервис-тест.
+      expect(tts.lastSpokenText, '**Hello** there.');
+      expect(tts.lastSpokenVoiceId, 'en_US-lessac-medium');
+      expect(tts.lastSpokenSpeed, 0.8);
+    });
+
+    testWidgets('button shows stop while speaking and resets after', (
+      tester,
+    ) async {
+      final tts = await pumpChatWithHistory(tester);
+      final gate = Completer<void>();
+      tts.speakTextCompleter = gate;
+      final button = find.byKey(const Key('message-tts-button-2'));
+
+      await tester.tap(button);
+      await tester.pump();
+
+      expect(
+        find.descendant(of: button, matching: find.byIcon(Icons.stop)),
+        findsOneWidget,
+      );
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(of: button, matching: find.byIcon(Icons.volume_up)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('second tap while speaking stops playback', (tester) async {
+      final tts = await pumpChatWithHistory(tester);
+      final gate = Completer<void>();
+      tts.speakTextCompleter = gate;
+      final button = find.byKey(const Key('message-tts-button-2'));
+
+      await tester.tap(button);
+      await tester.pump();
+      await tester.tap(button);
+      await tester.pump();
+
+      expect(tts.stopCalls, 1);
+      expect(
+        find.descendant(of: button, matching: find.byIcon(Icons.volume_up)),
+        findsOneWidget,
+      );
+
+      gate.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('TTS failure shows SnackBar and resets button', (tester) async {
+      final tts = await pumpChatWithHistory(tester);
+      tts.speakTextThrows = true;
+      final button = find.byKey(const Key('message-tts-button-2'));
+
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Озвучка недоступна'), findsOneWidget);
+      expect(
+        find.descendant(of: button, matching: find.byIcon(Icons.volume_up)),
+        findsOneWidget,
+      );
+    });
   });
 }

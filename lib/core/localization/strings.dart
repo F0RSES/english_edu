@@ -1344,6 +1344,14 @@ final class S {
   static String chatImageRemoveTooltip(AppLanguage l) =>
       _t('chat.imageRemoveTooltip', l);
 
+  /// Tooltip кнопки «Прослушать» у ответа ассистента (Phase 76b).
+  static String chatTtsListenTooltip(AppLanguage l) =>
+      _t('chat.ttsListenTooltip', l);
+
+  /// Tooltip остановки озвучки ответа (Phase 76b).
+  static String chatTtsStopTooltip(AppLanguage l) =>
+      _t('chat.ttsStopTooltip', l);
+
   /// Приветствие помощника.
   static String chatGreeting(AppLanguage l) => _t('chat.greeting', l);
 
@@ -3062,6 +3070,11 @@ final class S {
       'ru': 'Убрать изображение',
       'en': 'Remove image',
     },
+    'chat.ttsListenTooltip': {
+      'ru': 'Прослушать ответ',
+      'en': 'Listen to reply',
+    },
+    'chat.ttsStopTooltip': {'ru': 'Остановить озвучку', 'en': 'Stop playback'},
     'chat.greeting': {
       'ru':
           'Привет! Я Маффин 🧁. Твой личный помощник в английском. '

@@ -1309,6 +1309,24 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** APK 479 391 531 Б (+66 КБ — image_picker уже бандлился); схема v26; vision — сеть только по явной отправке (чат онлайн-фича, учебный цикл офлайн); изображения device-local (после импорта на другом устройстве — fallback-иконка); лимит 5 МБ. iOS-сборка не проверялась (macOS).
 - **Open questions:** QA на устройстве: разрешения, камера/галерея, качество и задержка vision-ответа (deepseek-flash), контракт chat_vision.
 
+### ADR-073: TTS playback of assistant chat replies (speakText, markdown stripping)
+- **Status:** Proposed
+- **Date:** 2026-12-15
+- **Context:** Владелец: кнопка «Прослушать» у ответов Маффина (Phase 76b). PiperTtsService (Phase 70–74) озвучивает только через `speak` с in-flight guard (повторный тап игнорируется); ответы ассистента содержат Markdown и бывают длинными — один вызов синтеза перегружает движок. Phase 76c (голосовой режим) потребует те же очистку текста и пересчёт скорости.
+- **Decision:**
+  - **Контракт:** `TtsService.speakText(text, {voiceId, speed})` — новый метод интерфейса (изменение контракта); `FakeTtsService` обновлён. `speak` и его guard (Phase 68) не меняются.
+  - **Generation-stop:** счётчик поколений в PiperTtsService; `speakText` увеличивает его, останавливает движок и ждёт предыдущий in-flight; цикл предложений проверяет поколение после каждого await. `stop()` и `disposeNow()` тоже инвалидируют поколение — остаток текста не произносится после остановки. Idle-dispose 60 с и ленивая загрузка сохранены.
+  - **Публичные хелперы (pure Dart, для 76b/76c):** `lib/core/tts/tts_text.dart` — `stripMarkdownForTts` (изображения → alt, ссылки → text, ограждения ```/~~~ и inline-код снимаются с сохранением содержимого, заголовки/цитаты/маркеры списков `- * + 1. 1)` убираются, маркеры `* _ # ~~` и обратные кавычки удаляются) и `splitTtsSentences` (границы `. ! ?` перед пробелом + переносы строк, пунктуация сохраняется); `lib/core/tts/tts_speed.dart` — `ttsLengthScale` (скорость приложения 0.1..1.0 ×2 clamp 0.5..2.0 → 1/rate, логика Phase 70) и `ttsDefaultSpeed`.
+  - **Синтез:** очистка → сплит → один `loadVoice` → последовательный `engine.speak` по предложениям. Скорость — `settings.ttsSpeed`, голос — `equippedVoiceProvider` (паттерн word_card: UI разрешает провайдеры и передаёт значения; сервис о Riverpod не знает). Очистка — единая точка внутри `speakText`: UI передаёт `message.content` как есть.
+  - **UI:** состояние `_speakingMessageId` на экране (пузыри ListView перерабатываются при скролле — состояние в пузыре сбрасывалось бы); IconButton `message-tts-button-<id>` (`Icons.volume_up` / busy `Icons.stop`) только у assistant с непустым текстом, внизу пузыря; повторный тап — `stop()`; dispose экрана — `stop()` без `disposeNow` (Phase 74); ошибка — лог + SnackBar `ttsErrorDetail`. +2 ключа S (`chat.ttsListenTooltip`, `chat.ttsStopTooltip`).
+  - **Наивный сплиттер принят владельцем:** аббревиатуры («e.g.», «Mr.») считаются концом предложения; десятичные числа («3.14») не режутся (после точки нет пробела). `_` внутри слов (snake_case) тоже удаляется стриппером.
+- **Alternatives considered:**
+  - (A) Очистка Markdown в UI перед вызовом — отклонено владельцем: дублирование логики, 76c потребовал бы свой вызов стриппера; единая точка внутри сервиса.
+  - (B) Синтез всего ответа одним вызовом — отклонено: длинный текст перегружает движок, отмена только целиком.
+  - (C) Флаг в `speak` вместо нового метода — отклонено: у `speak` семантика guard (повторный тап игнорируется), у озвучки ответа — generation-stop (новый тап отменяет предыдущую); смешение в одном методе запутывает контракт.
+- **Consequences:** новых зависимостей нет; размер APK не меняется; `FakeTtsService` — единственный фейк интерфейса, обновлён. Краевой случай: `speakText` во время загрузки модели в `speak` (карточка слова) ждёт завершения предыдущего вызова — `stop` не прерывает `loadVoice`; экраны разные, случай редкий (принят владельцем). Цифры/спецсимволы не фонемизируются — существующий долг BL-161.
+- **Open questions:** QA на устройстве: длинные ответы, отмена повторным тапом, скорость из настроек, звучание очищенного Markdown.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1384,3 +1402,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-070 | Sheet close stops playback without engine dispose; voice avatars and male voices | Proposed |
 | ADR-071 | Voice input in chat via system speech recognizer (speech_to_text) | Proposed |
 | ADR-072 | Image messages in chat via Worker vision (chat_vision) | Proposed |
+| ADR-073 | TTS playback of assistant chat replies (speakText, markdown stripping) | Proposed |

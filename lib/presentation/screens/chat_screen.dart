@@ -5,6 +5,7 @@ import 'package:english_edu/core/chat_images/image_data_url.dart';
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/stt/speech_input_port.dart';
+import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/entities/chat_message.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/chat_role.dart';
@@ -27,6 +28,9 @@ const _bubbleAvatarSize = 32.0;
 
 /// Размер миниатюры изображения в пузыре пользователя (Phase 76a).
 const _bubbleImageSize = 160.0;
+
+/// Размер иконки «Прослушать» в пузыре ассистента (Phase 76b).
+const _bubbleTtsIconSize = 20.0;
 
 /// Период пульсации точек индикатора «печатает» (Phase 64b).
 const _typingPulseDuration = Duration(milliseconds: 1200);
@@ -73,6 +77,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// Кэш порта для dispose: ref в dispose небезопасен (Riverpod 3).
   SpeechInputPort? _stt;
 
+  /// Сообщение, которое озвучивается (Phase 76b); null — тишина. Состояние
+  /// на экране, а не в пузыре: ListView перерабатывает пузыри при скролле.
+  int? _speakingMessageId;
+
+  /// Кэш сервиса TTS для dispose: ref в dispose небезопасен (Riverpod 3).
+  TtsService? _tts;
+
   /// dispose уже начался: колбэки распознавания не должны звать setState
   /// (mounted во время dispose ещё true, но элемент уже defunct).
   bool _disposed = false;
@@ -99,6 +110,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _stt = ref.read(speechInputProvider);
+    _tts = ref.read(ttsProvider);
   }
 
   @override
@@ -106,6 +118,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _disposed = true;
     // Вне сессии stop — no-op; listening-сессия не переживает экран.
     unawaited(_stt?.stop());
+    // Уход с экрана останавливает озвучку, но не уничтожает движок
+    // (Phase 74): idle-dispose 60 с / disposeNow в фоне решают сами.
+    unawaited(_tts?.stop());
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -305,6 +320,49 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     unawaited(ref.read(chatImageStorageProvider).deleteImage(path));
   }
 
+  /// «Прослушать» у пузыря ассистента (Phase 76b): speakText экипированным
+  /// голосом и скоростью из настроек; повторный тап останавливает озвучку.
+  ///
+  /// Очистка Markdown — внутри speakText (единая точка для 76b/76c),
+  /// сюда передаётся content как есть. Ошибка движка не ломает чат.
+  Future<void> _toggleMessageTts(ChatMessage message) async {
+    final tts = ref.read(ttsProvider);
+    final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
+    if (_speakingMessageId == message.id) {
+      await tts.stop();
+      if (mounted) {
+        setState(() => _speakingMessageId = null);
+      }
+      return;
+    }
+    setState(() => _speakingMessageId = message.id);
+    try {
+      final voice = await ref.read(equippedVoiceProvider.future);
+      final settings = await ref.read(settingsRepositoryProvider).get();
+      await tts.speakText(
+        message.content,
+        voiceId: voice,
+        speed: settings.ttsSpeed,
+      );
+    } on Object catch (error, stack) {
+      ref.read(loggerProvider).warn('Chat TTS failed', error, stack);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              S.ttsErrorDetail(error, lang, fallback: S.ttsFailed(lang)),
+            ),
+          ),
+        );
+      }
+    } finally {
+      // Более новый тап уже переключил состояние — не затираем его.
+      if (mounted && _speakingMessageId == message.id) {
+        setState(() => _speakingMessageId = null);
+      }
+    }
+  }
+
   Future<void> _send() async {
     final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
     final imagePath = _pendingImagePath;
@@ -488,7 +546,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 return _MessageBubble(
                   key: ValueKey(message.id),
                   message: message,
+                  lang: lang,
                   animate: message.id == _animatingMessageId,
+                  speaking: message.id == _speakingMessageId,
+                  onTtsTap: () => unawaited(_toggleMessageTts(message)),
                 );
               },
             ),
@@ -570,14 +631,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
     required this.message,
+    required this.lang,
     this.animate = false,
+    this.speaking = false,
+    this.onTtsTap,
     super.key,
   });
 
   final ChatMessage message;
 
+  /// Язык интерфейса для tooltip кнопки озвучки (Phase 76b).
+  final AppLanguage lang;
+
   /// Печатать ли ответ посимвольно (64b): только свежий ответ API.
   final bool animate;
+
+  /// Озвучивается ли это сообщение (Phase 76b): иконка stop вместо play.
+  final bool speaking;
+
+  /// Тап по кнопке «Прослушать» (Phase 76b).
+  final VoidCallback? onTtsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -622,9 +695,35 @@ class _MessageBubble extends StatelessWidget {
             )
           // Ответы модели — Markdown (Phase 45, ADR-047); свежий ответ
           // печатается посимвольно (64b), история показывается сразу.
-          : animate
-          ? _TypewriterMarkdown(data: message.content)
-          : AssistantMarkdown(data: message.content),
+          // «Прослушать» (76b) — только у ассистента с непустым текстом.
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (animate)
+                  _TypewriterMarkdown(data: message.content)
+                else
+                  AssistantMarkdown(data: message.content),
+                if (message.content.trim().isNotEmpty)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      IconButton(
+                        key: Key('message-tts-button-${message.id}'),
+                        tooltip: speaking
+                            ? S.chatTtsStopTooltip(lang)
+                            : S.chatTtsListenTooltip(lang),
+                        icon: Icon(speaking ? Icons.stop : Icons.volume_up),
+                        iconSize: _bubbleTtsIconSize,
+                        visualDensity: VisualDensity.compact,
+                        color: scheme.onSurfaceVariant,
+                        onPressed: onTtsTap,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
     );
     // Аватарки как в мессенджере (Phase 41): ассистент слева, пользователь
     // справа. Аватарки пузырей статичны (animated: false) — без тикера

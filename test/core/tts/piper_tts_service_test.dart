@@ -45,6 +45,12 @@ final class FakePiperEngine implements PiperEnginePort {
   bool speakThrows = false;
   Completer<void>? loadGate;
 
+  /// Все произнесённые тексты по порядку (тесты speakText, 76b).
+  final List<String> spokenTexts = [];
+
+  /// Если задан, каждый `speak` ждёт его завершения (тесты отмены, 76b).
+  Completer<void>? speakGate;
+
   @override
   Future<void> loadVoice({
     required String modelAsset,
@@ -68,8 +74,13 @@ final class FakePiperEngine implements PiperEnginePort {
   Future<void> speak(String text) async {
     speakCalls++;
     lastText = text;
+    spokenTexts.add(text);
     if (speakThrows) {
       throw Exception('synthesis failure');
+    }
+    final gate = speakGate;
+    if (gate != null) {
+      await gate.future;
     }
   }
 
@@ -292,5 +303,137 @@ void main() {
     }
     // Каждый из 7 товаров говорит своей моделью (Phase 71/74, ADR-068).
     expect(seen, hasLength(7));
+  });
+
+  group('speakText (76b)', () {
+    test('should_strip_markdown_before_synthesis_when_speak_text', () async {
+      await service.speakText('**Hello** world. See [docs](https://x.dev).');
+
+      // Очистка — единая точка внутри сервиса (ADR-073): движок получает
+      // текст без разметки.
+      expect(engine.spokenTexts, ['Hello world.', 'See docs.']);
+    });
+
+    test('should_synthesize_sequentially_when_long_text', () async {
+      await service.speakText('One. Two! Three?');
+
+      expect(engine.spokenTexts, ['One.', 'Two!', 'Three?']);
+      expect(engine.speakCalls, 3);
+      expect(engine.loadCalls, 1);
+    });
+
+    test('should_pass_voice_and_speed_when_speak_text', () async {
+      await service.speakText(
+        'Hello.',
+        voiceId: 'en_GB-southern_english_female-low',
+        speed: 0.8,
+      );
+
+      expect(
+        engine.lastModelAsset,
+        'assets/tts/piper/en_GB-southern_english_female-low.onnx',
+      );
+      expect(engine.lastLengthScale, closeTo(0.625, 1e-9));
+    });
+
+    test('should_use_defaults_when_speak_text_omitted', () async {
+      await service.speakText('Hello.');
+
+      expect(
+        engine.lastModelAsset,
+        'assets/tts/piper/en_US-lessac-medium.onnx',
+      );
+      expect(engine.lastLengthScale, 1.0);
+    });
+
+    test('should_not_load_engine_when_text_only_markdown', () async {
+      await service.speakText('```\n```');
+
+      expect(engine.loadCalls, 0);
+      expect(engine.speakCalls, 0);
+    });
+
+    test('should_stop_remaining_sentences_when_stop_called', () async {
+      final gate = Completer<void>();
+      engine.speakGate = gate;
+
+      final run = service.speakText('One. Two. Three.');
+      // Первое предложение стартовало и ждёт gate.
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      expect(engine.spokenTexts, ['One.']);
+
+      await service.stop();
+      gate.complete();
+      await run;
+
+      // Остаток не произносится: поколение инвалидировано stop().
+      expect(engine.spokenTexts, ['One.']);
+    });
+
+    test('should_cancel_previous_when_new_speak_text', () async {
+      final gate = Completer<void>();
+      engine.speakGate = gate;
+
+      final first = service.speakText('Old one. Old two.');
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      expect(engine.spokenTexts, ['Old one.']);
+
+      engine.speakGate = null;
+      final second = service.speakText('New one. New two.');
+      gate.complete();
+      await Future.wait([first, second]);
+
+      // Старая генерация отменена после первого предложения; новая говорит
+      // оба своих предложения.
+      expect(engine.spokenTexts, ['Old one.', 'New one.', 'New two.']);
+      expect(engine.loadCalls, 2);
+    });
+
+    test('should_reject_unknown_voice_when_speak_text', () async {
+      await expectLater(
+        service.speakText('Hello.', voiceId: 'af_heart'),
+        throwsA(
+          isA<TtsException>().having((e) => e.stage, 'stage', TtsStage.init),
+        ),
+      );
+      expect(engine.loadCalls, 0);
+    });
+
+    test('should_propagate_synthesis_stage_when_speak_text_fails', () async {
+      engine.speakThrows = true;
+
+      await expectLater(
+        service.speakText('Hello.'),
+        throwsA(
+          isA<TtsException>().having(
+            (e) => e.stage,
+            'stage',
+            TtsStage.synthesis,
+          ),
+        ),
+      );
+    });
+
+    test('should_dispose_engine_after_idle_when_speak_text', () async {
+      await service.speakText('Hello.');
+      expect(engine.disposeCalls, 0);
+
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(engine.disposeCalls, 1);
+    });
+
+    test('should_log_stages_without_text_content_when_speak_text', () async {
+      await service.speakText('secret lesson text');
+
+      expect(
+        logger.messages.where((m) => m.startsWith('Piper speakText start')),
+        isNotEmpty,
+      );
+      // Содержимое учебных данных в логи не попадает.
+      expect(
+        logger.messages.any((m) => m.contains('secret lesson text')),
+        isFalse,
+      );
+    });
   });
 }

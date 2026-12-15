@@ -166,6 +166,8 @@ void main() {
         S.voice,
         S.speechRate,
         S.ttsFailed,
+        S.chatTtsListenTooltip,
+        S.chatTtsStopTooltip,
         S.backupSection,
         S.achievementsTile,
         S.achievementsSubtitle,

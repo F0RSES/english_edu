@@ -34,6 +34,24 @@ final class FakeTtsService implements TtsService {
   /// Если задан, `speak` ждёт его завершения (тесты busy-состояния, 68).
   Completer<void>? speakCompleter;
 
+  /// Текст последнего вызова `speakText` (Phase 76b).
+  String? lastSpokenText;
+
+  /// Голос последнего вызова `speakText`.
+  String? lastSpokenVoiceId;
+
+  /// Скорость последнего вызова `speakText`.
+  double? lastSpokenSpeed;
+
+  /// Сколько раз вызывали `speakText`.
+  int speakTextCount = 0;
+
+  /// Если true, `speakText` бросает исключение.
+  bool speakTextThrows = false;
+
+  /// Если задан, `speakText` ждёт его завершения (тесты busy-состояния).
+  Completer<void>? speakTextCompleter;
+
   @override
   Future<void> speak(String text, {String? voice, double? speed}) async {
     final stageError = ttsException;
@@ -48,6 +66,21 @@ final class FakeTtsService implements TtsService {
     lastVoice = voice;
     lastSpeed = speed;
     final gate = speakCompleter;
+    if (gate != null) {
+      await gate.future;
+    }
+  }
+
+  @override
+  Future<void> speakText(String text, {String? voiceId, double? speed}) async {
+    speakTextCount++;
+    lastSpokenText = text;
+    lastSpokenVoiceId = voiceId;
+    lastSpokenSpeed = speed;
+    if (speakTextThrows) {
+      throw Exception('TTS failure');
+    }
+    final gate = speakTextCompleter;
     if (gate != null) {
       await gate.future;
     }

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:english_edu/core/logger.dart';
 import 'package:english_edu/core/tts/piper_engine_port.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
+import 'package:english_edu/core/tts/tts_speed.dart';
+import 'package:english_edu/core/tts/tts_text.dart';
 import 'package:english_edu/domain/value_objects/tts_voice.dart';
 
 /// Голоса Piper в ассетах (Phase 70–74, ADR-069): только конфиги с
@@ -33,10 +35,14 @@ String piperConfigAsset(String voiceId) =>
 /// и немедленный [disposeNow] (фон приложения; закрытие шторки только
 /// останавливает воспроизведение — Phase 74).
 ///
-/// Скорость приложения 0.1..1.0 (0.5 — норма) ×2 → шкала 0.5..2.0 с clamp,
-/// затем в `inference.length_scale` конфига Piper (обратная величина:
-/// больше — медленнее). Воспроизведение внутри движка: этап playback
-/// отдельно не диагностируется, его ошибки приходят как synthesis.
+/// Скорость приложения 0.1..1.0 (0.5 — норма) переводится в
+/// `inference.length_scale` конфига Piper через `ttsLengthScale` (обратная
+/// величина: больше — медленнее). Воспроизведение внутри движка: этап
+/// playback отдельно не диагностируется, его ошибки приходят как synthesis.
+///
+/// [speakText] (Phase 76b, ADR-073) — для длинных ответов: Markdown
+/// очищается, текст делится на предложения и синтезируется последовательно;
+/// новый вызов или [stop] отменяет предыдущую генерацию (generation-stop).
 final class PiperTtsService implements TtsService {
   /// Создаёт сервис; зависимости внедряются для тестируемости.
   ///
@@ -56,20 +62,12 @@ final class PiperTtsService implements TtsService {
   /// Пауза без озвучки до автоматического освобождения движка (Phase 68).
   static const Duration _engineIdleTimeout = Duration(seconds: 60);
 
-  /// Скорость по умолчанию в шкале приложения.
-  static const double _defaultSpeed = 0.5;
-
-  /// Множитель перевода скорости приложения в шкалу скорости речи.
-  static const double _speedScale = 2;
-
-  /// Минимальная скорость речи (clamp, как в Kokoro Phase 66).
-  static const double _minRate = 0.5;
-
-  /// Максимальная скорость речи.
-  static const double _maxRate = 2;
-
   Future<void>? _speakInFlight;
   Timer? _idleTimer;
+
+  /// Поколение озвучки (Phase 76b): stop/disposeNow/новый speakText
+  /// увеличивают счётчик, и цикл предложений предыдущего вызова завершается.
+  int _generation = 0;
 
   @override
   Future<void> speak(String text, {String? voice, double? speed}) async {
@@ -96,11 +94,7 @@ final class PiperTtsService implements TtsService {
         ArgumentError.value(voiceId, 'voice', 'unknown Piper voice'),
       );
     }
-    final rate = ((speed ?? _defaultSpeed) * _speedScale).clamp(
-      _minRate,
-      _maxRate,
-    );
-    final lengthScale = 1 / rate;
+    final lengthScale = ttsLengthScale(speed ?? ttsDefaultSpeed);
     // Текст не логируется: содержимое учебных данных не уходит в логи.
     _logger.info(
       'Piper speak start: voice=$voiceId, lengthScale=$lengthScale, '
@@ -126,6 +120,89 @@ final class PiperTtsService implements TtsService {
     _logger.info('Piper speak done in ${watch.elapsedMilliseconds}ms');
   }
 
+  @override
+  Future<void> speakText(String text, {String? voiceId, double? speed}) async {
+    // Новый вызов отменяет предыдущую генерацию (generation-stop, 76b):
+    // stop прерывает текущий синтез/воспроизведение, цикл предложений
+    // прошлого вызова завершается на ближайшей проверке поколения.
+    _generation++;
+    final generation = _generation;
+    await _engine.stop();
+    final previous = _speakInFlight;
+    if (previous != null) {
+      await previous.catchError((Object _) {});
+    }
+    if (generation != _generation) {
+      // Более новый вызов или stop уже перехватил управление.
+      return;
+    }
+    _idleTimer?.cancel();
+    final run = _doSpeakText(
+      text,
+      voiceId: voiceId,
+      speed: speed,
+      generation: generation,
+    );
+    _speakInFlight = run;
+    try {
+      await run;
+    } finally {
+      if (identical(_speakInFlight, run)) {
+        _speakInFlight = null;
+        _scheduleIdleDispose();
+      }
+    }
+  }
+
+  Future<void> _doSpeakText(
+    String text, {
+    required String? voiceId,
+    required double? speed,
+    required int generation,
+  }) async {
+    final voice = voiceId ?? TtsVoice.defaultId;
+    if (!piperVoiceIds.contains(voice)) {
+      throw TtsException(
+        TtsStage.init,
+        ArgumentError.value(voice, 'voice', 'unknown Piper voice'),
+      );
+    }
+    final sentences = splitTtsSentences(stripMarkdownForTts(text));
+    if (sentences.isEmpty) {
+      return;
+    }
+    final lengthScale = ttsLengthScale(speed ?? ttsDefaultSpeed);
+    // Текст не логируется: содержимое учебных данных не уходит в логи.
+    _logger.info(
+      'Piper speakText start: voice=$voice, lengthScale=$lengthScale, '
+      'sentences=${sentences.length}',
+    );
+    final watch = Stopwatch()..start();
+    try {
+      await _engine.loadVoice(
+        modelAsset: piperModelAsset(voice),
+        configAsset: piperConfigAsset(voice),
+        lengthScale: lengthScale,
+      );
+    } on Object catch (error, stack) {
+      _logger.error('Piper init failed', error, stack);
+      throw TtsException(TtsStage.init, error);
+    }
+    for (final sentence in sentences) {
+      if (generation != _generation) {
+        // Отменено stop() или более новым вызовом: остаток не произносим.
+        return;
+      }
+      try {
+        await _engine.speak(sentence);
+      } on Object catch (error, stack) {
+        _logger.error('Piper synthesis failed', error, stack);
+        throw TtsException(TtsStage.synthesis, error);
+      }
+    }
+    _logger.info('Piper speakText done in ${watch.elapsedMilliseconds}ms');
+  }
+
   void _scheduleIdleDispose() {
     _idleTimer?.cancel();
     _idleTimer = Timer(_idleTimeout, () {
@@ -134,10 +211,16 @@ final class PiperTtsService implements TtsService {
   }
 
   @override
-  Future<void> stop() => _engine.stop();
+  Future<void> stop() {
+    // Инвалидация поколения: цикл speakText не продолжает следующие
+    // предложения после остановки (76b).
+    _generation++;
+    return _engine.stop();
+  }
 
   @override
   Future<void> disposeNow() async {
+    _generation++;
     _idleTimer?.cancel();
     _idleTimer = null;
     await _engine.stop();

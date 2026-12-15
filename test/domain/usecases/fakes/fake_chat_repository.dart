@@ -43,6 +43,7 @@ final class FakeChatRepository implements ChatRepository {
         role: message.role,
         content: message.content,
         createdAtUtc: message.createdAtUtc,
+        imagePath: message.imagePath,
       ),
     );
   }

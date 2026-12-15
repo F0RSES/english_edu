@@ -12,12 +12,14 @@ ChatMessage message({
   required String content,
   ChatRole role = ChatRole.user,
   DateTime? createdAtUtc,
+  String? imagePath,
 }) => ChatMessage(
   id: 0,
   sessionId: sessionId,
   role: role,
   content: content,
   createdAtUtc: createdAtUtc ?? _now,
+  imagePath: imagePath,
 );
 
 void main() {
@@ -49,6 +51,20 @@ void main() {
         );
   });
   tearDown(() => db.close());
+
+  test('should_roundtrip_image_path_when_message_appended', () async {
+    await repo.append(
+      message(
+        sessionId: sessionA,
+        content: 'фото',
+        imagePath: '/tmp/chat_images/1.jpg',
+      ),
+    );
+
+    final stored = await repo.getBySession(sessionA);
+
+    expect(stored.single.imagePath, '/tmp/chat_images/1.jpg');
+  });
 
   test('should_assign_id_and_keep_session_when_appended', () async {
     await repo.append(message(sessionId: sessionA, content: 'Привет'));

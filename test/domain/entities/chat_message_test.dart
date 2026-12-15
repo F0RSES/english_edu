@@ -10,12 +10,14 @@ ChatMessage message({
   ChatRole role = ChatRole.user,
   String content = 'Привет',
   DateTime? createdAtUtc,
+  String? imagePath,
 }) => ChatMessage(
   id: id,
   sessionId: sessionId,
   role: role,
   content: content,
   createdAtUtc: createdAtUtc ?? _utc,
+  imagePath: imagePath,
 );
 
 void main() {
@@ -32,6 +34,15 @@ void main() {
     expect(
       message(),
       isNot(message(createdAtUtc: DateTime.utc(2026, 11, 13, 13))),
+    );
+    expect(message(), isNot(message(imagePath: '/tmp/x.jpg')));
+  });
+
+  test('should_be_equal_when_image_path_matches', () {
+    expect(message(imagePath: '/tmp/x.jpg'), message(imagePath: '/tmp/x.jpg'));
+    expect(
+      message(imagePath: '/tmp/x.jpg').hashCode,
+      message(imagePath: '/tmp/x.jpg').hashCode,
     );
   });
 

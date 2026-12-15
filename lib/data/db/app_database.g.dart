@@ -7600,6 +7600,17 @@ class $ChatMessagesTable extends ChatMessages
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
+  @override
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -7607,6 +7618,7 @@ class $ChatMessagesTable extends ChatMessages
     role,
     content,
     createdAtUtc,
+    imagePath,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7658,6 +7670,12 @@ class $ChatMessagesTable extends ChatMessages
     } else if (isInserting) {
       context.missing(_createdAtUtcMeta);
     }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
     return context;
   }
 
@@ -7687,6 +7705,10 @@ class $ChatMessagesTable extends ChatMessages
         DriftSqlType.int,
         data['${effectivePrefix}created_at_utc'],
       )!,
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      ),
     );
   }
 
@@ -7712,12 +7734,17 @@ class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
 
   /// Момент создания, миллисекунды UTC.
   final int createdAtUtc;
+
+  /// Путь к локальной копии изображения (schema v26, Phase 76a, ADR-072);
+  /// null — обычное текстовое сообщение.
+  final String? imagePath;
   const ChatMessageRow({
     required this.id,
     required this.sessionId,
     required this.role,
     required this.content,
     required this.createdAtUtc,
+    this.imagePath,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7727,6 +7754,9 @@ class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
     map['role'] = Variable<String>(role);
     map['content'] = Variable<String>(content);
     map['created_at_utc'] = Variable<int>(createdAtUtc);
+    if (!nullToAbsent || imagePath != null) {
+      map['image_path'] = Variable<String>(imagePath);
+    }
     return map;
   }
 
@@ -7737,6 +7767,9 @@ class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
       role: Value(role),
       content: Value(content),
       createdAtUtc: Value(createdAtUtc),
+      imagePath: imagePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imagePath),
     );
   }
 
@@ -7751,6 +7784,7 @@ class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
       role: serializer.fromJson<String>(json['role']),
       content: serializer.fromJson<String>(json['content']),
       createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      imagePath: serializer.fromJson<String?>(json['imagePath']),
     );
   }
   @override
@@ -7762,6 +7796,7 @@ class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
       'role': serializer.toJson<String>(role),
       'content': serializer.toJson<String>(content),
       'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'imagePath': serializer.toJson<String?>(imagePath),
     };
   }
 
@@ -7771,12 +7806,14 @@ class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
     String? role,
     String? content,
     int? createdAtUtc,
+    Value<String?> imagePath = const Value.absent(),
   }) => ChatMessageRow(
     id: id ?? this.id,
     sessionId: sessionId ?? this.sessionId,
     role: role ?? this.role,
     content: content ?? this.content,
     createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    imagePath: imagePath.present ? imagePath.value : this.imagePath,
   );
   ChatMessageRow copyWithCompanion(ChatMessagesCompanion data) {
     return ChatMessageRow(
@@ -7787,6 +7824,7 @@ class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
       createdAtUtc: data.createdAtUtc.present
           ? data.createdAtUtc.value
           : this.createdAtUtc,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
     );
   }
 
@@ -7797,13 +7835,15 @@ class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
           ..write('sessionId: $sessionId, ')
           ..write('role: $role, ')
           ..write('content: $content, ')
-          ..write('createdAtUtc: $createdAtUtc')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('imagePath: $imagePath')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, sessionId, role, content, createdAtUtc);
+  int get hashCode =>
+      Object.hash(id, sessionId, role, content, createdAtUtc, imagePath);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7812,7 +7852,8 @@ class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
           other.sessionId == this.sessionId &&
           other.role == this.role &&
           other.content == this.content &&
-          other.createdAtUtc == this.createdAtUtc);
+          other.createdAtUtc == this.createdAtUtc &&
+          other.imagePath == this.imagePath);
 }
 
 class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
@@ -7821,12 +7862,14 @@ class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
   final Value<String> role;
   final Value<String> content;
   final Value<int> createdAtUtc;
+  final Value<String?> imagePath;
   const ChatMessagesCompanion({
     this.id = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.role = const Value.absent(),
     this.content = const Value.absent(),
     this.createdAtUtc = const Value.absent(),
+    this.imagePath = const Value.absent(),
   });
   ChatMessagesCompanion.insert({
     this.id = const Value.absent(),
@@ -7834,6 +7877,7 @@ class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
     required String role,
     required String content,
     required int createdAtUtc,
+    this.imagePath = const Value.absent(),
   }) : sessionId = Value(sessionId),
        role = Value(role),
        content = Value(content),
@@ -7844,6 +7888,7 @@ class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
     Expression<String>? role,
     Expression<String>? content,
     Expression<int>? createdAtUtc,
+    Expression<String>? imagePath,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -7851,6 +7896,7 @@ class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
       if (role != null) 'role': role,
       if (content != null) 'content': content,
       if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (imagePath != null) 'image_path': imagePath,
     });
   }
 
@@ -7860,6 +7906,7 @@ class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
     Value<String>? role,
     Value<String>? content,
     Value<int>? createdAtUtc,
+    Value<String?>? imagePath,
   }) {
     return ChatMessagesCompanion(
       id: id ?? this.id,
@@ -7867,6 +7914,7 @@ class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
       role: role ?? this.role,
       content: content ?? this.content,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      imagePath: imagePath ?? this.imagePath,
     );
   }
 
@@ -7888,6 +7936,9 @@ class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
     if (createdAtUtc.present) {
       map['created_at_utc'] = Variable<int>(createdAtUtc.value);
     }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
     return map;
   }
 
@@ -7898,7 +7949,8 @@ class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
           ..write('sessionId: $sessionId, ')
           ..write('role: $role, ')
           ..write('content: $content, ')
-          ..write('createdAtUtc: $createdAtUtc')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('imagePath: $imagePath')
           ..write(')'))
         .toString();
   }
@@ -14246,6 +14298,7 @@ typedef $$ChatMessagesTableCreateCompanionBuilder =
       required String role,
       required String content,
       required int createdAtUtc,
+      Value<String?> imagePath,
     });
 typedef $$ChatMessagesTableUpdateCompanionBuilder =
     ChatMessagesCompanion Function({
@@ -14254,6 +14307,7 @@ typedef $$ChatMessagesTableUpdateCompanionBuilder =
       Value<String> role,
       Value<String> content,
       Value<int> createdAtUtc,
+      Value<String?> imagePath,
     });
 
 final class $$ChatMessagesTableReferences
@@ -14304,6 +14358,11 @@ class $$ChatMessagesTableFilterComposer
 
   ColumnFilters<int> get createdAtUtc => $composableBuilder(
     column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14360,6 +14419,11 @@ class $$ChatMessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ChatSessionsTableOrderingComposer get sessionId {
     final $$ChatSessionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -14406,6 +14470,9 @@ class $$ChatMessagesTableAnnotationComposer
     column: $table.createdAtUtc,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
 
   $$ChatSessionsTableAnnotationComposer get sessionId {
     final $$ChatSessionsTableAnnotationComposer composer = $composerBuilder(
@@ -14464,12 +14531,14 @@ class $$ChatMessagesTableTableManager
                 Value<String> role = const Value.absent(),
                 Value<String> content = const Value.absent(),
                 Value<int> createdAtUtc = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
               }) => ChatMessagesCompanion(
                 id: id,
                 sessionId: sessionId,
                 role: role,
                 content: content,
                 createdAtUtc: createdAtUtc,
+                imagePath: imagePath,
               ),
           createCompanionCallback:
               ({
@@ -14478,12 +14547,14 @@ class $$ChatMessagesTableTableManager
                 required String role,
                 required String content,
                 required int createdAtUtc,
+                Value<String?> imagePath = const Value.absent(),
               }) => ChatMessagesCompanion.insert(
                 id: id,
                 sessionId: sessionId,
                 role: role,
                 content: content,
                 createdAtUtc: createdAtUtc,
+                imagePath: imagePath,
               ),
           withReferenceMapper: (p0) => p0
               .map(

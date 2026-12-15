@@ -1288,6 +1288,27 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** диктовка работает там, где есть системный распознаватель; на устройствах без Google-сервисов — понятный SnackBar. Сеть возможна (системный сервис) — только в чате, учебный цикл офлайн. Первый запрос разрешения — через initialize; постоянный отказ не переспрашивается (ограничение ОС) → «в настройках». APK 479 325 635 Б (+~0.5 КБ к Phase 74). iOS-сборка не проверялась (macOS, долг Phase 6c).
 - **Open questions:** QA на устройстве: запрос разрешения, качество распознавания ru/en, partial-текст; гарнитуры (BLUETOOTH_CONNECT) — при необходимости.
 
+### ADR-072: Image messages in chat via Worker vision (chat_vision)
+- **Status:** Proposed
+- **Date:** 2026-12-15
+- **Context:** Владелец: отправка фото Маффину (Vision через DeepSeek deepseek-flash). Worker уже поддерживает type chat_vision (вход word + imageBase64 data-URL, выход message). image_picker уже зависимость (аватары, ^1.1.0 → 1.2.4) — новые пакеты не добавляются.
+- **Decision:**
+  - **БД v26:** `chat_messages.image_path TEXT NULL`; миграция `if (from < 26)` с PRAGMA-гардом (идемпотентность addColumn, паттерн v25); `ChatMessage.imagePath` (String?, equality/hashCode); маппинг DriftChatRepository; тесты v25→v26 + roundtrip.
+  - **Хранилище:** `ChatImageStoragePort` + `ChatImageStorage` — копия в `applicationSupport/chat_images/<timestamp>_<random>.<ext>` (без uuid-зависимости — паттерн AvatarStorage; расширение сохраняется для MIME); в БД только путь, изображения не в export-снимке; кэш пикера временный — копия переживает очистку.
+  - **Пикер:** `ChatImagePickerPort` + `PluginChatImagePicker` (imageQuality 80, maxWidth 1024 — vision-запрос укладывается в таймаут и лимит base64); sheet «Камера»/«Галерея»; в тестах фейки (реальный файловый IO не завершается в FakeAsync-зоне testWidgets — порт хранилища + фейк; кодирование проверяется через runAsync).
+  - **Кодирование:** `encodeImageAsDataUrl` через Isolate.run (2–5 МБ не фризит UI), MIME по расширению (jpg/png/webp), лимит 5 МБ → ImageTooLargeException → SnackBar.
+  - **AiClient.sendVisionMessage(text, imageBase64):** POST {type: chat_vision, word, imageBase64}, таймаут 40 с (≥35 по ТЗ); non-200 (503/500/504/413) → AiException с текстом Worker (error/message из тела), fallback generic+statusCode.
+  - **SendChatMessage:** опциональные imagePath/imageBase64; vision-ветка без истории (контракт Worker); сообщение пользователя сохраняется до сети, ответ ассистента — обычный текст.
+  - **UI:** скрепка chat-attach-button рядом с микрофоном; превью 60×60 с крестиком; дефолтная подпись «Опиши изображение и помоги с английским» (ru/en) при пустом поле; пузырь пользователя — миниатюра 160 + подпись (errorBuilder); при ошибке отправки превью+текст остаются для повтора.
+  - **Разрешения:** Android CAMERA, READ_MEDIA_IMAGES (33+), READ_EXTERNAL_STORAGE maxSdk 32; iOS NSCameraUsageDescription + NSPhotoLibraryUsageDescription.
+- **Alternatives considered:**
+  - (A) uuid-имя файла — отклонено: новая зависимость ради именования; timestamp+random уникален (паттерн AvatarStorage).
+  - (B) maxWidth 1600 — отклонено по ТЗ: base64 велик для таймаута/лимита Worker.
+  - (C) Ссылка на кэш пикера вместо копии — отклонено: кэш очищается, сообщение потеряет изображение.
+  - (D) Изображение в контексте последующих текстовых сообщений — не в контракте Worker (chat_vision разовый), не реализовано.
+- **Consequences:** APK 479 391 531 Б (+66 КБ — image_picker уже бандлился); схема v26; vision — сеть только по явной отправке (чат онлайн-фича, учебный цикл офлайн); изображения device-local (после импорта на другом устройстве — fallback-иконка); лимит 5 МБ. iOS-сборка не проверялась (macOS).
+- **Open questions:** QA на устройстве: разрешения, камера/галерея, качество и задержка vision-ответа (deepseek-flash), контракт chat_vision.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1362,3 +1383,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-069 | Piper configs must have single-char phoneme_id_map keys | Proposed |
 | ADR-070 | Sheet close stops playback without engine dispose; voice avatars and male voices | Proposed |
 | ADR-071 | Voice input in chat via system speech recognizer (speech_to_text) | Proposed |
+| ADR-072 | Image messages in chat via Worker vision (chat_vision) | Proposed |

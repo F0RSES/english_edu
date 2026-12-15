@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-75a закрыта (голосовой ввод в чате: speech_to_text ^7.5.0, порт+адаптер+keepAlive-провайдер, mic-кнопка idle/listening/error с partial-текстом в поле, SnackBar отказа/недоступности/ошибки; RECORD_AUDIO + queries RecognitionService, iOS plist-ключи; системный распознаватель может использовать сеть — чат онлайн-фича, учебный цикл офлайн; APK 479.3 МБ arm64; QA на устройстве за владельцем). Схема v25, 22 таблицы; 1472 теста, 71 ADR (ADR-046…071 Proposed). Следующая: по плану владельца.
+76a закрыта (изображения в чате: Vision chat_vision через Worker, БД v26 image_path, пикер q80/1024 + копия в application support, data-URL через Isolate.run (лимит 5 МБ), таймаут 40 с, скрепка/превью/миниатюра в пузыре, дефолтная подпись ru/en; APK 479.4 МБ arm64; QA на устройстве за владельцем). Схема v26, 22 таблицы; 1484 теста, 72 ADR (ADR-046…072 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -103,6 +103,7 @@
 - Phase 73 — лимит GitHub + бамп версии (BL-164, ADR-069 обновлён): cori-high (108.93 МБ > 100 МБ) → southern_english_female-low (63.1 МБ, 16 кГц, женский британский; совместимых en_GB medium нет), regex TtsVoice — подчёркивания в имени, pubspec 1.59.0+59 → 1.75.0+75; amend незапушенного Phase 72 (большой blob не попадает в историю). 1460 тестов.
 - Phase 74 — TTS: lifecycle шторки + аватарки + мужские голоса (BL-165, ADR-070 Proposed): dispose шторки → stop (движок живёт до idle 60 с/фона, keepAlive), VoiceAvatar (уникальные иконка+цвет по id, domain чист), +voice_bryce 180 (bryce-medium) и voice_danny 220 (danny-low) — каталог 47, 7 моделей; APK 479.3 МБ arm64. 1465 тестов.
 - Phase 75a — голосовой ввод в чате (BL-166, ADR-071 Proposed): speech_to_text ^7.5.0, SpeechInputPort + SpeechToTextEngine + speechInputProvider, mic-кнопка с partial-текстом (база сохраняется), SnackBar ошибок, RECORD_AUDIO + queries, iOS plist-ключи; тесты +7. 1472 теста.
+- Phase 76a — изображения в чате, Vision (BL-167, ADR-072 Proposed): БД v26 image_path, порты пикера/хранилища (копия в application support), encodeImageAsDataUrl через Isolate.run (5 МБ лимит), AiClient.sendVisionMessage (chat_vision, 40 с, текст ошибки Worker), скрепка/превью/миниатюра/дефолтная подпись; тесты +12. 1484 теста.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

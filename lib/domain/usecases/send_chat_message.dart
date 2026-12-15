@@ -45,10 +45,18 @@ final class SendChatMessage {
   /// сообщений этой сессии, включая новое. Бросает [ArgumentError] на пустое
   /// сообщение; ошибки генератора пробрасываются без изменений. Возвращает
   /// ответ ассистента; его sessionId — id диалога (в т.ч. новой сессии).
-  Future<ChatMessage> call(String userText, {int? sessionId}) async {
+  Future<ChatMessage> call(
+    String userText, {
+    int? sessionId,
+    String? imagePath,
+    String? imageBase64,
+  }) async {
     final trimmed = userText.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError('Empty message');
+    }
+    if (imagePath != null && imageBase64 == null) {
+      throw ArgumentError('imageBase64 is required with imagePath');
     }
 
     final settings = await _settings.get();
@@ -68,27 +76,35 @@ final class SendChatMessage {
         role: ChatRole.user,
         content: trimmed,
         createdAtUtc: now,
+        imagePath: imagePath,
       ),
     );
     await _sessions.touch(activeSessionId, now);
 
-    final history = await _chat.getLastN(
-      _contextLimit,
-      sessionId: activeSessionId,
-    );
-    final messages = history
-        .map(
-          (message) => (
-            role: message.role == ChatRole.user ? 'user' : 'assistant',
-            content: message.content,
-          ),
-        )
-        .toList();
+    final String reply;
+    if (imagePath != null) {
+      // Vision: Worker принимает подпись и изображение без истории
+      // (контракт chat_vision, Phase 76a).
+      reply = await _ai.sendVisionMessage(trimmed, imageBase64!);
+    } else {
+      final history = await _chat.getLastN(
+        _contextLimit,
+        sessionId: activeSessionId,
+      );
+      final messages = history
+          .map(
+            (message) => (
+              role: message.role == ChatRole.user ? 'user' : 'assistant',
+              content: message.content,
+            ),
+          )
+          .toList();
 
-    final reply = await _ai.sendChat(
-      messages: messages,
-      level: settings.preferredLevel.label,
-    );
+      reply = await _ai.sendChat(
+        messages: messages,
+        level: settings.preferredLevel.label,
+      );
+    }
 
     final replyAt = _clock().toUtc();
     final assistantMessage = ChatMessage(

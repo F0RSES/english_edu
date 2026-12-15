@@ -9,6 +9,12 @@
     <!-- Голосовой ввод в чате (Phase 75a, ADR-071): микрофон и видимость
          системного распознавателя (Android 11+, targetSdk >= 30). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Изображения в чат (Phase 76a, ADR-072): камера и галерея. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
     <queries>
         <intent>
             <action android:name="android.speech.RecognitionService" />

@@ -579,6 +579,10 @@ class ChatMessages extends Table {
 
   /// Момент создания, миллисекунды UTC.
   IntColumn get createdAtUtc => integer()();
+
+  /// Путь к локальной копии изображения (schema v26, Phase 76a, ADR-072);
+  /// null — обычное текстовое сообщение.
+  TextColumn get imagePath => text().nullable()();
 }
 
 /// Кэш словарных переводов (BL-96, Phase 33): одна запись на термин.

@@ -22,6 +22,53 @@ http.Response jsonResponse(Object? body, int status) => http.Response(
 );
 
 void main() {
+  test('vision message saves imagePath and posts chat_vision', () async {
+    Object? capturedBody;
+    final chat = FakeChatRepository();
+    final useCase = SendChatMessage(
+      chat: chat,
+      sessions: FakeChatSessionRepository(),
+      ai: AiClient(
+        MockClient((request) async {
+          capturedBody = jsonDecode(request.body);
+          return jsonResponse({'message': 'Это кот'}, 200);
+        }),
+      ),
+      settings: FakeSettingsRepository(),
+      clock: () => _now,
+    );
+
+    final reply = await useCase(
+      'Опиши изображение',
+      imagePath: '/tmp/chat_images/1.jpg',
+      imageBase64: 'data:image/jpeg;base64,AAAA',
+    );
+
+    expect(reply.content, 'Это кот');
+    expect(chat.messages[0].imagePath, '/tmp/chat_images/1.jpg');
+    expect(chat.messages[1].imagePath, isNull);
+    expect(capturedBody, {
+      'type': 'chat_vision',
+      'word': 'Опиши изображение',
+      'imageBase64': 'data:image/jpeg;base64,AAAA',
+    });
+  });
+
+  test('vision requires imageBase64 when imagePath set', () async {
+    final useCase = SendChatMessage(
+      chat: FakeChatRepository(),
+      sessions: FakeChatSessionRepository(),
+      ai: AiClient(MockClient((_) async => jsonResponse({}, 200))),
+      settings: FakeSettingsRepository(),
+      clock: () => _now,
+    );
+
+    await expectLater(
+      useCase('текст', imagePath: '/tmp/x.jpg'),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('sends message, receives reply, saves both', () async {
     Object? capturedBody;
     final chat = FakeChatRepository();

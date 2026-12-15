@@ -14,4 +14,10 @@ abstract interface class ChatGenerator {
     required List<({String role, String content})> messages,
     required String level,
   });
+
+  /// Отправляет изображение с подписью [text] (Phase 76a, ADR-072).
+  ///
+  /// [imageBase64] — data-URL (`data:image/...;base64,...`). Возвращает текст
+  /// ответа помощника; ошибки пробрасываются как в [sendChat].
+  Future<String> sendVisionMessage(String text, String imageBase64);
 }

@@ -40,6 +40,12 @@ const _chatType = 'chat';
 /// Таймаут чата: ответ по контексту длиннее, чем подсказка к одному слову.
 const _chatTimeout = Duration(seconds: 30);
 
+/// Значение поля `type` для vision-чата (Phase 76a, ADR-072).
+const _visionType = 'chat_vision';
+
+/// Таймаут vision: ответ по изображению дольше текстового (≥35 с по ТЗ).
+const _visionTimeout = Duration(seconds: 40);
+
 /// Системный промт чата (Phase 46): модель обязана отвечать в Markdown,
 /// иначе рендеру ответов (ADR-047) нечего показывать. Передаётся первым
 /// сообщением в каждом запросе; в БД не сохраняется и в лимит контекста
@@ -290,6 +296,68 @@ final class AiClient
       throw const AiException('AI proxy returned no chat message');
     }
     return message;
+  }
+
+  /// Отправляет изображение с подписью через Worker (Phase 76a, ADR-072).
+  ///
+  /// [imageBase64] — data-URL (`data:image/...;base64,...`). Ошибки Worker
+  /// (503/500/504/413 и прочие non-200) пробрасываются как [AiException]
+  /// с текстом из тела ответа, если Worker его вернул.
+  @override
+  Future<String> sendVisionMessage(String text, String imageBase64) async {
+    final response = await _client
+        .post(
+          Uri.parse(_proxyUrl),
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'type': _visionType,
+            'word': text,
+            'imageBase64': imageBase64,
+          }),
+        )
+        .timeout(_visionTimeout);
+
+    if (response.statusCode != 200) {
+      throw AiException(
+        _workerErrorText(response.body) ?? 'AI proxy returned a non-200 status',
+        statusCode: response.statusCode,
+      );
+    }
+
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException catch (error) {
+      throw AiException('AI proxy returned invalid JSON: ${error.message}');
+    }
+    if (decoded is! Map<String, Object?>) {
+      throw const AiException('AI proxy returned a non-object payload');
+    }
+    final message = decoded['message'];
+    if (message is! String || message.trim().isEmpty) {
+      throw const AiException('AI proxy returned no chat message');
+    }
+    return message;
+  }
+
+  /// Текст ошибки из тела ответа Worker (поля error/message), если есть.
+  String? _workerErrorText(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, Object?>) {
+        final error = decoded['error'];
+        if (error is String && error.trim().isNotEmpty) {
+          return error;
+        }
+        final message = decoded['message'];
+        if (message is String && message.trim().isNotEmpty) {
+          return message;
+        }
+      }
+    } on FormatException {
+      // Тело не JSON (например, HTML-страница ошибки) — generic-текст.
+    }
+    return null;
   }
 
   /// Объясняет ошибку в мини-игре (контракт [ErrorExplainer], ADR-042).

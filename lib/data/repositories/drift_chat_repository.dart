@@ -76,6 +76,7 @@ final class DriftChatRepository implements ChatRepository {
             role: message.role.name,
             content: message.content,
             createdAtUtc: message.createdAtUtc.millisecondsSinceEpoch,
+            imagePath: Value(message.imagePath),
           ),
         );
   }
@@ -96,5 +97,6 @@ final class DriftChatRepository implements ChatRepository {
       row.createdAtUtc,
       isUtc: true,
     ),
+    imagePath: row.imagePath,
   );
 }

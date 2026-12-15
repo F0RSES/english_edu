@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:english_edu/core/chat_images/image_data_url.dart';
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
 import 'package:english_edu/core/stt/speech_input_port.dart';
@@ -22,6 +24,9 @@ const _maxBubbleWidthFactor = 0.8;
 
 /// Размер аватарки у пузыря сообщения (Phase 41).
 const _bubbleAvatarSize = 32.0;
+
+/// Размер миниатюры изображения в пузыре пользователя (Phase 76a).
+const _bubbleImageSize = 160.0;
 
 /// Период пульсации точек индикатора «печатает» (Phase 64b).
 const _typingPulseDuration = Duration(milliseconds: 1200);
@@ -61,6 +66,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   /// Текст поля до диктовки: распознавание дописывает, а не затирает.
   String _dictationBase = '';
+
+  /// Локальная копия прикреплённого изображения (Phase 76a); null — нет.
+  String? _pendingImagePath;
 
   /// Кэш порта для dispose: ref в dispose небезопасен (Riverpod 3).
   SpeechInputPort? _stt;
@@ -226,8 +234,85 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
+  /// Скрепка (Phase 76a): sheet «Камера»/«Галерея» → превью над полем.
+  Future<void> _attach() async {
+    final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
+    final fromCamera = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                S.chatAttachSheetTitle(lang),
+                style: Theme.of(sheetContext).textTheme.titleMedium,
+              ),
+            ),
+            ListTile(
+              key: const Key('chat-pick-camera'),
+              leading: const Icon(Icons.photo_camera),
+              title: Text(S.chatAttachCamera(lang)),
+              onTap: () => Navigator.of(sheetContext).pop(true),
+            ),
+            ListTile(
+              key: const Key('chat-pick-gallery'),
+              leading: const Icon(Icons.photo_library),
+              title: Text(S.chatAttachGallery(lang)),
+              onTap: () => Navigator.of(sheetContext).pop(false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (fromCamera == null || !mounted) {
+      return;
+    }
+    try {
+      final picked = await ref
+          .read(chatImagePickerProvider)
+          .pick(fromCamera: fromCamera);
+      if (picked == null || !mounted) {
+        return;
+      }
+      final saved = await ref
+          .read(chatImageStorageProvider)
+          .saveImage(File(picked));
+      if (!mounted) {
+        return;
+      }
+      setState(() => _pendingImagePath = saved);
+      if (_controller.text.trim().isEmpty) {
+        _controller.text = S.chatImageDefaultCaption(lang);
+      }
+    } on Object catch (error, stack) {
+      ref.read(loggerProvider).warn('Chat image pick failed', error, stack);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.chatImagePickFailed(lang))));
+      }
+    }
+  }
+
+  /// Крестик превью: убирает изображение и удаляет локальную копию.
+  void _removeImage() {
+    final path = _pendingImagePath;
+    if (path == null) {
+      return;
+    }
+    setState(() => _pendingImagePath = null);
+    unawaited(ref.read(chatImageStorageProvider).deleteImage(path));
+  }
+
   Future<void> _send() async {
-    final text = _controller.text.trim();
+    final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
+    final imagePath = _pendingImagePath;
+    var text = _controller.text.trim();
+    if (imagePath != null && text.isEmpty) {
+      // Подпись по умолчанию на языке приложения (Phase 76a).
+      text = S.chatImageDefaultCaption(lang);
+    }
     if (_isSending || text.isEmpty) {
       return;
     }
@@ -239,23 +324,37 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     setState(() => _isSending = true);
     var succeeded = false;
     try {
+      // base64 в изоляте: 2–5 МБ не фризит UI (Phase 76a).
+      final imageBase64 = imagePath == null
+          ? null
+          : await encodeImageAsDataUrl(imagePath);
       final reply = await ref.read(sendChatMessageProvider)(
         text,
         sessionId: _activeSessionId,
+        imagePath: imagePath,
+        imageBase64: imageBase64,
       );
       succeeded = true;
       _controller.clear();
       if (mounted) {
-        setState(() => _activeSessionId = reply.sessionId);
+        setState(() {
+          _activeSessionId = reply.sessionId;
+          _pendingImagePath = null;
+        });
       }
       // Сообщение отправлено: сессия для «Чемпиона», проверка «Маффин-фаната».
       unawaited(recordGameSession(ref, gameType: 'chat'));
       if (mounted) {
         unawaited(checkAndShowAchievements(context, ref));
       }
+    } on ImageTooLargeException catch (_) {
+      // encodeImageAsDataUrl: файл больше лимита vision-запроса.
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.chatImageTooLarge(lang))));
+      }
     } on Object catch (_) {
       if (mounted) {
-        final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(S.chatReplyFailed(lang))));
       }
@@ -398,41 +497,64 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      minLines: 1,
-                      maxLines: 4,
-                      keyboardType: TextInputType.multiline,
-                      textInputAction: TextInputAction.newline,
-                      decoration: InputDecoration(
-                        hintText: S.chatHint(lang),
-                        border: const OutlineInputBorder(),
+                  if (_pendingImagePath != null) ...[
+                    _ImagePreview(
+                      key: const Key('chat-image-preview'),
+                      path: _pendingImagePath!,
+                      removeTooltip: S.chatImageRemoveTooltip(lang),
+                      onRemove: _isSending ? null : _removeImage,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _controller,
+                          minLines: 1,
+                          maxLines: 4,
+                          keyboardType: TextInputType.multiline,
+                          textInputAction: TextInputAction.newline,
+                          decoration: InputDecoration(
+                            hintText: S.chatHint(lang),
+                            border: const OutlineInputBorder(),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    key: const Key('chat-mic-button'),
-                    tooltip: _isListening
-                        ? S.sttStopTooltip(lang)
-                        : (_micError ?? S.sttMicTooltip(lang)),
-                    icon: Icon(
-                      _isListening
-                          ? Icons.stop
-                          : (_micError != null ? Icons.mic_off : Icons.mic),
-                    ),
-                    color: _isListening ? scheme.error : scheme.primary,
-                    onPressed: _isSending ? null : _toggleMic,
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    key: const Key('chat-send-button'),
-                    icon: const Icon(Icons.send),
-                    color: scheme.primary,
-                    onPressed: _isSending ? null : _send,
+                      const SizedBox(width: 8),
+                      IconButton(
+                        key: const Key('chat-attach-button'),
+                        tooltip: S.chatAttachTooltip(lang),
+                        icon: const Icon(Icons.attach_file),
+                        color: scheme.primary,
+                        onPressed: _isSending ? null : _attach,
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        key: const Key('chat-mic-button'),
+                        tooltip: _isListening
+                            ? S.sttStopTooltip(lang)
+                            : (_micError ?? S.sttMicTooltip(lang)),
+                        icon: Icon(
+                          _isListening
+                              ? Icons.stop
+                              : (_micError != null ? Icons.mic_off : Icons.mic),
+                        ),
+                        color: _isListening ? scheme.error : scheme.primary,
+                        onPressed: _isSending ? null : _toggleMic,
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        key: const Key('chat-send-button'),
+                        icon: const Icon(Icons.send),
+                        color: scheme.primary,
+                        onPressed: _isSending ? null : _send,
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -471,7 +593,33 @@ class _MessageBubble extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: isUser
-          ? Text(message.content, style: TextStyle(color: scheme.onPrimary))
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (message.imagePath != null) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.file(
+                      File(message.imagePath!),
+                      width: _bubbleImageSize,
+                      height: _bubbleImageSize,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const SizedBox(
+                        width: _bubbleImageSize,
+                        height: _bubbleImageSize,
+                        child: Icon(Icons.broken_image),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Text(
+                  message.content,
+                  style: TextStyle(color: scheme.onPrimary),
+                ),
+              ],
+            )
           // Ответы модели — Markdown (Phase 45, ADR-047); свежий ответ
           // печатается посимвольно (64b), история показывается сразу.
           : animate
@@ -499,6 +647,61 @@ class _MessageBubble extends StatelessWidget {
             // Реальный аватар профиля (Phase 42): файл, инициалы или иконка.
             const UserAvatar(size: _bubbleAvatarSize),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Превью прикреплённого изображения над полем ввода (Phase 76a).
+class _ImagePreview extends StatelessWidget {
+  const _ImagePreview({
+    required this.path,
+    required this.removeTooltip,
+    required this.onRemove,
+    super.key,
+  });
+
+  final String path;
+  final String removeTooltip;
+  final VoidCallback? onRemove;
+
+  static const double _size = 60;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: _size,
+      height: _size,
+      child: Stack(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.file(
+              File(path),
+              width: _size,
+              height: _size,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) =>
+                  const Icon(Icons.broken_image, size: _size),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: IconButton(
+              key: const Key('chat-image-remove'),
+              tooltip: removeTooltip,
+              iconSize: 14,
+              visualDensity: VisualDensity.compact,
+              style: IconButton.styleFrom(
+                backgroundColor: scheme.surfaceContainerHighest,
+              ),
+              onPressed: onRemove,
+              icon: const Icon(Icons.close),
+            ),
+          ),
         ],
       ),
     );

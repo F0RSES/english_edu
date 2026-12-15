@@ -6,6 +6,10 @@
 		<string>Microphone access is used to dictate messages to the AI assistant.</string>
 		<key>NSSpeechRecognitionUsageDescription</key>
 		<string>Speech recognition converts your voice messages to text.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Camera access is used to take photos for the AI assistant chat.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Photo library access is used to attach images to the AI assistant chat.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>

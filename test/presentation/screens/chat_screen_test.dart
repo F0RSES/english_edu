@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:english_edu/core/chat_images/chat_image_picker.dart';
+import 'package:english_edu/core/chat_images/chat_image_storage.dart';
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/stt/speech_input_port.dart';
 import 'package:english_edu/data/ai/ai_client.dart';
@@ -18,6 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../../core/chat_images/fake_chat_image_picker.dart';
+import '../../core/chat_images/fake_chat_image_storage.dart';
 import '../../core/stt/fake_speech_input.dart';
 import '../../domain/usecases/fakes/fake_chat_repository.dart';
 import '../../domain/usecases/fakes/fake_chat_session_repository.dart';
@@ -29,6 +34,14 @@ final _now = DateTime.utc(2026, 11, 13, 12);
 const _greeting =
     'Привет! Я Маффин 🧁. Твой личный помощник в английском. '
     'Задай любой вопрос или попроси объяснить слово!';
+
+/// Валидный 1×1 PNG: Image.file в тестах декодируется без ошибок.
+const _pngBytes = [
+  137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, //
+  0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, //
+  0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 96, 0, 2, 0, 0, 5, 0, 1, //
+  122, 94, 171, 63, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130, //
+];
 
 http.Response okResponse({String content = 'Ответ бота'}) => http.Response(
   jsonEncode({'message': content}),
@@ -62,6 +75,19 @@ ChatMessage message({
   createdAtUtc: _now,
 );
 
+/// Реальный файловый IO (base64-изолят) завершается только вне FakeAsync-
+/// зоны testWidgets; цепочка await-шагов требует чередования окон реального
+/// времени и pump (Phase 76a).
+Future<void> _settleRealIo(WidgetTester tester) async {
+  for (var i = 0; i < 3; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
 Widget host({
   required FakeChatRepository chat,
   required http.Client httpClient,
@@ -69,9 +95,15 @@ Widget host({
   UserSettings? settings,
   String? initialContext,
   SpeechInputPort? stt,
+  ChatImagePickerPort? imagePicker,
+  ChatImageStoragePort? imageStorage,
 }) => ProviderScope(
   overrides: [
     if (stt != null) speechInputProvider.overrideWithValue(stt),
+    if (imagePicker != null)
+      chatImagePickerProvider.overrideWithValue(imagePicker),
+    if (imageStorage != null)
+      chatImageStorageProvider.overrideWithValue(imageStorage),
     chatRepositoryProvider.overrideWithValue(chat),
     chatSessionRepositoryProvider.overrideWithValue(
       sessions ?? FakeChatSessionRepository(),
@@ -1082,5 +1114,156 @@ void main() {
 
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, 'hello world');
+  });
+
+  testWidgets('should_show_preview_and_caption_when_image_picked (76a)', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('chat_img_pick');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final picked = File('${dir.path}/picked.jpg')..writeAsBytesSync(_pngBytes);
+    final picker = FakeChatImagePicker()..resultPath = picked.path;
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        imagePicker: picker,
+        imageStorage: FakeChatImageStorage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-attach-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('chat-pick-gallery')));
+    await tester.pumpAndSettle();
+    await _settleRealIo(tester);
+
+    expect(picker.pickCalls, 1);
+    expect(find.text('Не удалось выбрать изображение'), findsNothing);
+    expect(picker.lastFromCamera, isFalse);
+    expect(find.byKey(const Key('chat-image-preview')), findsOneWidget);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'Опиши изображение и помоги с английским');
+  });
+
+  testWidgets('should_use_camera_when_camera_source_tapped (76a)', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('chat_img_camera');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final picked = File('${dir.path}/picked.jpg')..writeAsBytesSync(_pngBytes);
+    final picker = FakeChatImagePicker()..resultPath = picked.path;
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        imagePicker: picker,
+        imageStorage: FakeChatImageStorage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-attach-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('chat-pick-camera')));
+    await tester.pumpAndSettle();
+    await _settleRealIo(tester);
+
+    expect(picker.lastFromCamera, isTrue);
+    expect(find.byKey(const Key('chat-image-preview')), findsOneWidget);
+  });
+
+  testWidgets('should_send_chat_vision_when_image_attached (76a)', (
+    tester,
+  ) async {
+    Object? capturedBody;
+    final dir = Directory.systemTemp.createTempSync('chat_img_send');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final picked = File('${dir.path}/picked.jpg')..writeAsBytesSync(_pngBytes);
+    final picker = FakeChatImagePicker()..resultPath = picked.path;
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((request) async {
+          capturedBody = jsonDecode(request.body);
+          return okResponse(content: 'На фото кот');
+        }),
+        imagePicker: picker,
+        imageStorage: FakeChatImageStorage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-attach-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('chat-pick-gallery')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('chat-send-button')));
+    await tester.pumpAndSettle();
+    await _settleRealIo(tester);
+
+    expect(capturedBody, {
+      'type': 'chat_vision',
+      'word': 'Опиши изображение и помоги с английским',
+      'imageBase64': startsWith('data:image/jpeg;base64,'),
+    });
+    expect(find.byKey(const Key('chat-image-preview')), findsNothing);
+    // Миниатюра изображения в пузыре пользователя (Phase 76a);
+    // AiAvatar — AssetImage, ищем именно FileImage.
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Image && widget.image is FileImage,
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('should_show_snackbar_when_picker_fails (76a)', (tester) async {
+    final picker = FakeChatImagePicker()..error = Exception('picker failed');
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        imagePicker: picker,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-attach-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('chat-pick-gallery')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Не удалось выбрать изображение'), findsOneWidget);
+    expect(find.byKey(const Key('chat-image-preview')), findsNothing);
+  });
+
+  testWidgets('should_remove_preview_when_cross_tapped (76a)', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('chat_img_remove');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final picked = File('${dir.path}/picked.jpg')..writeAsBytesSync(_pngBytes);
+    final picker = FakeChatImagePicker()..resultPath = picked.path;
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        imagePicker: picker,
+        imageStorage: FakeChatImageStorage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-attach-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('chat-pick-gallery')));
+    await tester.pumpAndSettle();
+    await _settleRealIo(tester);
+    expect(find.byKey(const Key('chat-image-preview')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('chat-image-remove')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('chat-image-preview')), findsNothing);
   });
 }

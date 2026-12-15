@@ -437,4 +437,41 @@ void main() {
       throwsA(isA<AiException>()),
     );
   });
+
+  test('sendVisionMessage posts chat_vision with word and data-URL', () async {
+    Object? capturedBody;
+    final client = AiClient(
+      MockClient((request) async {
+        capturedBody = jsonDecode(request.body);
+        return jsonResponse({'message': 'На фото кот'}, 200);
+      }),
+    );
+
+    final reply = await client.sendVisionMessage(
+      'Опиши изображение',
+      'data:image/jpeg;base64,AAAA',
+    );
+
+    expect(reply, 'На фото кот');
+    expect(capturedBody, {
+      'type': 'chat_vision',
+      'word': 'Опиши изображение',
+      'imageBase64': startsWith('data:image/'),
+    });
+  });
+
+  test('sendVisionMessage surfaces worker error text on non-200', () async {
+    final client = AiClient(
+      MockClient((_) async => jsonResponse({'error': 'image too large'}, 413)),
+    );
+
+    await expectLater(
+      client.sendVisionMessage('текст', 'data:image/jpeg;base64,AAAA'),
+      throwsA(
+        isA<AiException>()
+            .having((e) => e.message, 'message', 'image too large')
+            .having((e) => e.statusCode, 'statusCode', 413),
+      ),
+    );
+  });
 }

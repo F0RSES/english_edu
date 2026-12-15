@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:english_edu/core/avatar/avatar_storage.dart';
+import 'package:english_edu/core/chat_images/chat_image_picker.dart';
+import 'package:english_edu/core/chat_images/chat_image_storage.dart';
 import 'package:english_edu/core/crash_reporter.dart';
 import 'package:english_edu/core/logger.dart';
 import 'package:english_edu/core/notifications/notification_service.dart';
@@ -1124,6 +1126,16 @@ final sendChatMessageProvider = Provider<SendChatMessage>(
     settings: ref.watch(settingsRepositoryProvider),
     clock: ref.watch(clockProvider),
   ),
+);
+
+/// Выбор изображения для чата (Phase 76a, ADR-072); в тестах — фейк.
+final chatImagePickerProvider = Provider<ChatImagePickerPort>(
+  (ref) => PluginChatImagePicker(),
+);
+
+/// Локальное хранилище изображений чата (Phase 76a, ADR-072).
+final chatImageStorageProvider = Provider<ChatImageStoragePort>(
+  (ref) => ChatImageStorage(),
 );
 
 /// История сессии для экрана; инвалидируется после отправки и очистки.

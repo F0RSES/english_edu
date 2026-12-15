@@ -31,6 +31,7 @@ const _startingCoins = 50;
 /// создаётся со стартовым бонусом 50 монет.
 /// v25 — `user_wallet.total_earned`, `game_sessions`,
 /// `user_settings.theme_mode` (Phase 57d, ADR-053).
+/// v26 — `chat_messages.image_path` (Phase 76a, ADR-072).
 /// `onCreate` создаёт всё сразу, `onUpgrade` только докатывает недостающее:
 /// существующие таблицы и данные не пересоздаются.
 @DriftDatabase(
@@ -67,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => 26;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -82,6 +83,17 @@ class AppDatabase extends _$AppDatabase {
       );
     },
     onUpgrade: (m, from, to) async {
+      if (from < 26) {
+        // addColumn не идемпотентен: тесты воссоздают старые схемы из
+        // текущей (паттерн v25). Таблицы может ещё не быть (from < 15).
+        final chatInfo = await customSelect(
+          "PRAGMA table_info('chat_messages')",
+        ).get();
+        if (chatInfo.isNotEmpty &&
+            !chatInfo.any((row) => row.read<String>('name') == 'image_path')) {
+          await m.addColumn(chatMessages, chatMessages.imagePath);
+        }
+      }
       if (from < 25) {
         await m.createTable(gameSessions);
         // addColumn не идемпотентен: тесты воссоздают старые схемы из

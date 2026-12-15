@@ -1316,6 +1316,34 @@ final class S {
   static String sttFailed(AppLanguage l, String message) =>
       _t('stt.failed', l).replaceFirst('{message}', message);
 
+  /// Tooltip скрепки в чате (Phase 76a).
+  static String chatAttachTooltip(AppLanguage l) => _t('chat.attachTooltip', l);
+
+  /// Заголовок sheet выбора источника изображения (Phase 76a).
+  static String chatAttachSheetTitle(AppLanguage l) =>
+      _t('chat.attachSheetTitle', l);
+
+  /// Пункт «Камера» (Phase 76a).
+  static String chatAttachCamera(AppLanguage l) => _t('chat.attachCamera', l);
+
+  /// Пункт «Галерея» (Phase 76a).
+  static String chatAttachGallery(AppLanguage l) => _t('chat.attachGallery', l);
+
+  /// Подпись изображения по умолчанию, если текст не введён (Phase 76a).
+  static String chatImageDefaultCaption(AppLanguage l) =>
+      _t('chat.imageDefaultCaption', l);
+
+  /// Ошибка выбора/сохранения изображения (Phase 76a).
+  static String chatImagePickFailed(AppLanguage l) =>
+      _t('chat.imagePickFailed', l);
+
+  /// Изображение больше лимита (Phase 76a).
+  static String chatImageTooLarge(AppLanguage l) => _t('chat.imageTooLarge', l);
+
+  /// Tooltip крестика превью изображения (Phase 76a).
+  static String chatImageRemoveTooltip(AppLanguage l) =>
+      _t('chat.imageRemoveTooltip', l);
+
   /// Приветствие помощника.
   static String chatGreeting(AppLanguage l) => _t('chat.greeting', l);
 
@@ -3007,6 +3035,32 @@ final class S {
     'stt.failed': {
       'ru': 'Ошибка распознавания: {message}',
       'en': 'Recognition error: {message}',
+    },
+    'chat.attachTooltip': {
+      'ru': 'Прикрепить изображение',
+      'en': 'Attach an image',
+    },
+    'chat.attachSheetTitle': {
+      'ru': 'Источник изображения',
+      'en': 'Image source',
+    },
+    'chat.attachCamera': {'ru': 'Камера', 'en': 'Camera'},
+    'chat.attachGallery': {'ru': 'Галерея', 'en': 'Gallery'},
+    'chat.imageDefaultCaption': {
+      'ru': 'Опиши изображение и помоги с английским',
+      'en': 'Describe the image and help me with English',
+    },
+    'chat.imagePickFailed': {
+      'ru': 'Не удалось выбрать изображение',
+      'en': 'Failed to pick the image',
+    },
+    'chat.imageTooLarge': {
+      'ru': 'Изображение слишком большое (максимум 5 МБ)',
+      'en': 'Image is too large (max 5 MB)',
+    },
+    'chat.imageRemoveTooltip': {
+      'ru': 'Убрать изображение',
+      'en': 'Remove image',
     },
     'chat.greeting': {
       'ru':

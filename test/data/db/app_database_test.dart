@@ -1029,4 +1029,30 @@ void main() {
         .get();
     expect(info.any((row) => row.read<String>('name') == 'theme_mode'), isTrue);
   });
+
+  test('migration v25 to v26 adds chat_messages.image_path', () async {
+    final dir = Directory.systemTemp.createTempSync(
+      'english_edu_migration_v26',
+    );
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/app.sqlite');
+
+    // v25 = текущая схема без колонки v26 (паттерн v24→v25).
+    final v25 = AppDatabase.forTesting(NativeDatabase(file));
+    await v25.customStatement(
+      'ALTER TABLE chat_messages DROP COLUMN image_path',
+    );
+    await v25.customStatement('PRAGMA user_version = 25');
+    await v25.close();
+
+    final v26 = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(v26.close);
+
+    final info = await v26
+        .customSelect("PRAGMA table_info('chat_messages')")
+        .get();
+    expect(info.any((row) => row.read<String>('name') == 'image_path'), isTrue);
+    // Существующие сообщения переживают миграцию (image_path = null).
+    expect(await v26.select(v26.chatMessages).get(), isEmpty);
+  });
 }

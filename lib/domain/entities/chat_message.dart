@@ -25,6 +25,7 @@ final class ChatMessage {
     required this.role,
     required this.content,
     required DateTime createdAtUtc,
+    this.imagePath,
   }) : createdAtUtc = _requireUtc(createdAtUtc, 'createdAtUtc');
 
   /// Идентификатор записи в БД; 0 — сообщение ещё не сохранено
@@ -43,6 +44,10 @@ final class ChatMessage {
   /// Момент создания, в UTC.
   final DateTime createdAtUtc;
 
+  /// Путь к локальной копии изображения (Phase 76a, ADR-072);
+  /// null — обычное текстовое сообщение.
+  final String? imagePath;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -51,10 +56,12 @@ final class ChatMessage {
           sessionId == other.sessionId &&
           role == other.role &&
           content == other.content &&
-          createdAtUtc == other.createdAtUtc;
+          createdAtUtc == other.createdAtUtc &&
+          imagePath == other.imagePath;
 
   @override
-  int get hashCode => Object.hash(id, sessionId, role, content, createdAtUtc);
+  int get hashCode =>
+      Object.hash(id, sessionId, role, content, createdAtUtc, imagePath);
 
   // Содержимое не попадает в toString: логи не должны содержать переписку.
   @override

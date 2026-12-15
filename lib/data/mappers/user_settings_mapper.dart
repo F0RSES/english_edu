@@ -25,6 +25,7 @@ final class UserSettingsMapper {
     preferredLevel: CefrLevel.fromLabel(row.preferredLevel),
     language: AppLanguage.fromCode(row.language),
     appThemeMode: AppThemeMode.fromKey(row.themeMode),
+    voiceMode: row.voiceMode,
     nickname: row.nickname,
     avatarPath: row.avatarPath,
   );
@@ -51,6 +52,7 @@ final class UserSettingsMapper {
     preferredLevel: Value(settings.preferredLevel.label.toLowerCase()),
     language: Value(settings.language.code),
     themeMode: Value(settings.appThemeMode.key),
+    voiceMode: Value(settings.voiceMode),
     nickname: Value(settings.nickname),
     avatarPath: Value(settings.avatarPath),
     updatedAtUtc: Value(updatedAt.toUtc().millisecondsSinceEpoch),

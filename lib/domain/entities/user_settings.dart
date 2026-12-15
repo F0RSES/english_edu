@@ -31,6 +31,7 @@ final class UserSettings {
     this.preferredLevel = CefrLevel.a1,
     this.language = AppLanguage.ru,
     this.appThemeMode = AppThemeMode.system,
+    this.voiceMode = false,
     this.nickname,
     this.avatarPath,
   }) : assert(dailyNewLimit >= 0, 'dailyNewLimit must be >= 0'),
@@ -88,6 +89,10 @@ final class UserSettings {
   /// Режим темы приложения (Phase 57d, ADR-053); system — как в ОС.
   final AppThemeMode appThemeMode;
 
+  /// Голосовой режим чата (Phase 76c, ADR-074): push-to-talk, автоотправка
+  /// и автоозвучка ответов. По умолчанию выключен.
+  final bool voiceMode;
+
   /// Никнейм в профиле; null — fallback «Learner» (ADR-044).
   final String? nickname;
 
@@ -113,6 +118,7 @@ final class UserSettings {
     CefrLevel? preferredLevel,
     AppLanguage? language,
     AppThemeMode? appThemeMode,
+    bool? voiceMode,
     Object? nickname = _unset,
     Object? avatarPath = _unset,
   }) => UserSettings(
@@ -127,6 +133,7 @@ final class UserSettings {
     preferredLevel: preferredLevel ?? this.preferredLevel,
     language: language ?? this.language,
     appThemeMode: appThemeMode ?? this.appThemeMode,
+    voiceMode: voiceMode ?? this.voiceMode,
     nickname: _resolveText(nickname, this.nickname),
     avatarPath: _resolveText(avatarPath, this.avatarPath),
   );
@@ -146,6 +153,7 @@ final class UserSettings {
           preferredLevel == other.preferredLevel &&
           language == other.language &&
           appThemeMode == other.appThemeMode &&
+          voiceMode == other.voiceMode &&
           nickname == other.nickname &&
           avatarPath == other.avatarPath;
 
@@ -162,6 +170,7 @@ final class UserSettings {
     preferredLevel,
     language,
     appThemeMode,
+    voiceMode,
     nickname,
     avatarPath,
   );
@@ -171,5 +180,6 @@ final class UserSettings {
       'UserSettings(new: $dailyNewLimit, '
       'review: $dailyReviewLimit, reminders: $remindersEnabled '
       'at $reminderHour:$reminderMinute, tts: $ttsVoice@$ttsSpeed, '
-      'level: ${preferredLevel.label}, lang: ${language.code})';
+      'level: ${preferredLevel.label}, lang: ${language.code}, '
+      'voiceMode: $voiceMode)';
 }

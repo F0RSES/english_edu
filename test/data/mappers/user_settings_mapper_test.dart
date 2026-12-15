@@ -98,6 +98,7 @@ void main() {
         UserSettingsRow(
           id: 1,
           themeMode: 'system',
+          voiceMode: false,
           dailyNewLimit: settings.dailyNewLimit,
           dailyReviewLimit: settings.dailyReviewLimit,
           remindersEnabled: settings.remindersEnabled,
@@ -130,6 +131,20 @@ void main() {
 
     expect(row.nickname, 'Norman');
     expect(row.avatarPath, '/data/avatars/1.jpg');
+    expect(UserSettingsMapper.toDomain(row), settings);
+  });
+
+  test('round-trip preserves voiceMode (76c)', () async {
+    final settings = UserSettings.defaults().copyWith(voiceMode: true);
+
+    await db
+        .into(db.userSettingsTable)
+        .insertOnConflictUpdate(
+          UserSettingsMapper.toCompanion(settings, updatedAt: updatedAt),
+        );
+    final row = (await db.select(db.userSettingsTable).get()).single;
+
+    expect(row.voiceMode, isTrue);
     expect(UserSettingsMapper.toDomain(row), settings);
   });
 }

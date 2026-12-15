@@ -121,5 +121,17 @@ void main() {
         UserSettings.defaults().copyWith(nickname: 'Norman').hashCode,
       );
     });
+
+    test('voiceMode defaults to false and participates in equality (76c)', () {
+      expect(UserSettings.defaults().voiceMode, isFalse);
+      final enabled = UserSettings.defaults().copyWith(voiceMode: true);
+      expect(enabled.voiceMode, isTrue);
+      expect(UserSettings.defaults(), isNot(equals(enabled)));
+      expect(
+        enabled.hashCode,
+        UserSettings.defaults().copyWith(voiceMode: true).hashCode,
+      );
+      expect(enabled.copyWith().voiceMode, isTrue);
+    });
   });
 }

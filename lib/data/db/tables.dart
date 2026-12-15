@@ -254,6 +254,9 @@ class UserSettingsTable extends Table {
   /// Режим темы: 'system'/'light'/'dark' (schema v25, ADR-053).
   TextColumn get themeMode => text().withDefault(const Constant('system'))();
 
+  /// Голосовой режим чата (schema v27, Phase 76c, ADR-074); по умолчанию выкл.
+  BoolColumn get voiceMode => boolean().withDefault(const Constant(false))();
+
   /// Момент последнего изменения, миллисекунды UTC.
   IntColumn get updatedAtUtc => integer()();
 

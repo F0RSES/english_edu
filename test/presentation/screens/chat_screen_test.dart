@@ -94,6 +94,7 @@ Widget host({
   required http.Client httpClient,
   FakeChatSessionRepository? sessions,
   UserSettings? settings,
+  FakeSettingsRepository? settingsRepository,
   String? initialContext,
   SpeechInputPort? stt,
   ChatImagePickerPort? imagePicker,
@@ -113,7 +114,7 @@ Widget host({
     ),
     aiClientProvider.overrideWithValue(AiClient(httpClient)),
     settingsRepositoryProvider.overrideWithValue(
-      FakeSettingsRepository(settings),
+      settingsRepository ?? FakeSettingsRepository(settings),
     ),
     inventoryRepositoryProvider.overrideWithValue(FakeInventoryRepository()),
     clockProvider.overrideWithValue(() => _now),
@@ -1396,6 +1397,278 @@ void main() {
         find.descendant(of: button, matching: find.byIcon(Icons.volume_up)),
         findsOneWidget,
       );
+    });
+  });
+
+  group('voice mode (76c)', () {
+    /// Чат с фейками STT/TTS и доступом к репозиторию настроек.
+    Future<
+      ({
+        FakeSpeechInput stt,
+        FakeTtsService tts,
+        FakeSettingsRepository settings,
+        FakeChatRepository chat,
+      })
+    >
+    pumpVoiceChat(
+      WidgetTester tester, {
+      http.Client? httpClient,
+      bool voiceMode = true,
+      String? initialContext,
+    }) async {
+      final stt = FakeSpeechInput();
+      final tts = FakeTtsService();
+      final settings = FakeSettingsRepository(
+        UserSettings.defaults().copyWith(voiceMode: voiceMode),
+      );
+      final chat = FakeChatRepository();
+      await tester.pumpWidget(
+        host(
+          chat: chat,
+          httpClient: httpClient ?? MockClient((_) async => okResponse()),
+          stt: stt,
+          tts: tts,
+          settingsRepository: settings,
+          initialContext: initialContext,
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (stt: stt, tts: tts, settings: settings, chat: chat);
+    }
+
+    Finder pttButton() => find.byKey(const Key('chat-voice-ptt-button'));
+
+    testWidgets('voice mode shows PTT and status, hides text panel', (
+      tester,
+    ) async {
+      await pumpVoiceChat(tester);
+
+      expect(pttButton(), findsOneWidget);
+      expect(find.text('Ваш ход'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byKey(const Key('chat-mic-button')), findsNothing);
+      expect(find.byKey(const Key('chat-send-button')), findsNothing);
+    });
+
+    testWidgets('toggle switches mode and persists the setting', (
+      tester,
+    ) async {
+      final fakes = await pumpVoiceChat(tester, voiceMode: false);
+      expect(pttButton(), findsNothing);
+
+      await tester.tap(find.byKey(const Key('chat-voice-mode-toggle')));
+      await tester.pumpAndSettle();
+
+      expect(pttButton(), findsOneWidget);
+      expect((await fakes.settings.get()).voiceMode, isTrue);
+
+      await tester.tap(find.byKey(const Key('chat-voice-mode-toggle')));
+      await tester.pumpAndSettle();
+
+      expect(pttButton(), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+      expect((await fakes.settings.get()).voiceMode, isFalse);
+    });
+
+    testWidgets('hold listens with limits, release auto-sends', (tester) async {
+      final fakes = await pumpVoiceChat(tester);
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+
+      expect(fakes.stt.startCalls, 1);
+      expect(fakes.stt.lastListenFor, const Duration(seconds: 30));
+      expect(fakes.stt.lastPauseFor, const Duration(seconds: 2));
+      expect(find.text('Слушаю…'), findsOneWidget);
+
+      fakes.stt.emitPartial('Hello there');
+      await tester.pump();
+      expect(
+        tester.widget<Text>(find.byKey(const Key('chat-voice-partial'))).data,
+        'Hello there',
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Автоотправка без кнопки «Отправить»: вопрос ушёл, ответ получен.
+      expect(fakes.stt.stopCalls, 1);
+      expect(fakes.chat.messages, hasLength(2));
+      expect(fakes.chat.messages.first.content, 'Hello there');
+      expect(find.text('Ответ бота'), findsOneWidget);
+      // Автоозвучка голосового режима — тем же speakText, что и кнопка 76b.
+      expect(fakes.tts.speakTextCount, 1);
+      expect(fakes.tts.lastSpokenText, 'Ответ бота');
+      expect(find.text('Ваш ход'), findsOneWidget);
+    });
+
+    testWidgets('statuses follow listening, thinking, speaking, idle', (
+      tester,
+    ) async {
+      final httpGate = Completer<void>();
+      final fakes = await pumpVoiceChat(
+        tester,
+        httpClient: MockClient((_) async {
+          await httpGate.future;
+          return okResponse();
+        }),
+      );
+      final ttsGate = Completer<void>();
+      fakes.tts.speakTextCompleter = ttsGate;
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      expect(find.text('Слушаю…'), findsOneWidget);
+
+      fakes.stt.emitPartial('Question');
+      await gesture.up();
+      await tester.pump();
+      expect(find.text('Думаю…'), findsOneWidget);
+
+      httpGate.complete();
+      // Цепочка ответа → история → автоозвучка: ждём статус, а не N кадров.
+      var speaking = false;
+      for (var i = 0; i < 20 && !speaking; i++) {
+        await tester.pump();
+        speaking = find.text('Отвечаю…').evaluate().isNotEmpty;
+      }
+      expect(find.text('Отвечаю…'), findsOneWidget);
+
+      ttsGate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Ваш ход'), findsOneWidget);
+    });
+
+    testWidgets('stop button interrupts auto-TTS', (tester) async {
+      final fakes = await pumpVoiceChat(tester);
+      final ttsGate = Completer<void>();
+      fakes.tts.speakTextCompleter = ttsGate;
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      fakes.stt.emitPartial('Hi');
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Отвечаю…'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('chat-voice-stop')));
+      await tester.pump();
+
+      expect(fakes.tts.stopCalls, 1);
+      expect(find.text('Ваш ход'), findsOneWidget);
+
+      ttsGate.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('stop during listening cancels auto-send', (tester) async {
+      final fakes = await pumpVoiceChat(tester);
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      fakes.stt.emitPartial('Draft question');
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('chat-voice-stop')));
+      await tester.pump();
+
+      expect(fakes.stt.stopCalls, 1);
+      expect(fakes.chat.messages, isEmpty);
+      expect(find.text('Ваш ход'), findsOneWidget);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(fakes.chat.messages, isEmpty);
+    });
+
+    testWidgets('empty recognition shows SnackBar and does not send', (
+      tester,
+    ) async {
+      final fakes = await pumpVoiceChat(tester);
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Речь не распознана'), findsOneWidget);
+      expect(fakes.chat.messages, isEmpty);
+      expect(find.text('Ваш ход'), findsOneWidget);
+    });
+
+    testWidgets('STT error returns to Your turn with SnackBar', (tester) async {
+      final fakes = await pumpVoiceChat(tester);
+      fakes.stt.startError = 'boom';
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+
+      expect(find.text('Ошибка распознавания: boom'), findsOneWidget);
+      expect(find.text('Ваш ход'), findsOneWidget);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(fakes.chat.messages, isEmpty);
+    });
+
+    testWidgets('text mode has no auto-send and no auto-TTS', (tester) async {
+      final fakes = await pumpVoiceChat(tester, voiceMode: false);
+
+      // Диктовка 75a: финальный текст остаётся в поле, не отправляется.
+      await tester.tap(find.byKey(const Key('chat-mic-button')));
+      await tester.pump();
+      fakes.stt.emitFinal('Dictated text');
+      await tester.pumpAndSettle();
+
+      expect(fakes.chat.messages, isEmpty);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Dictated text',
+      );
+
+      await tester.tap(find.byKey(const Key('chat-send-button')));
+      await tester.pumpAndSettle();
+
+      expect(fakes.chat.messages, hasLength(2));
+      expect(fakes.tts.speakTextCount, 0);
+    });
+
+    testWidgets('switching to text mode during playback stops TTS', (
+      tester,
+    ) async {
+      final fakes = await pumpVoiceChat(tester);
+      final ttsGate = Completer<void>();
+      fakes.tts.speakTextCompleter = ttsGate;
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      fakes.stt.emitPartial('Hi');
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Отвечаю…'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('chat-voice-mode-toggle')));
+      await tester.pump();
+
+      expect(fakes.tts.stopCalls, 1);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(pttButton(), findsNothing);
+
+      ttsGate.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('initialContext forces text mode without changing setting', (
+      tester,
+    ) async {
+      final fakes = await pumpVoiceChat(
+        tester,
+        initialContext: 'Question about a word',
+      );
+
+      expect(pttButton(), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+      expect((await fakes.settings.get()).voiceMode, isTrue);
     });
   });
 }

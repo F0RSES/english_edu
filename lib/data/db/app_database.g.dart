@@ -2217,6 +2217,21 @@ class $UserSettingsTableTable extends UserSettingsTable
     requiredDuringInsert: false,
     defaultValue: const Constant('system'),
   );
+  static const VerificationMeta _voiceModeMeta = const VerificationMeta(
+    'voiceMode',
+  );
+  @override
+  late final GeneratedColumn<bool> voiceMode = GeneratedColumn<bool>(
+    'voice_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("voice_mode" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
     'updatedAtUtc',
   );
@@ -2244,6 +2259,7 @@ class $UserSettingsTableTable extends UserSettingsTable
     nickname,
     avatarPath,
     themeMode,
+    voiceMode,
     updatedAtUtc,
   ];
   @override
@@ -2360,6 +2376,12 @@ class $UserSettingsTableTable extends UserSettingsTable
         themeMode.isAcceptableOrUnknown(data['theme_mode']!, _themeModeMeta),
       );
     }
+    if (data.containsKey('voice_mode')) {
+      context.handle(
+        _voiceModeMeta,
+        voiceMode.isAcceptableOrUnknown(data['voice_mode']!, _voiceModeMeta),
+      );
+    }
     if (data.containsKey('updated_at_utc')) {
       context.handle(
         _updatedAtUtcMeta,
@@ -2436,6 +2458,10 @@ class $UserSettingsTableTable extends UserSettingsTable
         DriftSqlType.string,
         data['${effectivePrefix}theme_mode'],
       )!,
+      voiceMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}voice_mode'],
+      )!,
       updatedAtUtc: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}updated_at_utc'],
@@ -2497,6 +2523,9 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
   /// Режим темы: 'system'/'light'/'dark' (schema v25, ADR-053).
   final String themeMode;
 
+  /// Голосовой режим чата (schema v27, Phase 76c, ADR-074); по умолчанию выкл.
+  final bool voiceMode;
+
   /// Момент последнего изменения, миллисекунды UTC.
   final int updatedAtUtc;
   const UserSettingsRow({
@@ -2514,6 +2543,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     this.nickname,
     this.avatarPath,
     required this.themeMode,
+    required this.voiceMode,
     required this.updatedAtUtc,
   });
   @override
@@ -2537,6 +2567,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       map['avatar_path'] = Variable<String>(avatarPath);
     }
     map['theme_mode'] = Variable<String>(themeMode);
+    map['voice_mode'] = Variable<bool>(voiceMode);
     map['updated_at_utc'] = Variable<int>(updatedAtUtc);
     return map;
   }
@@ -2561,6 +2592,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
           ? const Value.absent()
           : Value(avatarPath),
       themeMode: Value(themeMode),
+      voiceMode: Value(voiceMode),
       updatedAtUtc: Value(updatedAtUtc),
     );
   }
@@ -2585,6 +2617,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       nickname: serializer.fromJson<String?>(json['nickname']),
       avatarPath: serializer.fromJson<String?>(json['avatarPath']),
       themeMode: serializer.fromJson<String>(json['themeMode']),
+      voiceMode: serializer.fromJson<bool>(json['voiceMode']),
       updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
     );
   }
@@ -2606,6 +2639,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       'nickname': serializer.toJson<String?>(nickname),
       'avatarPath': serializer.toJson<String?>(avatarPath),
       'themeMode': serializer.toJson<String>(themeMode),
+      'voiceMode': serializer.toJson<bool>(voiceMode),
       'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
     };
   }
@@ -2625,6 +2659,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     Value<String?> nickname = const Value.absent(),
     Value<String?> avatarPath = const Value.absent(),
     String? themeMode,
+    bool? voiceMode,
     int? updatedAtUtc,
   }) => UserSettingsRow(
     id: id ?? this.id,
@@ -2641,6 +2676,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     nickname: nickname.present ? nickname.value : this.nickname,
     avatarPath: avatarPath.present ? avatarPath.value : this.avatarPath,
     themeMode: themeMode ?? this.themeMode,
+    voiceMode: voiceMode ?? this.voiceMode,
     updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
   );
   UserSettingsRow copyWithCompanion(UserSettingsTableCompanion data) {
@@ -2675,6 +2711,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
           ? data.avatarPath.value
           : this.avatarPath,
       themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
+      voiceMode: data.voiceMode.present ? data.voiceMode.value : this.voiceMode,
       updatedAtUtc: data.updatedAtUtc.present
           ? data.updatedAtUtc.value
           : this.updatedAtUtc,
@@ -2698,6 +2735,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
           ..write('nickname: $nickname, ')
           ..write('avatarPath: $avatarPath, ')
           ..write('themeMode: $themeMode, ')
+          ..write('voiceMode: $voiceMode, ')
           ..write('updatedAtUtc: $updatedAtUtc')
           ..write(')'))
         .toString();
@@ -2719,6 +2757,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     nickname,
     avatarPath,
     themeMode,
+    voiceMode,
     updatedAtUtc,
   );
   @override
@@ -2739,6 +2778,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
           other.nickname == this.nickname &&
           other.avatarPath == this.avatarPath &&
           other.themeMode == this.themeMode &&
+          other.voiceMode == this.voiceMode &&
           other.updatedAtUtc == this.updatedAtUtc);
 }
 
@@ -2757,6 +2797,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
   final Value<String?> nickname;
   final Value<String?> avatarPath;
   final Value<String> themeMode;
+  final Value<bool> voiceMode;
   final Value<int> updatedAtUtc;
   const UserSettingsTableCompanion({
     this.id = const Value.absent(),
@@ -2773,6 +2814,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     this.nickname = const Value.absent(),
     this.avatarPath = const Value.absent(),
     this.themeMode = const Value.absent(),
+    this.voiceMode = const Value.absent(),
     this.updatedAtUtc = const Value.absent(),
   });
   UserSettingsTableCompanion.insert({
@@ -2790,6 +2832,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     this.nickname = const Value.absent(),
     this.avatarPath = const Value.absent(),
     this.themeMode = const Value.absent(),
+    this.voiceMode = const Value.absent(),
     required int updatedAtUtc,
   }) : updatedAtUtc = Value(updatedAtUtc);
   static Insertable<UserSettingsRow> custom({
@@ -2807,6 +2850,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     Expression<String>? nickname,
     Expression<String>? avatarPath,
     Expression<String>? themeMode,
+    Expression<bool>? voiceMode,
     Expression<int>? updatedAtUtc,
   }) {
     return RawValuesInsertable({
@@ -2824,6 +2868,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
       if (nickname != null) 'nickname': nickname,
       if (avatarPath != null) 'avatar_path': avatarPath,
       if (themeMode != null) 'theme_mode': themeMode,
+      if (voiceMode != null) 'voice_mode': voiceMode,
       if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
     });
   }
@@ -2843,6 +2888,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     Value<String?>? nickname,
     Value<String?>? avatarPath,
     Value<String>? themeMode,
+    Value<bool>? voiceMode,
     Value<int>? updatedAtUtc,
   }) {
     return UserSettingsTableCompanion(
@@ -2860,6 +2906,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
       nickname: nickname ?? this.nickname,
       avatarPath: avatarPath ?? this.avatarPath,
       themeMode: themeMode ?? this.themeMode,
+      voiceMode: voiceMode ?? this.voiceMode,
       updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
     );
   }
@@ -2909,6 +2956,9 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
     if (themeMode.present) {
       map['theme_mode'] = Variable<String>(themeMode.value);
     }
+    if (voiceMode.present) {
+      map['voice_mode'] = Variable<bool>(voiceMode.value);
+    }
     if (updatedAtUtc.present) {
       map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
     }
@@ -2932,6 +2982,7 @@ class UserSettingsTableCompanion extends UpdateCompanion<UserSettingsRow> {
           ..write('nickname: $nickname, ')
           ..write('avatarPath: $avatarPath, ')
           ..write('themeMode: $themeMode, ')
+          ..write('voiceMode: $voiceMode, ')
           ..write('updatedAtUtc: $updatedAtUtc')
           ..write(')'))
         .toString();
@@ -11040,6 +11091,7 @@ typedef $$UserSettingsTableTableCreateCompanionBuilder =
       Value<String?> nickname,
       Value<String?> avatarPath,
       Value<String> themeMode,
+      Value<bool> voiceMode,
       required int updatedAtUtc,
     });
 typedef $$UserSettingsTableTableUpdateCompanionBuilder =
@@ -11058,6 +11110,7 @@ typedef $$UserSettingsTableTableUpdateCompanionBuilder =
       Value<String?> nickname,
       Value<String?> avatarPath,
       Value<String> themeMode,
+      Value<bool> voiceMode,
       Value<int> updatedAtUtc,
     });
 
@@ -11137,6 +11190,11 @@ class $$UserSettingsTableTableFilterComposer
 
   ColumnFilters<String> get themeMode => $composableBuilder(
     column: $table.themeMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get voiceMode => $composableBuilder(
+    column: $table.voiceMode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11225,6 +11283,11 @@ class $$UserSettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get voiceMode => $composableBuilder(
+    column: $table.voiceMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
     column: $table.updatedAtUtc,
     builder: (column) => ColumnOrderings(column),
@@ -11298,6 +11361,9 @@ class $$UserSettingsTableTableAnnotationComposer
   GeneratedColumn<String> get themeMode =>
       $composableBuilder(column: $table.themeMode, builder: (column) => column);
 
+  GeneratedColumn<bool> get voiceMode =>
+      $composableBuilder(column: $table.voiceMode, builder: (column) => column);
+
   GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
     column: $table.updatedAtUtc,
     builder: (column) => column,
@@ -11358,6 +11424,7 @@ class $$UserSettingsTableTableTableManager
                 Value<String?> nickname = const Value.absent(),
                 Value<String?> avatarPath = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
+                Value<bool> voiceMode = const Value.absent(),
                 Value<int> updatedAtUtc = const Value.absent(),
               }) => UserSettingsTableCompanion(
                 id: id,
@@ -11374,6 +11441,7 @@ class $$UserSettingsTableTableTableManager
                 nickname: nickname,
                 avatarPath: avatarPath,
                 themeMode: themeMode,
+                voiceMode: voiceMode,
                 updatedAtUtc: updatedAtUtc,
               ),
           createCompanionCallback:
@@ -11392,6 +11460,7 @@ class $$UserSettingsTableTableTableManager
                 Value<String?> nickname = const Value.absent(),
                 Value<String?> avatarPath = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
+                Value<bool> voiceMode = const Value.absent(),
                 required int updatedAtUtc,
               }) => UserSettingsTableCompanion.insert(
                 id: id,
@@ -11408,6 +11477,7 @@ class $$UserSettingsTableTableTableManager
                 nickname: nickname,
                 avatarPath: avatarPath,
                 themeMode: themeMode,
+                voiceMode: voiceMode,
                 updatedAtUtc: updatedAtUtc,
               ),
           withReferenceMapper: (p0) => p0

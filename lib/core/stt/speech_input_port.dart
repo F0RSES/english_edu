@@ -18,10 +18,16 @@ abstract interface class SpeechInputPort {
 
   /// Начинает распознавание: [onResult] приносит промежуточные и финальный
   /// текст, [onDone] — завершение сессии, [onError] — сообщение об ошибке.
+  ///
+  /// [listenFor] — лимит длительности сессии, [pauseFor] — автостоп по паузе
+  /// в речи (Phase 76c, ADR-074): голосовой режим передаёт оба, диктовка
+  /// текстового режима (75a) — null (поведение платформы без изменений).
   Future<void> start({
     required void Function(SpeechInputResult result) onResult,
     required void Function() onDone,
     required void Function(String message) onError,
+    Duration? listenFor,
+    Duration? pauseFor,
   });
 
   /// Останавливает сессию с финальным результатом; вне сессии — no-op.

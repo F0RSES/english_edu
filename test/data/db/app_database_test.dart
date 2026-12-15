@@ -1055,4 +1055,33 @@ void main() {
     // Существующие сообщения переживают миграцию (image_path = null).
     expect(await v26.select(v26.chatMessages).get(), isEmpty);
   });
+
+  test('migration v26 to v27 adds user_settings.voice_mode', () async {
+    final dir = Directory.systemTemp.createTempSync(
+      'english_edu_migration_v27',
+    );
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/app.sqlite');
+
+    // v26 = текущая схема без колонки v27 (паттерн v25→v26).
+    final v26 = AppDatabase.forTesting(NativeDatabase(file));
+    await v26.customStatement(
+      'ALTER TABLE user_settings DROP COLUMN voice_mode',
+    );
+    await v26.customStatement('PRAGMA user_version = 26');
+    await v26.close();
+
+    final v27 = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(v27.close);
+
+    final info = await v27
+        .customSelect("PRAGMA table_info('user_settings')")
+        .get();
+    expect(info.any((row) => row.read<String>('name') == 'voice_mode'), isTrue);
+    // Существующие настройки переживают миграцию: голосовой режим выключен.
+    final settings = await v27.select(v27.userSettingsTable).get();
+    for (final row in settings) {
+      expect(row.voiceMode, isFalse);
+    }
+  });
 }

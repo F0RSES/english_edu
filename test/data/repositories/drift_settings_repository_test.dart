@@ -50,4 +50,12 @@ void main() {
 
     expect((await repo.get()).ttsSpeed, 0.55);
   });
+
+  test('persists voiceMode across save and read (76c)', () async {
+    await repo.save(UserSettings.defaults().copyWith(voiceMode: true));
+    expect((await repo.get()).voiceMode, isTrue);
+
+    await repo.save(UserSettings.defaults().copyWith(voiceMode: false));
+    expect((await repo.get()).voiceMode, isFalse);
+  });
 }

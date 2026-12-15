@@ -1327,6 +1327,24 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** новых зависимостей нет; размер APK не меняется; `FakeTtsService` — единственный фейк интерфейса, обновлён. Краевой случай: `speakText` во время загрузки модели в `speak` (карточка слова) ждёт завершения предыдущего вызова — `stop` не прерывает `loadVoice`; экраны разные, случай редкий (принят владельцем). Цифры/спецсимволы не фонемизируются — существующий долг BL-161.
 - **Open questions:** QA на устройстве: длинные ответы, отмена повторным тапом, скорость из настроек, звучание очищенного Markdown.
 
+### ADR-074: Voice chat mode (push-to-talk, auto-send, auto-TTS, status UI)
+- **Status:** Proposed
+- **Date:** 2026-12-15
+- **Context:** Владелец: голосовой режим чата по референсу голосового ассистента — крупный Маффин/статус, кнопка «зажми, чтобы говорить», состояния «Ваш ход / Слушаю / Думаю / Отвечаю». STT (75a), TTS-кнопка (76b) и typewriter (64b) уже есть; режим должен сохраняться между запусками и не включать автоповедение в текстовом режиме.
+- **Decision:**
+  - **БД v27:** `user_settings.voice_mode BOOLEAN NOT NULL DEFAULT false`; миграция `if (from < 27)` с PRAGMA-гардом (паттерн v25/v26); `UserSettings.voiceMode` (copyWith/==/hashCode), маппер. **Экспорт не меняется**: voiceMode не входит в снимок — прецедент appThemeMode/hasSeenOnboarding (UI-режим не переносится между устройствами).
+  - **Режим:** переключатель в AppBar (`chat-voice-mode-toggle`, keyboard/record_voice_over) — локальное состояние + персист через `settingsRepository.save(copyWith)` + invalidate settingsProvider (паттерн settings_screen). `initialContext` (вопрос с карточки слова) форсирует текстовый режим на это открытие, настройка не меняется. Выключение режима во время слушания/озвучки останавливает STT и TTS.
+  - **STT-контракт:** `SpeechInputPort.start` + опциональные `listenFor`/`pauseFor` (проверено по исходникам speech_to_text_platform_interface 2.5.0); движок передаёт их в SpeechListenOptions. Текстовый режим (75a) передаёт null — поведение без изменений. Голосовой захват: listenFor 30 с, pauseFor 2 с (страховка от «зажал навсегда» и автостоп по паузе).
+  - **Push-to-talk:** GestureDetector onTapDown/onTapUp/onTapCancel: нажатие — prepare/start (гонка «отпустил во время prepare» — флаг, сессия не начинается), отпускание — stop → финальный текст → автоотправка на onDone по последнему полученному тексту. Нажатие во время озвучки прерывает её. «Стоп» (`chat-voice-stop`) прерывает и озвучку, и слушание; при прерванном слушании автоотправка отменяется (флаг). Пустое распознавание — SnackBar «Речь не распознана», отправки нет.
+  - **Автоотправка/автоозвучка:** ядро `_sendText` общее для кнопки и голосового режима; после успешного ответа в голосовом режиме — `_speakMessage` (тот же `speakText` 76b: очистка Markdown и скорость settings.ttsSpeed не дублируются), статус «Отвечаю…». В текстовом режиме автоповедения нет: диктовка остаётся в поле (75a), озвучка только по кнопке (76b).
+  - **UI:** в голосовом режиме шапка — крупный AiAvatar (96, talking при запросе/озвучке) + статус (`chat-voice-status`: Слушаю… → Думаю… → Отвечаю… → Ваш ход) + распознанный текст (`chat-voice-partial`); панель — одна круглая PTT-кнопка 96 + «Стоп», поле/скрепка/микрофон/отправка скрыты (без дублей). Ошибки STT/TTS/сети — SnackBar, возврат в «Ваш ход». +9 ключей S (ru/en).
+- **Alternatives considered:**
+  - (A) Tap-to-start/tap-to-stop вместо удержания — отклонено: плагин поддерживает произвольные start/stop, удержание реализуемо (GestureDetector); pauseFor оставлен страховкой.
+  - (B) voiceMode в export-снимке — отклонено владельцем: прецедент appThemeMode, версия снимка не растёт.
+  - (C) Отдельный экран голосового ассистента — отклонено: режим внутри ChatScreen сохраняет историю, сессии и достижения; меньше дублирования.
+- **Consequences:** схема v27 (аддитивная, DEFAULT false — безопасна; даунгрейд не проверялся, существующий open question); новых зависимостей нет; `FakeSpeechInput` записывает listenFor/pauseFor. Реальное поведение распознавателя после stop() (финал может прийти последним partial) и первый запрос разрешения при удержании — QA на устройстве за владельцем.
+- **Open questions:** QA на устройстве: удержание/отпускание, автостоп по паузе, автоотправка/автоозвучка, статусы, прерывание «Стоп», первый запрос разрешения.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1403,3 +1421,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-071 | Voice input in chat via system speech recognizer (speech_to_text) | Proposed |
 | ADR-072 | Image messages in chat via Worker vision (chat_vision) | Proposed |
 | ADR-073 | TTS playback of assistant chat replies (speakText, markdown stripping) | Proposed |
+| ADR-074 | Voice chat mode (push-to-talk, auto-send, auto-TTS, status UI) | Proposed |

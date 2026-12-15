@@ -105,6 +105,7 @@
 - Phase 75a — голосовой ввод в чате (BL-166, ADR-071 Proposed): speech_to_text ^7.5.0, SpeechInputPort + SpeechToTextEngine + speechInputProvider, mic-кнопка с partial-текстом (база сохраняется), SnackBar ошибок, RECORD_AUDIO + queries, iOS plist-ключи; тесты +7. 1472 теста.
 - Phase 76a — изображения в чате, Vision (BL-167, ADR-072 Proposed): БД v26 image_path, порты пикера/хранилища (копия в application support), encodeImageAsDataUrl через Isolate.run (5 МБ лимит), AiClient.sendVisionMessage (chat_vision, 40 с, текст ошибки Worker), скрепка/превью/миниатюра/дефолтная подпись; тесты +12. 1484 теста.
 - Phase 76b — TTS-кнопка у ответов Маффина (BL-168, ADR-073 Proposed): TtsService.speakText (generation-stop, guard/idle 60 с сохранены), публичные stripMarkdownForTts/splitTtsSentences/ttsLengthScale (lib/core/tts/, переиспользование в 76c), последовательный синтез предложений; кнопка volume_up/stop у assistant-пузыря (экипированный голос, скорость из настроек), dispose экрана — stop; тесты +46. 1530 тестов.
+- Phase 76c — голосовой режим чата (BL-169, ADR-074 Proposed): БД v27 voice_mode (экспорт не меняется), переключатель с персистом, push-to-talk (listenFor 30 с/pauseFor 2 с, гонка prepare — флаг), автоотправка общим ядром _sendText, автоозвучка тем же speakText 76b, статусы Ваш ход/Слушаю/Думаю/Отвечаю + крупный аватар, «Стоп» для озвучки и слушания, текстовый режим без автоповедения; тесты +15. 1545 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

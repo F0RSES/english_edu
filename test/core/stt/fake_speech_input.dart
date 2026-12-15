@@ -15,6 +15,10 @@ final class FakeSpeechInput implements SpeechInputPort {
   int startCalls = 0;
   int stopCalls = 0;
 
+  /// Лимиты последнего `start` (Phase 76c): голосовой режим передаёт оба.
+  Duration? lastListenFor;
+  Duration? lastPauseFor;
+
   void Function(SpeechInputResult result)? _onResult;
   void Function()? _onDone;
   void Function(String message)? _onError;
@@ -34,8 +38,12 @@ final class FakeSpeechInput implements SpeechInputPort {
     required void Function(SpeechInputResult result) onResult,
     required void Function() onDone,
     required void Function(String message) onError,
+    Duration? listenFor,
+    Duration? pauseFor,
   }) async {
     startCalls++;
+    lastListenFor = listenFor;
+    lastPauseFor = pauseFor;
     _onResult = onResult;
     _onDone = onDone;
     _onError = onError;

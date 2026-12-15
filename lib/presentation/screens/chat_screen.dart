@@ -32,6 +32,18 @@ const _bubbleImageSize = 160.0;
 /// Размер иконки «Прослушать» в пузыре ассистента (Phase 76b).
 const _bubbleTtsIconSize = 20.0;
 
+/// Диаметр кнопки push-to-talk в голосовом режиме (Phase 76c).
+const _voiceButtonSize = 96.0;
+
+/// Размер крупного аватара Маффина в шапке голосового режима (Phase 76c).
+const _voiceAvatarSize = 96.0;
+
+/// Лимит сессии голосового захвата (Phase 76c): страховка от «зажал навсегда».
+const _voiceListenFor = Duration(seconds: 30);
+
+/// Автостоп по паузе в голосовом режиме (Phase 76c).
+const _voicePauseFor = Duration(seconds: 2);
+
 /// Период пульсации точек индикатора «печатает» (Phase 64b).
 const _typingPulseDuration = Duration(milliseconds: 1200);
 
@@ -67,6 +79,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// Голосовой ввод (Phase 75a): идёт распознавание / ошибка для tooltip.
   bool _isListening = false;
   String? _micError;
+
+  /// Голосовой режим (Phase 76c): из настроек; initialContext форсирует
+  /// текстовый режим на это открытие (вопрос про слово нужно редактировать).
+  bool _voiceMode = false;
+
+  /// Распознанный текст голосового захвата: partial во время слушания,
+  /// последний полученный — для автоотправки на onDone.
+  String _voiceText = '';
+
+  /// Кнопка отпущена во время prepare(): сессию не начинаем.
+  bool _pttReleased = false;
+
+  /// «Стоп» во время слушания: автоотправку отменяем (явное прерывание).
+  bool _cancelVoiceSend = false;
 
   /// Текст поля до диктовки: распознавание дописывает, а не затирает.
   String _dictationBase = '';
@@ -104,6 +130,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _controller.text = initial;
     }
     unawaited(_restoreSession());
+    unawaited(_loadVoiceMode());
+  }
+
+  /// Голосовой режим из настроек (76c); initialContext форсирует текстовый
+  /// режим на это открытие, сохранённая настройка не меняется.
+  Future<void> _loadVoiceMode() async {
+    final initial = widget.initialContext;
+    if (initial != null && initial.isNotEmpty) {
+      return;
+    }
+    final settings = await ref.read(settingsRepositoryProvider).get();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _voiceMode = settings.voiceMode);
   }
 
   @override
@@ -249,6 +290,159 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
+  /// Переключатель голосового режима (76c): персист в настройки; выключение
+  /// во время слушания/озвучки останавливает STT и TTS.
+  Future<void> _toggleVoiceMode() async {
+    final next = !_voiceMode;
+    if (!next) {
+      if (_isListening) {
+        // Выключение режима отменяет автоотправку: onDone увидит флаг.
+        _cancelVoiceSend = true;
+        unawaited(_stt?.stop());
+      }
+      if (_speakingMessageId != null) {
+        unawaited(_tts?.stop());
+      }
+      setState(() {
+        _isListening = false;
+        _speakingMessageId = null;
+        _voiceText = '';
+      });
+    }
+    setState(() => _voiceMode = next);
+    try {
+      final repository = ref.read(settingsRepositoryProvider);
+      final settings = await repository.get();
+      await repository.save(settings.copyWith(voiceMode: next));
+      ref.invalidate(settingsProvider);
+    } on Object catch (error, stack) {
+      ref.read(loggerProvider).warn('Voice mode save failed', error, stack);
+      if (mounted) {
+        final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.saveFailed(lang))));
+      }
+    }
+  }
+
+  /// Нажатие push-to-talk (76c): прерывает озвучку и начинает захват речи.
+  Future<void> _startVoiceCapture() async {
+    if (_isSending || _isListening) {
+      return;
+    }
+    final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
+    if (_speakingMessageId != null) {
+      // Нажатие во время озвучки прерывает ответ — как у голосовых ассистентов.
+      unawaited(_tts?.stop());
+      setState(() => _speakingMessageId = null);
+    }
+    _pttReleased = false;
+    _cancelVoiceSend = false;
+    setState(() => _voiceText = '');
+    final stt = ref.read(speechInputProvider);
+    final ready = await stt.prepare();
+    if (_disposed || !mounted) {
+      return;
+    }
+    if (!ready) {
+      final permitted = await stt.hasPermission();
+      if (!mounted) {
+        return;
+      }
+      final message = permitted
+          ? S.sttUnavailable(lang)
+          : S.sttPermission(lang);
+      setState(() => _micError = message);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+      return;
+    }
+    if (_pttReleased) {
+      // Отпустили во время prepare: сессию не начинаем.
+      return;
+    }
+    setState(() {
+      _isListening = true;
+      _micError = null;
+    });
+    await stt.start(
+      listenFor: _voiceListenFor,
+      pauseFor: _voicePauseFor,
+      onResult: (result) {
+        if (_disposed || !mounted) {
+          return;
+        }
+        setState(() => _voiceText = result.text);
+      },
+      onDone: () {
+        if (_disposed || !mounted) {
+          return;
+        }
+        setState(() => _isListening = false);
+        final cancelled = _cancelVoiceSend;
+        _cancelVoiceSend = false;
+        // Выключение режима или «Стоп» отменяют автоотправку.
+        if (!_voiceMode || cancelled) {
+          return;
+        }
+        final text = _voiceText.trim();
+        if (text.isEmpty) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(S.chatVoiceEmpty(lang))));
+          return;
+        }
+        unawaited(_sendText(text));
+      },
+      onError: (message) {
+        if (_disposed || !mounted) {
+          return;
+        }
+        setState(() {
+          _isListening = false;
+          _micError = message;
+        });
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.sttFailed(lang, message))));
+      },
+    );
+  }
+
+  /// Отпускание push-to-talk (76c): stop → финальный текст → автоотправка
+  /// в onDone. Если prepare ещё идёт — флаг не даст начать сессию.
+  void _releaseVoiceCapture() {
+    _pttReleased = true;
+    if (_isListening) {
+      unawaited(ref.read(speechInputProvider).stop());
+    }
+  }
+
+  /// «Стоп» голосового режима (76c): прерывает и озвучку, и слушание;
+  /// автоотправка при прерванном слушании не выполняется.
+  void _stopVoice() {
+    if (_isListening) {
+      _cancelVoiceSend = true;
+      unawaited(ref.read(speechInputProvider).stop());
+    }
+    if (_speakingMessageId != null) {
+      unawaited(ref.read(ttsProvider).stop());
+      setState(() => _speakingMessageId = null);
+    }
+  }
+
+  /// Статус голосового режима (76c): слушание → запрос → озвучка → idle.
+  String _voiceStatus(AppLanguage lang) {
+    if (_isListening) {
+      return S.chatStatusListening(lang);
+    }
+    if (_isSending) {
+      return S.chatStatusThinking(lang);
+    }
+    if (_speakingMessageId != null) {
+      return S.chatStatusSpeaking(lang);
+    }
+    return S.chatStatusYourTurn(lang);
+  }
+
   /// Скрепка (Phase 76a): sheet «Камера»/«Галерея» → превью над полем.
   Future<void> _attach() async {
     final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
@@ -320,30 +514,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     unawaited(ref.read(chatImageStorageProvider).deleteImage(path));
   }
 
-  /// «Прослушать» у пузыря ассистента (Phase 76b): speakText экипированным
-  /// голосом и скоростью из настроек; повторный тап останавливает озвучку.
-  ///
-  /// Очистка Markdown — внутри speakText (единая точка для 76b/76c),
-  /// сюда передаётся content как есть. Ошибка движка не ломает чат.
+  /// «Прослушать» у пузыря ассистента (Phase 76b): повторный тап останавливает
+  /// озвучку, первый — запускает [_speakMessage].
   Future<void> _toggleMessageTts(ChatMessage message) async {
-    final tts = ref.read(ttsProvider);
-    final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
     if (_speakingMessageId == message.id) {
-      await tts.stop();
+      await ref.read(ttsProvider).stop();
       if (mounted) {
         setState(() => _speakingMessageId = null);
       }
       return;
     }
+    await _speakMessage(message);
+  }
+
+  /// Озвучка ответа (76b/76c): экипированный голос, скорость из настроек.
+  ///
+  /// Очистка Markdown — внутри speakText (единая точка для 76b/76c),
+  /// сюда передаётся content как есть. Ошибка движка не ломает чат.
+  /// Общая для кнопки пузыря и автоозвучки голосового режима.
+  Future<void> _speakMessage(ChatMessage message) async {
+    final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
     setState(() => _speakingMessageId = message.id);
     try {
       final voice = await ref.read(equippedVoiceProvider.future);
       final settings = await ref.read(settingsRepositoryProvider).get();
-      await tts.speakText(
-        message.content,
-        voiceId: voice,
-        speed: settings.ttsSpeed,
-      );
+      await ref
+          .read(ttsProvider)
+          .speakText(message.content, voiceId: voice, speed: settings.ttsSpeed);
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('Chat TTS failed', error, stack);
       if (mounted) {
@@ -371,6 +568,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       // Подпись по умолчанию на языке приложения (Phase 76a).
       text = S.chatImageDefaultCaption(lang);
     }
+    await _sendText(text, imagePath: imagePath);
+  }
+
+  /// Ядро отправки (76c): общее для кнопки «Отправить» и автоотправки
+  /// голосового режима. В голосовом режиме после успеха озвучивает ответ.
+  Future<void> _sendText(String text, {String? imagePath}) async {
+    final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
     if (_isSending || text.isEmpty) {
       return;
     }
@@ -446,6 +650,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           _isSending = false;
         });
         _scrollToBottom();
+        // Автоозвучка голосового режима (76c): тот же speakText, что и
+        // кнопка 76b — очистка Markdown и скорость не дублируются.
+        if (succeeded &&
+            _voiceMode &&
+            _messages.isNotEmpty &&
+            _messages.last.role == ChatRole.assistant) {
+          unawaited(_speakMessage(_messages.last));
+        }
       }
     }
   }
@@ -512,6 +724,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         // маскот остаётся в пузырях сообщений и приветствии.
         title: Text(S.assistant(lang)),
         actions: [
+          IconButton(
+            key: const Key('chat-voice-mode-toggle'),
+            tooltip: _voiceMode
+                ? S.chatVoiceModeOffTooltip(lang)
+                : S.chatVoiceModeOnTooltip(lang),
+            icon: Icon(_voiceMode ? Icons.keyboard : Icons.record_voice_over),
+            onPressed: () => unawaited(_toggleVoiceMode()),
+          ),
           PopupMenuButton<String>(
             onSelected: (value) {
               if (value == _clearAction) {
@@ -529,6 +749,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ),
       body: Column(
         children: [
+          if (_voiceMode)
+            _VoiceHeader(
+              status: _voiceStatus(lang),
+              busy: _isSending || _speakingMessageId != null,
+              partial: _voiceText,
+            ),
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
@@ -558,73 +784,86 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_pendingImagePath != null) ...[
-                    _ImagePreview(
-                      key: const Key('chat-image-preview'),
-                      path: _pendingImagePath!,
-                      removeTooltip: S.chatImageRemoveTooltip(lang),
-                      onRemove: _isSending ? null : _removeImage,
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _controller,
-                          minLines: 1,
-                          maxLines: 4,
-                          keyboardType: TextInputType.multiline,
-                          textInputAction: TextInputAction.newline,
-                          decoration: InputDecoration(
-                            hintText: S.chatHint(lang),
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        key: const Key('chat-attach-button'),
-                        tooltip: S.chatAttachTooltip(lang),
-                        icon: const Icon(Icons.attach_file),
-                        color: scheme.primary,
-                        onPressed: _isSending ? null : _attach,
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        key: const Key('chat-mic-button'),
-                        tooltip: _isListening
-                            ? S.sttStopTooltip(lang)
-                            : (_micError ?? S.sttMicTooltip(lang)),
-                        icon: Icon(
-                          _isListening
-                              ? Icons.stop
-                              : (_micError != null ? Icons.mic_off : Icons.mic),
-                        ),
-                        color: _isListening ? scheme.error : scheme.primary,
-                        onPressed: _isSending ? null : _toggleMic,
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        key: const Key('chat-send-button'),
-                        icon: const Icon(Icons.send),
-                        color: scheme.primary,
-                        onPressed: _isSending ? null : _send,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+              child: _voiceMode
+                  ? _VoicePanel(
+                      lang: lang,
+                      listening: _isListening,
+                      speaking: _speakingMessageId != null,
+                      onHoldStart: () => unawaited(_startVoiceCapture()),
+                      onHoldEnd: _releaseVoiceCapture,
+                      onStop: _stopVoice,
+                    )
+                  : _buildTextPanel(scheme, lang),
             ),
           ),
         ],
       ),
     );
   }
+
+  /// Панель текстового режима (75a/76a): превью, поле, скрепка, микрофон,
+  /// отправка. В голосовом режиме скрыта целиком — без дублей микрофонов.
+  Widget _buildTextPanel(ColorScheme scheme, AppLanguage lang) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (_pendingImagePath != null) ...[
+        _ImagePreview(
+          key: const Key('chat-image-preview'),
+          path: _pendingImagePath!,
+          removeTooltip: S.chatImageRemoveTooltip(lang),
+          onRemove: _isSending ? null : _removeImage,
+        ),
+        const SizedBox(height: 8),
+      ],
+      Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _controller,
+              minLines: 1,
+              maxLines: 4,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration(
+                hintText: S.chatHint(lang),
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            key: const Key('chat-attach-button'),
+            tooltip: S.chatAttachTooltip(lang),
+            icon: const Icon(Icons.attach_file),
+            color: scheme.primary,
+            onPressed: _isSending ? null : _attach,
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            key: const Key('chat-mic-button'),
+            tooltip: _isListening
+                ? S.sttStopTooltip(lang)
+                : (_micError ?? S.sttMicTooltip(lang)),
+            icon: Icon(
+              _isListening
+                  ? Icons.stop
+                  : (_micError != null ? Icons.mic_off : Icons.mic),
+            ),
+            color: _isListening ? scheme.error : scheme.primary,
+            onPressed: _isSending ? null : _toggleMic,
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            key: const Key('chat-send-button'),
+            icon: const Icon(Icons.send),
+            color: scheme.primary,
+            onPressed: _isSending ? null : _send,
+          ),
+        ],
+      ),
+    ],
+  );
 }
 
 /// Пузырь одного сообщения: user справа, assistant слева.
@@ -1015,4 +1254,120 @@ class _TypewriterMarkdownState extends State<_TypewriterMarkdown> {
 int _stepFor(int length) {
   final step = (length / _typewriterMaxTicks).ceil();
   return step < 1 ? 1 : step;
+}
+
+/// Шапка голосового режима (Phase 76c): крупный Маффин + статус.
+///
+/// [busy] — «Думаю…»/«Отвечаю…»: аватар в talking-режиме. [partial] —
+/// распознанный текст под статусом (виден во время слушания и после).
+class _VoiceHeader extends StatelessWidget {
+  const _VoiceHeader({
+    required this.status,
+    required this.busy,
+    required this.partial,
+  });
+
+  final String status;
+  final bool busy;
+  final String partial;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AiAvatar(size: _voiceAvatarSize, isTalking: busy),
+          const SizedBox(height: 4),
+          Text(
+            status,
+            key: const Key('chat-voice-status'),
+            style: theme.textTheme.titleMedium,
+          ),
+          if (partial.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+              child: Text(
+                partial,
+                key: const Key('chat-voice-partial'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Панель голосового режима (Phase 76c): одна большая push-to-talk кнопка
+/// и «Стоп». Поле ввода и ряд кнопок текстового режима скрыты.
+///
+/// Зажал — слушает, отпустил — стоп и автоотправка. «Стоп» прерывает и
+/// озвучку, и слушание (без автоотправки).
+class _VoicePanel extends StatelessWidget {
+  const _VoicePanel({
+    required this.lang,
+    required this.listening,
+    required this.speaking,
+    required this.onHoldStart,
+    required this.onHoldEnd,
+    required this.onStop,
+  });
+
+  final AppLanguage lang;
+  final bool listening;
+  final bool speaking;
+  final VoidCallback onHoldStart;
+  final VoidCallback onHoldEnd;
+  final VoidCallback onStop;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          S.chatVoiceHoldHint(lang),
+          key: const Key('chat-voice-hint'),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: scheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 8),
+        GestureDetector(
+          key: const Key('chat-voice-ptt-button'),
+          onTapDown: (_) => onHoldStart(),
+          onTapUp: (_) => onHoldEnd(),
+          onTapCancel: onHoldEnd,
+          child: Container(
+            width: _voiceButtonSize,
+            height: _voiceButtonSize,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: listening ? scheme.error : scheme.primary,
+            ),
+            child: Icon(
+              listening ? Icons.mic : Icons.mic_none,
+              size: 40,
+              color: listening ? scheme.onError : scheme.onPrimary,
+            ),
+          ),
+        ),
+        if (listening || speaking) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('chat-voice-stop'),
+            onPressed: onStop,
+            icon: const Icon(Icons.stop, size: 18),
+            label: Text(S.chatVoiceStop(lang)),
+          ),
+        ],
+      ],
+    );
+  }
 }

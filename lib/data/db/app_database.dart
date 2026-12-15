@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -83,6 +83,19 @@ class AppDatabase extends _$AppDatabase {
       );
     },
     onUpgrade: (m, from, to) async {
+      if (from < 27) {
+        // addColumn не идемпотентен: тесты воссоздают старые схемы из
+        // текущей (паттерн v25/v26).
+        final settingsInfo = await customSelect(
+          "PRAGMA table_info('user_settings')",
+        ).get();
+        if (settingsInfo.isNotEmpty &&
+            !settingsInfo.any(
+              (row) => row.read<String>('name') == 'voice_mode',
+            )) {
+          await m.addColumn(userSettingsTable, userSettingsTable.voiceMode);
+        }
+      }
       if (from < 26) {
         // addColumn не идемпотентен: тесты воссоздают старые схемы из
         // текущей (паттерн v25). Таблицы может ещё не быть (from < 15).

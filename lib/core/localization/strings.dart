@@ -1352,6 +1352,39 @@ final class S {
   static String chatTtsStopTooltip(AppLanguage l) =>
       _t('chat.ttsStopTooltip', l);
 
+  /// Tooltip включения голосового режима (Phase 76c).
+  static String chatVoiceModeOnTooltip(AppLanguage l) =>
+      _t('chat.voiceModeOnTooltip', l);
+
+  /// Tooltip выключения голосового режима (Phase 76c).
+  static String chatVoiceModeOffTooltip(AppLanguage l) =>
+      _t('chat.voiceModeOffTooltip', l);
+
+  /// Статус «Ваш ход» (Phase 76c).
+  static String chatStatusYourTurn(AppLanguage l) =>
+      _t('chat.statusYourTurn', l);
+
+  /// Статус «Слушаю…» (Phase 76c).
+  static String chatStatusListening(AppLanguage l) =>
+      _t('chat.statusListening', l);
+
+  /// Статус «Думаю…» (Phase 76c).
+  static String chatStatusThinking(AppLanguage l) =>
+      _t('chat.statusThinking', l);
+
+  /// Статус «Отвечаю…» (Phase 76c).
+  static String chatStatusSpeaking(AppLanguage l) =>
+      _t('chat.statusSpeaking', l);
+
+  /// Подсказка push-to-talk кнопки (Phase 76c).
+  static String chatVoiceHoldHint(AppLanguage l) => _t('chat.voiceHoldHint', l);
+
+  /// Кнопка «Стоп» голосового режима (Phase 76c).
+  static String chatVoiceStop(AppLanguage l) => _t('chat.voiceStop', l);
+
+  /// Пустое распознавание в голосовом режиме (Phase 76c).
+  static String chatVoiceEmpty(AppLanguage l) => _t('chat.voiceEmpty', l);
+
   /// Приветствие помощника.
   static String chatGreeting(AppLanguage l) => _t('chat.greeting', l);
 
@@ -3075,6 +3108,27 @@ final class S {
       'en': 'Listen to reply',
     },
     'chat.ttsStopTooltip': {'ru': 'Остановить озвучку', 'en': 'Stop playback'},
+    'chat.voiceModeOnTooltip': {
+      'ru': 'Включить голосовой режим',
+      'en': 'Enable voice mode',
+    },
+    'chat.voiceModeOffTooltip': {
+      'ru': 'Выключить голосовой режим',
+      'en': 'Disable voice mode',
+    },
+    'chat.statusYourTurn': {'ru': 'Ваш ход', 'en': 'Your turn'},
+    'chat.statusListening': {'ru': 'Слушаю…', 'en': 'Listening…'},
+    'chat.statusThinking': {'ru': 'Думаю…', 'en': 'Thinking…'},
+    'chat.statusSpeaking': {'ru': 'Отвечаю…', 'en': 'Speaking…'},
+    'chat.voiceHoldHint': {
+      'ru': 'Зажми, чтобы говорить',
+      'en': 'Hold to speak',
+    },
+    'chat.voiceStop': {'ru': 'Стоп', 'en': 'Stop'},
+    'chat.voiceEmpty': {
+      'ru': 'Речь не распознана',
+      'en': 'No speech recognized',
+    },
     'chat.greeting': {
       'ru':
           'Привет! Я Маффин 🧁. Твой личный помощник в английском. '

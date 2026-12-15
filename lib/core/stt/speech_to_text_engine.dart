@@ -36,6 +36,8 @@ final class SpeechToTextEngine implements SpeechInputPort {
     required void Function(SpeechInputResult result) onResult,
     required void Function() onDone,
     required void Function(String message) onError,
+    Duration? listenFor,
+    Duration? pauseFor,
   }) async {
     _onDone = onDone;
     _onError = onError;
@@ -45,6 +47,8 @@ final class SpeechToTextEngine implements SpeechInputPort {
       listenOptions: SpeechListenOptions(
         cancelOnError: true,
         listenMode: ListenMode.dictation,
+        listenFor: listenFor,
+        pauseFor: pauseFor,
       ),
     );
   }

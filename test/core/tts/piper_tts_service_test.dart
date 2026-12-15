@@ -102,13 +102,16 @@ void main() {
   });
 
   test('should_pass_model_assets_when_voice_given', () async {
-    await service.speak('hello', voice: 'en_GB-alba-medium');
+    await service.speak('hello', voice: 'en_GB-southern_english_female-low');
 
     expect(engine.lastText, 'hello');
-    expect(engine.lastModelAsset, 'assets/tts/piper/en_GB-alba-medium.onnx');
+    expect(
+      engine.lastModelAsset,
+      'assets/tts/piper/en_GB-southern_english_female-low.onnx',
+    );
     expect(
       engine.lastConfigAsset,
-      'assets/tts/piper/en_GB-alba-medium.onnx.json',
+      'assets/tts/piper/en_GB-southern_english_female-low.onnx.json',
     );
   });
 
@@ -116,8 +119,11 @@ void main() {
     await service.speak('one', voice: 'en_US-lessac-medium');
     expect(engine.lastModelAsset, 'assets/tts/piper/en_US-lessac-medium.onnx');
 
-    await service.speak('two', voice: 'en_GB-alba-medium');
-    expect(engine.lastModelAsset, 'assets/tts/piper/en_GB-alba-medium.onnx');
+    await service.speak('two', voice: 'en_GB-southern_english_female-low');
+    expect(
+      engine.lastModelAsset,
+      'assets/tts/piper/en_GB-southern_english_female-low.onnx',
+    );
 
     await service.speak('three', voice: 'en_US-lessac-medium');
     expect(engine.lastModelAsset, 'assets/tts/piper/en_US-lessac-medium.onnx');
@@ -235,7 +241,10 @@ void main() {
   });
 
   test('should_log_stages_without_text_content_when_speak', () async {
-    await service.speak('secret lesson text', voice: 'en_GB-alba-medium');
+    await service.speak(
+      'secret lesson text',
+      voice: 'en_GB-southern_english_female-low',
+    );
 
     expect(
       logger.messages.where((m) => m.startsWith('Piper speak start')),

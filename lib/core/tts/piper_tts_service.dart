@@ -5,12 +5,13 @@ import 'package:english_edu/core/tts/piper_engine_port.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/value_objects/tts_voice.dart';
 
-/// Голоса Piper в ассетах (Phase 70; 71 — 5 разных моделей, ADR-068).
+/// Голоса Piper в ассетах (Phase 70–73, ADR-069): только конфиги с
+/// односимвольными ключами phoneme_id_map (контракт Rust-ядра char).
 const List<String> piperVoiceIds = [
   'en_US-lessac-medium',
-  'en_GB-alba-medium',
-  'en_US-ryan-medium',
-  'en_US-amy-medium',
+  'en_US-norman-medium',
+  'en_US-ljspeech-medium',
+  'en_GB-southern_english_female-low',
   'en_US-kristin-medium',
 ];
 

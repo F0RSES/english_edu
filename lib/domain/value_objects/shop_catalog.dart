@@ -310,6 +310,9 @@ final class ShopCatalog {
     // Голоса озвучки Piper (Phase 70, ADR-067): data — 'voice:<piper_id>'.
     // Standard бесплатный (price 0); id сохранены от 65d (инвентарь).
     // Phase 71 (ADR-068): у каждого id своя модель — 5 разных голосов.
+    // Phase 72 (ADR-069): только конфиги с односимвольными phoneme_id_map
+    // (контракт Rust-ядра); Phase 73: British — southern_english_female-low
+    // (cori-high 114 МБ > лимита GitHub 100 МБ; en_GB medium несовместимы).
     ShopItem(
       id: 'voice_standard',
       name: 'Default Voice',
@@ -322,21 +325,21 @@ final class ShopCatalog {
       name: 'Adam Voice',
       type: ShopItemType.ttsVoice,
       price: 150,
-      data: 'voice:en_US-ryan-medium',
+      data: 'voice:en_US-norman-medium',
     ),
     ShopItem(
       id: 'voice_fast',
       name: 'Bella Voice',
       type: ShopItemType.ttsVoice,
       price: 120,
-      data: 'voice:en_US-amy-medium',
+      data: 'voice:en_US-ljspeech-medium',
     ),
     ShopItem(
       id: 'voice_british',
       name: 'Emma British Voice',
       type: ShopItemType.ttsVoice,
       price: 200,
-      data: 'voice:en_GB-alba-medium',
+      data: 'voice:en_GB-southern_english_female-low',
     ),
     ShopItem(
       id: 'voice_slow',

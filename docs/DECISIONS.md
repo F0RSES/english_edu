@@ -1237,6 +1237,25 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** APK **362 381 017 Б (362.4 МБ, arm64-only)** против 187.3 МБ в Phase 70 — рост ×1.94 принят владельцем; 5 моделей ≈ 316.4 МБ ассетов; на устройстве до ~316 МБ в application support после использования всех голосов (копия по первому требованию, разово); нативная библиотека та же (37.7 МБ). Для Google Play базовый лимит загрузки ~200 МБ — потребуется Play Asset Delivery (модели как asset packs) или сокращение набора/качества (отдельное решение владельца).
 - **Open questions:** фактическое звучание/разборчивость 5 голосов на устройстве — QA владельца; дистрибуция через Play при 362 МБ (PAD или сокращение бюджета, решение владельца).
 
+### ADR-069: Piper configs must have single-char phoneme_id_map keys
+- **Status:** Proposed
+- **Date:** 2026-12-15
+- **Context:** Phase 71 на устройстве: «Ошибка загрузки модели: … invalid value: string "ai", expected a character at line 1 column 1840». Диагноз по исходникам: Rust-ядро dart_piper_tts 0.2.6 (config.rs) `phoneme_id_map: HashMap<char, Vec<i64>>` — ключ строго один Unicode-символ. Конфиги ryan/amy/alba (166 ключей, новое поколение обучения piper) содержат атомарные дифтонги aɪ/aʊ/ɔɪ/eɪ/oʊ → serde падает; «ai» в тексте ошибки = aɪ (ɪ потерялся при цитировании), колонка 1840 = двоеточие после ключа aɪ в производном minified-конфиге (байтовая симуляция jsonEncode + length_scale double). Сломан и British (alba); lessac (154 ключа) и kristin (157) работают. Фонемизатор пакета выдаёт разложенные последовательности (lessac звучит корректно) — модели с атомарными дифтонгами несовместимы и по произношению; правка конфигов (удаление ключей) не лечит. Новых версий пакета нет (0.2.6/0.5.2, 2026-06-23; upstream-репозиторий не обновлялся с релиза).
+- **Decision:**
+  - **Инвариант ассетов:** каждый bundled-конфиг имеет только односимвольные ключи phoneme_id_map (контракт Rust char) и dataset == имя голоса из id. Закреплён host-тестами (runes.length==1; dataset match) — регрессия ловится до сборки.
+  - Замены (скан конфигов HuggingFace, вариант A1 владельца): Adam→`en_US-norman-medium` (63 531 379 Б), Bella→`en_US-ljspeech-medium` (63 531 379 Б), Emma British→`en_GB-southern_english_female-low` (63 104 526 Б, 130 ключей, 16 кГц, женский британский). **Phase 73:** исходный выбор `en_GB-cori-high` (114 219 352 Б) превысил лимит GitHub 100 МБ на файл при пуше; `cori-medium` и все en_GB medium несовместимы (166 ключей, дифтонги; скан всех 9 датасетов), совместимые en_GB low — только alan и southern_english_female. ryan/amy/alba удалены. Standard (lessac) и Sarah (kristin) без изменений. id/цены/имена товаров не менялись (инвентарь цел).
+  - `TtsVoice.parse` допускает подчёркивания в имени голоса (`[a-z]+(?:_[a-z]+)*`): southern_english_female (Phase 73).
+  - Новые модели: 157-ключевой набор (как у работающего kristin), 22050 Гц; cori — high quality.
+- **Alternatives considered:**
+  - (A2) bryce-medium в British-слот + переименование товара — отклонено владельцем: теряется британский акцент.
+  - (B) Правка конфигов (удаление/разбиение дифтонгов) — отклонено: модели обучены на атомарных дифтонгах, фонемизатор выдаёт разложенные последовательности — произношение ломается.
+  - (C) Новый пакет/версия с поддержкой многобуквенных ключей — недоступно: 0.2.6/0.5.2 последние, upstream без фиксов; git-зависимость не проверена.
+  - (D) Временные алиасы на lessac/kristin (Phase 70) — отклонено: владелец хочет 5 разных голосов.
+  - (E) Git LFS для cori-high (22.05 кГц) — отклонено: меняет workflow репозитория, требует настройки/квоты LFS владельцем.
+  - (F) alan-low — отклонено владельцем: вероятный мужской голос под именем «Emma British»; southern_english_female-low сохраняет женский британский.
+- **Consequences:** APK **362 562 383 Б (362.6 МБ, arm64-only)**; все файлы <100 МБ — пуш в GitHub разблокирован (незапушенный коммит Phase 72 amend'нут, большой blob не попадает в историю). Британский голос — 16 кГц (low): компромисс качества ради лимита GitHub и совместимости; остальные 4 — 22.05 кГц. Все 5 голосов — разные дикторы: lessac (F US), norman (M US), ljspeech (F US), southern_english_female (F GB), kristin (F US). Версия приложения 1.75.0+75. Произношение новых голосов — QA на устройстве.
+- **Open questions:** звучание/разборчивость norman/ljspeech/southern_english_female (16 кГц) на устройстве владельца; дистрибуция Play при ~363 МБ (PAD или сокращение бюджета).
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1308,3 +1327,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-066 | Worker-isolate ServicesBinding for Kokoro init (rootBundle fix) | Proposed |
 | ADR-067 | Piper TTS replaces Kokoro (fast offline synthesis) | Proposed |
 | ADR-068 | Distinct Piper voice per shop item (five models) | Proposed |
+| ADR-069 | Piper configs must have single-char phoneme_id_map keys | Proposed |

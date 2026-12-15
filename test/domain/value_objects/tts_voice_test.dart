@@ -9,7 +9,18 @@ void main() {
       TtsVoice.parse('voice:en_US-lessac-medium').id,
       'en_US-lessac-medium',
     );
-    expect(TtsVoice.parse(' voice:en_GB-alba-medium ').id, 'en_GB-alba-medium');
+    expect(
+      TtsVoice.parse(' voice:en_GB-southern_english_female-low ').id,
+      'en_GB-southern_english_female-low',
+    );
+  });
+
+  test('should_parse_voice_id_when_name_has_underscores', () {
+    // Подчёркивания в имени голоса: southern_english_female (Phase 73).
+    expect(
+      TtsVoice.parse('voice:en_GB-southern_english_female-low').id,
+      'en_GB-southern_english_female-low',
+    );
   });
 
   test('should_throw_format_when_prefix_missing', () {
@@ -39,7 +50,7 @@ void main() {
     );
     expect(
       const TtsVoice('en_US-lessac-medium'),
-      isNot(const TtsVoice('en_GB-alba-medium')),
+      isNot(const TtsVoice('en_GB-southern_english_female-low')),
     );
   });
 
@@ -58,18 +69,18 @@ void main() {
     );
     expect(
       TtsVoice.parse(ShopCatalog.byId('voice_british')!.data).id,
-      'en_GB-alba-medium',
+      'en_GB-southern_english_female-low',
     );
     // Phase 71 (ADR-068): у каждого товара своя модель — 5 уникальных voice.
     final ids = voices.map((item) => TtsVoice.parse(item.data).id).toSet();
     expect(ids, hasLength(5));
     expect(
       TtsVoice.parse(ShopCatalog.byId('voice_deep')!.data).id,
-      'en_US-ryan-medium',
+      'en_US-norman-medium',
     );
     expect(
       TtsVoice.parse(ShopCatalog.byId('voice_fast')!.data).id,
-      'en_US-amy-medium',
+      'en_US-ljspeech-medium',
     );
     expect(
       TtsVoice.parse(ShopCatalog.byId('voice_slow')!.data).id,

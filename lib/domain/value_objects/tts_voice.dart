@@ -4,8 +4,8 @@ import 'package:meta/meta.dart';
 ///
 /// Data предмета магазина — строка `voice:<id>` (например
 /// `voice:en_US-lessac-medium`). Идентификатор — имя модели Piper:
-/// `<язык>_<РЕГИОН>-<имя>-<качество>` (`en_US-lessac-medium`,
-/// `en_GB-alba-medium`).
+/// `<язык>_<РЕГИОН>-<имя>-<качество>`; имя может содержать подчёркивания
+/// (`en_US-lessac-medium`, `en_GB-southern_english_female-low`).
 @immutable
 final class TtsVoice {
   /// Создаёт выбор голоса; [id] непустой.
@@ -22,7 +22,8 @@ final class TtsVoice {
       throw FormatException('voice data must start with voice:', pair);
     }
     final id = pair.substring(prefix.length).trim();
-    if (!RegExp(r'^[a-z]{2}_[A-Z]{2}-[a-z]+-(low|medium|high)$').hasMatch(id)) {
+    if (!RegExp(r'^[a-z]{2}_[A-Z]{2}-[a-z]+(?:_[a-z]+)*-(low|medium|high)$')
+        .hasMatch(id)) {
       throw FormatException('invalid piper voice id', pair);
     }
     return TtsVoice(id);

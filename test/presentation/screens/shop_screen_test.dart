@@ -305,7 +305,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tts.lastText, 'Hello! This is how I sound.');
-    expect(tts.lastVoice, 'en_US-ryan-medium');
+    expect(tts.lastVoice, 'en_US-norman-medium');
   });
 
   testWidgets('should_buy_free_standard_voice_when_zero_coins', (tester) async {

@@ -32,7 +32,9 @@ void main() {
         await rootBundle.loadString(piperConfigAsset(id)),
       ) as Map<String, dynamic>;
       final audio = config['audio'] as Map<String, dynamic>;
-      expect(audio['sample_rate'], 22050, reason: id);
+      // low-модели — 16 кГц, medium/high — 22.05 кГц (Phase 73).
+      final expectedRate = id.endsWith('-low') ? 16000 : 22050;
+      expect(audio['sample_rate'], expectedRate, reason: id);
       expect(config['inference'], isA<Map<String, dynamic>>(), reason: id);
     }
   });
@@ -43,5 +45,30 @@ void main() {
         .map((item) => TtsVoice.parse(item.data).id)
         .toSet();
     expect(piperVoiceIds, containsAll(catalogIds));
+  });
+
+  test('should_have_single_char_phoneme_keys_when_configs_read', () async {
+    // Контракт Rust-ядра dart_piper_tts: phoneme_id_map — HashMap<char, ...>
+    // (config.rs). Многобуквенные ключи (дифтонги aɪ/aʊ/ɔɪ/eɪ/oʊ) роняют
+    // init на устройстве: serde «expected a character» (Phase 72).
+    for (final id in piperVoiceIds) {
+      final config = jsonDecode(
+        await rootBundle.loadString(piperConfigAsset(id)),
+      ) as Map<String, dynamic>;
+      final phonemeIdMap = config['phoneme_id_map'] as Map<String, dynamic>;
+      for (final key in phonemeIdMap.keys) {
+        expect(key.runes.length, 1, reason: '$id: key "$key"');
+      }
+    }
+  });
+
+  test('should_match_dataset_when_config_read', () async {
+    // Защита от конфига чужой модели: dataset == имя голоса из id.
+    for (final id in piperVoiceIds) {
+      final config = jsonDecode(
+        await rootBundle.loadString(piperConfigAsset(id)),
+      ) as Map<String, dynamic>;
+      expect(config['dataset'], id.split('-')[1], reason: id);
+    }
   });
 }

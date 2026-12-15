@@ -125,7 +125,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tts.lastText, 'hello');
-    expect(tts.lastVoice, 'en_GB-alba-medium');
+    expect(tts.lastVoice, 'en_GB-southern_english_female-low');
   });
 
   testWidgets('shows a snackbar when speech fails', (tester) async {

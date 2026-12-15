@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:english_edu/core/di/providers.dart';
+import 'package:english_edu/core/stt/speech_input_port.dart';
 import 'package:english_edu/data/ai/ai_client.dart';
 import 'package:english_edu/domain/entities/chat_message.dart';
 import 'package:english_edu/domain/entities/chat_session.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../../core/stt/fake_speech_input.dart';
 import '../../domain/usecases/fakes/fake_chat_repository.dart';
 import '../../domain/usecases/fakes/fake_chat_session_repository.dart';
 import '../../domain/usecases/fakes/fake_inventory_repository.dart';
@@ -66,8 +68,10 @@ Widget host({
   FakeChatSessionRepository? sessions,
   UserSettings? settings,
   String? initialContext,
+  SpeechInputPort? stt,
 }) => ProviderScope(
   overrides: [
+    if (stt != null) speechInputProvider.overrideWithValue(stt),
     chatRepositoryProvider.overrideWithValue(chat),
     chatSessionRepositoryProvider.overrideWithValue(
       sessions ?? FakeChatSessionRepository(),
@@ -914,5 +918,169 @@ void main() {
       ],
       'word': 'A1',
     });
+  });
+
+  testWidgets('should_show_mic_button_when_chat_opened (75a)', (tester) async {
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('chat-mic-button')), findsOneWidget);
+    expect(find.byIcon(Icons.mic), findsOneWidget);
+  });
+
+  testWidgets('should_fill_input_with_speech_when_mic_tapped (75a)', (
+    tester,
+  ) async {
+    final stt = FakeSpeechInput();
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        stt: stt,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-mic-button')));
+    await tester.pumpAndSettle();
+
+    expect(stt.prepareCalls, 1);
+    expect(stt.startCalls, 1);
+    expect(find.byIcon(Icons.stop), findsOneWidget);
+
+    stt.emitPartial('привет');
+    await tester.pump();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'привет');
+
+    stt.emitFinal('привет маффин');
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.mic), findsOneWidget);
+    expect(field.controller!.text, 'привет маффин');
+  });
+
+  testWidgets('should_show_permission_snackbar_when_mic_denied (75a)', (
+    tester,
+  ) async {
+    final stt = FakeSpeechInput()
+      ..prepareResult = false
+      ..permission = false;
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        stt: stt,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-mic-button')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Разрешите доступ к микрофону в настройках'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.mic_off), findsOneWidget);
+    expect(stt.startCalls, 0);
+  });
+
+  testWidgets('should_show_unavailable_snackbar_when_no_recognizer (75a)', (
+    tester,
+  ) async {
+    final stt = FakeSpeechInput()..prepareResult = false;
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        stt: stt,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-mic-button')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Распознавание речи недоступно на этом устройстве'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.mic_off), findsOneWidget);
+    expect(stt.startCalls, 0);
+  });
+
+  testWidgets('should_show_error_snackbar_when_recognition_fails (75a)', (
+    tester,
+  ) async {
+    final stt = FakeSpeechInput();
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        stt: stt,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-mic-button')));
+    await tester.pumpAndSettle();
+    stt.emitError('network timeout');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Ошибка распознавания'), findsOneWidget);
+    expect(find.byIcon(Icons.mic_off), findsOneWidget);
+  });
+
+  testWidgets('should_stop_listening_when_mic_tapped_again (75a)', (
+    tester,
+  ) async {
+    final stt = FakeSpeechInput();
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        stt: stt,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-mic-button')));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.stop), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('chat-mic-button')));
+    await tester.pumpAndSettle();
+
+    expect(stt.stopCalls, 1);
+    expect(find.byIcon(Icons.mic), findsOneWidget);
+  });
+
+  testWidgets('should_keep_typed_text_when_dictation_appends (75a)', (
+    tester,
+  ) async {
+    final stt = FakeSpeechInput();
+    await tester.pumpWidget(
+      host(
+        chat: FakeChatRepository(),
+        httpClient: MockClient((_) async => okResponse()),
+        initialContext: 'hello',
+        stt: stt,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('chat-mic-button')));
+    await tester.pumpAndSettle();
+    stt.emitFinal('world');
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'hello world');
   });
 }

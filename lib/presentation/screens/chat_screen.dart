@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/localization/strings.dart';
+import 'package:english_edu/core/stt/speech_input_port.dart';
 import 'package:english_edu/domain/entities/chat_message.dart';
 import 'package:english_edu/domain/value_objects/app_language.dart';
 import 'package:english_edu/domain/value_objects/chat_role.dart';
@@ -54,6 +55,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   List<ChatMessage> _messages = [];
   bool _isSending = false;
 
+  /// Голосовой ввод (Phase 75a): идёт распознавание / ошибка для tooltip.
+  bool _isListening = false;
+  String? _micError;
+
+  /// Текст поля до диктовки: распознавание дописывает, а не затирает.
+  String _dictationBase = '';
+
+  /// Кэш порта для dispose: ref в dispose небезопасен (Riverpod 3).
+  SpeechInputPort? _stt;
+
+  /// dispose уже начался: колбэки распознавания не должны звать setState
+  /// (mounted во время dispose ещё true, но элемент уже defunct).
+  bool _disposed = false;
+
   /// Сообщение, которое печатается в UI посимвольно (64b): только свежий
   /// ответ, история показывается сразу. В БД ответ уже сохранён целиком.
   int? _animatingMessageId;
@@ -73,7 +88,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _stt = ref.read(speechInputProvider);
+  }
+
+  @override
   void dispose() {
+    _disposed = true;
+    // Вне сессии stop — no-op; listening-сессия не переживает экран.
+    unawaited(_stt?.stop());
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -140,10 +164,77 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     unawaited(_loadHistory());
   }
 
+  /// Микрофон (Phase 75a): idle → listening → idle; ошибки — SnackBar.
+  Future<void> _toggleMic() async {
+    final stt = ref.read(speechInputProvider);
+    final lang = ref.read(languageProvider).value ?? AppLanguage.ru;
+    if (_isListening) {
+      await stt.stop();
+      return;
+    }
+    final ready = await stt.prepare();
+    if (!mounted) {
+      return;
+    }
+    if (!ready) {
+      final permitted = await stt.hasPermission();
+      if (!mounted) {
+        return;
+      }
+      final message = permitted
+          ? S.sttUnavailable(lang)
+          : S.sttPermission(lang);
+      setState(() => _micError = message);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+      return;
+    }
+    _dictationBase = _controller.text.trim();
+    setState(() {
+      _isListening = true;
+      _micError = null;
+    });
+    await stt.start(
+      onResult: (result) {
+        if (_disposed || !mounted) {
+          return;
+        }
+        final text = _dictationBase.isEmpty
+            ? result.text
+            : '$_dictationBase ${result.text}';
+        _controller.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+      },
+      onDone: () {
+        if (!_disposed && mounted) {
+          setState(() => _isListening = false);
+        }
+      },
+      onError: (message) {
+        if (_disposed || !mounted) {
+          return;
+        }
+        setState(() {
+          _isListening = false;
+          _micError = message;
+        });
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.sttFailed(lang, message))));
+      },
+    );
+  }
+
   Future<void> _send() async {
     final text = _controller.text.trim();
     if (_isSending || text.isEmpty) {
       return;
+    }
+    if (_isListening) {
+      // Отправка во время диктовки: останавливаем распознавание.
+      unawaited(_stt?.stop());
+      setState(() => _isListening = false);
     }
     setState(() => _isSending = true);
     var succeeded = false;
@@ -321,6 +412,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         border: const OutlineInputBorder(),
                       ),
                     ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    key: const Key('chat-mic-button'),
+                    tooltip: _isListening
+                        ? S.sttStopTooltip(lang)
+                        : (_micError ?? S.sttMicTooltip(lang)),
+                    icon: Icon(
+                      _isListening
+                          ? Icons.stop
+                          : (_micError != null ? Icons.mic_off : Icons.mic),
+                    ),
+                    color: _isListening ? scheme.error : scheme.primary,
+                    onPressed: _isSending ? null : _toggleMic,
                   ),
                   const SizedBox(width: 8),
                   IconButton(

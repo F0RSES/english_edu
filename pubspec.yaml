@@ -31,6 +31,8 @@ dependencies:
   path_provider: ^2.1.6
   sentry_flutter: ^10.3.0
   smooth_page_indicator: ^1.1.0
+  # Голосовой ввод в чате (Phase 75a, ADR-071): системный STT Android/iOS.
+  speech_to_text: ^7.5.0
   supabase_flutter: ^2.5.0
   timezone: ^0.11.2
 

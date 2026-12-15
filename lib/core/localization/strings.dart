@@ -1300,6 +1300,22 @@ final class S {
   /// Подсказка поля ввода.
   static String chatHint(AppLanguage l) => _t('chat.hint', l);
 
+  /// Tooltip микрофона в чате (Phase 75a).
+  static String sttMicTooltip(AppLanguage l) => _t('stt.micTooltip', l);
+
+  /// Tooltip остановки диктовки (Phase 75a).
+  static String sttStopTooltip(AppLanguage l) => _t('stt.stopTooltip', l);
+
+  /// Отказ в разрешении микрофона (Phase 75a).
+  static String sttPermission(AppLanguage l) => _t('stt.permission', l);
+
+  /// Распознаватель недоступен на устройстве (Phase 75a).
+  static String sttUnavailable(AppLanguage l) => _t('stt.unavailable', l);
+
+  /// Ошибка распознавания с причиной (Phase 75a).
+  static String sttFailed(AppLanguage l, String message) =>
+      _t('stt.failed', l).replaceFirst('{message}', message);
+
   /// Приветствие помощника.
   static String chatGreeting(AppLanguage l) => _t('chat.greeting', l);
 
@@ -2974,6 +2990,23 @@ final class S {
     'chat.hint': {
       'ru': 'Спроси про английский...',
       'en': 'Ask about English...',
+    },
+    'stt.micTooltip': {
+      'ru': 'Надиктовать сообщение',
+      'en': 'Dictate a message',
+    },
+    'stt.stopTooltip': {'ru': 'Остановить запись', 'en': 'Stop listening'},
+    'stt.permission': {
+      'ru': 'Разрешите доступ к микрофону в настройках',
+      'en': 'Allow microphone access in settings',
+    },
+    'stt.unavailable': {
+      'ru': 'Распознавание речи недоступно на этом устройстве',
+      'en': 'Speech recognition is not available on this device',
+    },
+    'stt.failed': {
+      'ru': 'Ошибка распознавания: {message}',
+      'en': 'Recognition error: {message}',
     },
     'chat.greeting': {
       'ru':

@@ -1272,6 +1272,22 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** повторный «Прослушать» в пределах 60 с быстрый (модель в памяти); память активной сессии держится до idle/фона (компромисс скорость/память, выбор владельца). APK **479 325 091 Б (479.3 МБ, arm64)**: 7 моделей ~443 МБ ассетов; все файлы <100 МБ — GitHub Release ок; Play ~200 МБ — PAD/AAB позже. purchasesAll требует 47 покупок. danny — 16 кГц.
 - **Open questions:** QA на устройстве: скорость повторного «Прослушать», звучание bryce/danny, аватарки в обеих темах.
 
+### ADR-071: Voice input in chat via system speech recognizer (speech_to_text)
+- **Status:** Proposed
+- **Date:** 2026-12-15
+- **Context:** Владелец: диктовка сообщений Маффину вместо набора. Выбор пакета по pub.dev API + исходникам: speech_to_text 7.5.0 (2026-09-14, SDK ^3.12/Flutter >=3.44 — совместим с 3.47.9; Android/iOS/macOS/web/Windows). Системный распознаватель: на Android может использовать Google Speech Services (сеть), на iOS — SFSpeechRecognizer. Чат — онлайн-фича (AI-прокси ADR-019), учебный цикл остаётся офлайн.
+- **Decision:**
+  - Зависимость `speech_to_text ^7.5.0`. Порт `SpeechInputPort` (core/stt) + адаптер `SpeechToTextEngine` + `speechInputProvider` (обычный Provider, keepAlive) — паттерн TTS: presentation не знает о плагине, тесты подменяют фейк.
+  - prepare() = initialize плагина (сам запрашивает разрешение микрофона); false → различение через hasPermission: отказ → SnackBar «в настройках», недоступно → SnackBar «недоступно». listen: dictation, partialResults (дефолт true), cancelOnError; язык — локаль устройства (диктовка вопросов на русском).
+  - UI: mic-кнопка рядом с send (idle/listening/error-иконки + tooltip); partial-текст в контроллер (набранная база сохраняется и дописывается), финальный текст редактируем; повторный тап → stop; отправка во время диктовки → stop; dispose → stop + флаг _disposed (колбэки не зовут setState на defunct-элементе: mounted во время dispose ещё true).
+  - Android: RECORD_AUDIO + `<queries>` для android.speech.RecognitionService (манифест плагина пуст; при targetSdk ≥ 30 без queries распознаватель не виден). iOS: NSMicrophoneUsageDescription + NSSpeechRecognitionUsageDescription.
+- **Alternatives considered:**
+  - (A) onDevice: true — отклонено в этой фазе: зависит от устройства/языка, системный дефолт надёжнее; владелец выбрал системный.
+  - (B) Whisper/локальные модели — отклонено: вес/скорость/интеграция, системный recognizer уже на устройстве.
+  - (C) BLUETOOTH_CONNECT для гарнитур — опционально по README, не добавлено (долг).
+- **Consequences:** диктовка работает там, где есть системный распознаватель; на устройствах без Google-сервисов — понятный SnackBar. Сеть возможна (системный сервис) — только в чате, учебный цикл офлайн. Первый запрос разрешения — через initialize; постоянный отказ не переспрашивается (ограничение ОС) → «в настройках». APK 479 325 635 Б (+~0.5 КБ к Phase 74). iOS-сборка не проверялась (macOS, долг Phase 6c).
+- **Open questions:** QA на устройстве: запрос разрешения, качество распознавания ru/en, partial-текст; гарнитуры (BLUETOOTH_CONNECT) — при необходимости.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1345,3 +1361,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-068 | Distinct Piper voice per shop item (five models) | Proposed |
 | ADR-069 | Piper configs must have single-char phoneme_id_map keys | Proposed |
 | ADR-070 | Sheet close stops playback without engine dispose; voice avatars and male voices | Proposed |
+| ADR-071 | Voice input in chat via system speech recognizer (speech_to_text) | Proposed |

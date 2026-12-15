@@ -4,6 +4,8 @@ import 'package:english_edu/core/avatar/avatar_storage.dart';
 import 'package:english_edu/core/crash_reporter.dart';
 import 'package:english_edu/core/logger.dart';
 import 'package:english_edu/core/notifications/notification_service.dart';
+import 'package:english_edu/core/stt/speech_input_port.dart';
+import 'package:english_edu/core/stt/speech_to_text_engine.dart';
 import 'package:english_edu/core/tts/local_piper_engine.dart';
 import 'package:english_edu/core/tts/piper_tts_service.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
@@ -161,6 +163,14 @@ final ttsProvider = Provider<TtsService>(
     engine: LocalPiperEngine(),
     logger: ref.watch(loggerProvider),
   ),
+);
+
+/// Голосовой ввод в чате (Phase 75a, ADR-071).
+///
+/// В тестах переопределяется фейком: реальный распознаватель требует
+/// микрофона и системного сервиса. keepAlive: сессия переживает шторки.
+final speechInputProvider = Provider<SpeechInputPort>(
+  (ref) => SpeechToTextEngine(),
 );
 
 /// Экипированный голос Piper (Phase 66; 70 — Piper, ADR-067).

@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-74 закрыта (TTS: закрытие шторки больше не убивает движок — stop вместо disposeNow, idle 60 с, keepAlive; уникальные аватарки голосов VoiceAvatar в карточке и шторке; +2 мужских голоса bryce-medium «Брайс» 180 и danny-low «Дэнни» 220 — каталог 47, 7 моделей; APK 479.3 МБ arm64, GitHub-safe, Play — PAD позже; QA на устройстве за владельцем). Схема v25, 22 таблицы; 1465 тестов, 70 ADR (ADR-046…070 Proposed). Следующая: по плану владельца.
+75a закрыта (голосовой ввод в чате: speech_to_text ^7.5.0, порт+адаптер+keepAlive-провайдер, mic-кнопка idle/listening/error с partial-текстом в поле, SnackBar отказа/недоступности/ошибки; RECORD_AUDIO + queries RecognitionService, iOS plist-ключи; системный распознаватель может использовать сеть — чат онлайн-фича, учебный цикл офлайн; APK 479.3 МБ arm64; QA на устройстве за владельцем). Схема v25, 22 таблицы; 1472 теста, 71 ADR (ADR-046…071 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -102,6 +102,7 @@
 - Phase 72 — TTS: краш «expected a character» (BL-163, ADR-069 Proposed): Rust-ядро dart_piper_tts требует односимвольные phoneme_id_map (HashMap<char>); ryan/amy/alba (дифтонги aɪ/aʊ/ɔɪ/eɪ/oʊ, сломан и British) заменены на norman/ljspeech-medium/cori-high (акцент сохранён); +2 регресс-теста (single-char keys, dataset match); APK 409.9 МБ arm64. 1459 тестов.
 - Phase 73 — лимит GitHub + бамп версии (BL-164, ADR-069 обновлён): cori-high (108.93 МБ > 100 МБ) → southern_english_female-low (63.1 МБ, 16 кГц, женский британский; совместимых en_GB medium нет), regex TtsVoice — подчёркивания в имени, pubspec 1.59.0+59 → 1.75.0+75; amend незапушенного Phase 72 (большой blob не попадает в историю). 1460 тестов.
 - Phase 74 — TTS: lifecycle шторки + аватарки + мужские голоса (BL-165, ADR-070 Proposed): dispose шторки → stop (движок живёт до idle 60 с/фона, keepAlive), VoiceAvatar (уникальные иконка+цвет по id, domain чист), +voice_bryce 180 (bryce-medium) и voice_danny 220 (danny-low) — каталог 47, 7 моделей; APK 479.3 МБ arm64. 1465 тестов.
+- Phase 75a — голосовой ввод в чате (BL-166, ADR-071 Proposed): speech_to_text ^7.5.0, SpeechInputPort + SpeechToTextEngine + speechInputProvider, mic-кнопка с partial-текстом (база сохраняется), SnackBar ошибок, RECORD_AUDIO + queries, iOS plist-ключи; тесты +7. 1472 теста.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

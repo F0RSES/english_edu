@@ -6,6 +6,14 @@
     <!-- AI-прокси (ADR-019) и облачная синхронизация (ADR-022): в debug-сборке
          флаттер-плагин добавляет INTERNET сам, в release — нет. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Голосовой ввод в чате (Phase 75a, ADR-071): микрофон и видимость
+         системного распознавателя (Android 11+, targetSdk >= 30). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
     <application
         android:label="english_edu"
         android:name="${applicationName}"

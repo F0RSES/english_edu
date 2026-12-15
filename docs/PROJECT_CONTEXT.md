@@ -3,7 +3,7 @@
 Шаблон состояния проекта. Обновляется в конце каждой задачи. Плейсхолдеры `<...>` заполняются по факту.
 
 ## Phase
-70 закрыта (TTS: Kokoro → Piper — flutter_piper_tts, 2 модели medium (lessac + alba), 5 id магазина сохранены (deep/fast/slow — алиасы lessac), скорость через inference.length_scale; guard/idle-dispose Phase 68 сохранены; Kokoro/ORT/just_audio удалены; APK 187.3 МБ arm64-only (ort без prebuilt armv7/x64; сборка с ANDROID_NDK_HOME); QA на устройстве за владельцем). Схема v25, 22 таблицы; 1456 тестов, 67 ADR (ADR-046…067 Proposed). Следующая: по плану владельца.
+71 закрыта (TTS: 5 реально разных голосов магазина — +3 модели medium ryan/amy/kristin, 5 id → 5 уникальных voice:, id/цены не менялись; low не экономит размер — проверено по CDN; APK 362.4 МБ arm64-only, рост принят владельцем; Play >200 МБ — PAD/сокращение, решение владельца; QA звучания за владельцем). Схема v25, 22 таблицы; 1457 тестов, 68 ADR (ADR-046…068 Proposed). Следующая: по плану владельца.
 
 ## Done
 - Phase 0 — Bootstrap: 11 файлов управления проектом (`.clinerules/` + `docs/`).
@@ -98,6 +98,7 @@
 - Phase 68 — TTS-краш «Прослушать» (BL-158, ADR-065 Proposed): engine-изолят (порт + BackgroundIsolateBinaryMessenger + PCM TransferableTypedData), idle-dispose 60 с + dispose при закрытии шторки/фоне (AppLifecycleListener), in-flight guard, busy UI + «Отмена», largeHeap. 1461 тест.
 - Phase 69 — TTS: краш init Kokoro в изоляте (BL-159, ADR-066 Proposed): initKokoroWorkerServices (_WorkerBinding: SchedulerBinding+ServicesBinding, мессенджер-делегат, no-op timings/lifecycle, catch UnsupportedError регистрации хендлеров); host-регрессия упавшего выражения ServicesBinding.instance + негативный контроль. 1463 теста.
 - Phase 70 — TTS: Kokoro → Piper (BL-160, ADR-067 Proposed): flutter_piper_tts ^0.5.2 (Rust/native assets, изолят внутри пакета), 2 модели medium (lessac + alba), 5 id магазина сохранены (алиасы), PiperTtsService (guard/idle-dispose 60 с/disposeNow), скорость через inference.length_scale; Kokoro/ORT/just_audio + ассеты удалены; хост-сборке нужен libasound2-dev. 1456 тестов.
+- Phase 71 — TTS: 5 разных голосов магазина (BL-162, ADR-068 Proposed): +3 модели medium (ryan/amy/kristin), 5 id → 5 уникальных voice: (алиасы закрыты, BL-161 в части голосов); low не экономит размер (проверено); тесты +1 и uniqueness каталога; APK 362.4 МБ arm64 (Play >200 МБ — PAD/сокращение, решение владельца). 1457 тестов.
 
 ## In progress
 - Подготовка к Google Play (Phase 37b: QA и релиз).

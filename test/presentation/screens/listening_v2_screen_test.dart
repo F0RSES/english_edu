@@ -95,7 +95,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tts.lastText, _sentence);
-    expect(tts.lastVoice, 'en_US-lessac-medium');
+    expect(tts.lastVoice, 'en_US-kristin-medium');
     expect(tts.lastSpeed, 0.5);
   });
 

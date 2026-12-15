@@ -60,13 +60,20 @@ void main() {
       TtsVoice.parse(ShopCatalog.byId('voice_british')!.data).id,
       'en_GB-alba-medium',
     );
-    // Deep/Fast/Slow — алиасы lessac (две физические модели, ADR-067).
-    for (final id in ['voice_deep', 'voice_fast', 'voice_slow']) {
-      expect(
-        TtsVoice.parse(ShopCatalog.byId(id)!.data).id,
-        TtsVoice.defaultId,
-        reason: id,
-      );
-    }
+    // Phase 71 (ADR-068): у каждого товара своя модель — 5 уникальных voice.
+    final ids = voices.map((item) => TtsVoice.parse(item.data).id).toSet();
+    expect(ids, hasLength(5));
+    expect(
+      TtsVoice.parse(ShopCatalog.byId('voice_deep')!.data).id,
+      'en_US-ryan-medium',
+    );
+    expect(
+      TtsVoice.parse(ShopCatalog.byId('voice_fast')!.data).id,
+      'en_US-amy-medium',
+    );
+    expect(
+      TtsVoice.parse(ShopCatalog.byId('voice_slow')!.data).id,
+      'en_US-kristin-medium',
+    );
   });
 }

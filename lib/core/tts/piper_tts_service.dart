@@ -5,8 +5,14 @@ import 'package:english_edu/core/tts/piper_engine_port.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/value_objects/tts_voice.dart';
 
-/// Голоса Piper в ассетах (Phase 70, ADR-067): модели medium, 22050 Гц.
-const List<String> piperVoiceIds = ['en_US-lessac-medium', 'en_GB-alba-medium'];
+/// Голоса Piper в ассетах (Phase 70; 71 — 5 разных моделей, ADR-068).
+const List<String> piperVoiceIds = [
+  'en_US-lessac-medium',
+  'en_GB-alba-medium',
+  'en_US-ryan-medium',
+  'en_US-amy-medium',
+  'en_US-kristin-medium',
+];
 
 /// Ассет модели голоса: `assets/tts/piper/<id>.onnx`.
 String piperModelAsset(String voiceId) => 'assets/tts/piper/$voiceId.onnx';

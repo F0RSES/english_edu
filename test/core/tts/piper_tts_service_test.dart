@@ -4,6 +4,9 @@ import 'package:english_edu/core/logger.dart';
 import 'package:english_edu/core/tts/piper_engine_port.dart';
 import 'package:english_edu/core/tts/piper_tts_service.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
+import 'package:english_edu/domain/value_objects/shop_catalog.dart';
+import 'package:english_edu/domain/value_objects/shop_item_type.dart';
+import 'package:english_edu/domain/value_objects/tts_voice.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Логгер-шпион: запоминает сообщения и ошибки.
@@ -247,5 +250,25 @@ void main() {
       logger.messages.any((m) => m.contains('secret lesson text')),
       isFalse,
     );
+  });
+
+  test('should_pass_own_model_when_each_catalog_voice_equipped', () async {
+    final voiceItems = ShopCatalog.items.where(
+      (item) => item.type == ShopItemType.ttsVoice,
+    );
+    final seen = <String>{};
+    for (final item in voiceItems) {
+      final voiceId = TtsVoice.parse(item.data).id;
+      await service.speak('hello', voice: voiceId);
+      expect(engine.lastModelAsset, piperModelAsset(voiceId), reason: item.id);
+      expect(
+        engine.lastConfigAsset,
+        piperConfigAsset(voiceId),
+        reason: item.id,
+      );
+      seen.add(voiceId);
+    }
+    // Каждый из 5 товаров говорит своей моделью (Phase 71, ADR-068).
+    expect(seen, hasLength(5));
   });
 }

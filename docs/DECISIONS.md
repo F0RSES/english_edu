@@ -1220,6 +1220,23 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** ожидаемый RTF ~0.25 (QA на устройстве); APK: −102 МБ Kokoro-ассетов − ORT .so (~86 МБ uncompressed) + ~126 МБ Piper-моделей + `libdart_piper_tts_native.so` 37.7 МБ (arm64, g2p+ORT внутри); итоговый APK **187 272 352 Б (187.3 МБ, arm64-only)** — цель <200 МБ достигнута; на 32-bit/x86_64 устройства не установится (мелкие .so других плагинов остались в APK, но движок и Piper — arm64). Модели копируются в application support (~126 МБ на диске устройства, один раз); скорость работает через конфиг; цифры/спецсимволы не фонемизируются, гетеронимы могут читаться неверно (README пакета) — долг BL-161; deep/fast/slow звучат одинаково — долг BL-161. Первая сборка требует Rust + сеть (ort качает prebuilt ONNX Runtime, git-зависимость epitran.rs) и `ANDROID_NDK_HOME`.
 - **Open questions:** фактический RTF/качество на устройстве владельца; поддержка x86_64-эмуляторов потребует ort-tract или сборки ORT из исходников (решение владельца, вне scope).
 
+### ADR-068: Distinct Piper voice per shop item (five models)
+- **Status:** Proposed
+- **Date:** 2026-12-15
+- **Context:** Phase 70 оставила deep/fast/slow алиасами lessac (2 модели ради размера APK) — долг BL-161: товары звучали одинаково. Владелец: 5 реально разных голосов. Разведка HuggingFace (CDN content-length + конфиги): «low» в rhasspy/piper-voices не экономит размер — lessac-low = 63 201 294 Б, байт-в-байт как lessac-medium; tier меняет только sample rate (16 кГц low / 22.05 кГц medium). ryan-low/amy-low = 63 104 526 Б против medium 63 221 984 Б (+0.1 МБ). en_US-kristin-low не существует (404); kristin-medium = 63 531 379 Б.
+- **Decision:**
+  - 5 моделей medium в `assets/tts/piper/`: lessac (Standard, 0), ryan (Adam, 150), amy (Bella, 120), alba (Emma British, 200), kristin (Sarah, 100) — у каждого товара уникальная data `voice:<id>`; id и цены не менялись (инвентарь/purchasesAll целы).
+  - medium вместо low: та же цена по размеру, лучше звук (22.05 кГц) — для учебного приложения разборчивость важнее; выбор подтверждён владельцем.
+  - `piperVoiceIds` = 5; сервис/VO/экраны не менялись (модель грузится из data через equippedVoiceProvider, regex TtsVoice уже принимает medium). pubspec не менялся (директория ассетов зарегистрирована целиком).
+  - kristin-low отсутствует → kristin-medium (первый выбор владельца по голосу).
+- **Alternatives considered:**
+  - (A) low-версии ryan/amy — отклонены: размер тот же (+0.1 МБ за medium), звук 16 кГц хуже.
+  - (B) hfc_female-medium для Sarah — запасной вариант (63 221 984 Б, есть); kristin-medium доступен и предпочтён владельцем.
+  - (C) On-demand загрузка голосов / Play Asset Delivery — отклонены в этой фазе: ломают offline-first, отдельный ADR.
+  - (D) Оставить 2 модели — отклонено владельцем: товары должны звучать по-разному.
+- **Consequences:** APK **362 381 017 Б (362.4 МБ, arm64-only)** против 187.3 МБ в Phase 70 — рост ×1.94 принят владельцем; 5 моделей ≈ 316.4 МБ ассетов; на устройстве до ~316 МБ в application support после использования всех голосов (копия по первому требованию, разово); нативная библиотека та же (37.7 МБ). Для Google Play базовый лимит загрузки ~200 МБ — потребуется Play Asset Delivery (модели как asset packs) или сокращение набора/качества (отдельное решение владельца).
+- **Open questions:** фактическое звучание/разборчивость 5 голосов на устройстве — QA владельца; дистрибуция через Play при 362 МБ (PAD или сокращение бюджета, решение владельца).
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1290,3 +1307,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-065 | Kokoro engine isolate, idle dispose and OOM mitigations | Proposed |
 | ADR-066 | Worker-isolate ServicesBinding for Kokoro init (rootBundle fix) | Proposed |
 | ADR-067 | Piper TTS replaces Kokoro (fast offline synthesis) | Proposed |
+| ADR-068 | Distinct Piper voice per shop item (five models) | Proposed |

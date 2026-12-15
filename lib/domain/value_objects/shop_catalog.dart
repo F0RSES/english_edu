@@ -309,8 +309,7 @@ final class ShopCatalog {
     ),
     // Голоса озвучки Piper (Phase 70, ADR-067): data — 'voice:<piper_id>'.
     // Standard бесплатный (price 0); id сохранены от 65d (инвентарь).
-    // Deep/Fast/Slow — алиасы lessac: физических моделей две (размер APK),
-    // расширение набора голосов — долг BL-161.
+    // Phase 71 (ADR-068): у каждого id своя модель — 5 разных голосов.
     ShopItem(
       id: 'voice_standard',
       name: 'Default Voice',
@@ -323,14 +322,14 @@ final class ShopCatalog {
       name: 'Adam Voice',
       type: ShopItemType.ttsVoice,
       price: 150,
-      data: 'voice:en_US-lessac-medium',
+      data: 'voice:en_US-ryan-medium',
     ),
     ShopItem(
       id: 'voice_fast',
       name: 'Bella Voice',
       type: ShopItemType.ttsVoice,
       price: 120,
-      data: 'voice:en_US-lessac-medium',
+      data: 'voice:en_US-amy-medium',
     ),
     ShopItem(
       id: 'voice_british',
@@ -344,7 +343,7 @@ final class ShopCatalog {
       name: 'Sarah Voice',
       type: ShopItemType.ttsVoice,
       price: 100,
-      data: 'voice:en_US-lessac-medium',
+      data: 'voice:en_US-kristin-medium',
     ),
   ];
 

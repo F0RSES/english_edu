@@ -155,10 +155,10 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    // Экипированный voice_deep (алиас lessac, 70) важнее настроек;
+    // Экипированный voice_deep (ryan, 71) важнее настроек;
     // скорость — из настроек.
     expect(harness.tts.lastText, 'apple');
-    expect(harness.tts.lastVoice, 'en_US-lessac-medium');
+    expect(harness.tts.lastVoice, 'en_US-ryan-medium');
     expect(harness.tts.lastSpeed, 0.6);
   });
 

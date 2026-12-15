@@ -200,6 +200,19 @@ void main() {
     expect(engine.stopCalls, 1);
   });
 
+  test('should_not_dispose_engine_when_stop_within_idle (74)', () async {
+    await service.speak('hello');
+
+    await service.stop();
+
+    // Stop (закрытие шторки) не уничтожает движок: повторный speak в
+    // пределах idle-таймаута не требует повторной инициализации.
+    expect(engine.disposeCalls, 0);
+    await service.speak('again');
+    expect(engine.speakCalls, 2);
+    expect(engine.disposeCalls, 0);
+  });
+
   test('should_list_bundled_voices_when_available_voices', () async {
     expect(await service.availableVoices(), piperVoiceIds);
     expect(engine.loadCalls, 0);
@@ -277,7 +290,7 @@ void main() {
       );
       seen.add(voiceId);
     }
-    // Каждый из 5 товаров говорит своей моделью (Phase 71, ADR-068).
-    expect(seen, hasLength(5));
+    // Каждый из 7 товаров говорит своей моделью (Phase 71/74, ADR-068).
+    expect(seen, hasLength(7));
   });
 }

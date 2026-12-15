@@ -245,6 +245,15 @@ void main() {
     expect(container.read(ttsProvider), isA<PiperTtsService>());
   });
 
+  test('tts provider is keepAlive and returns the same instance (74)', () {
+    // Обычный Provider (не autoDispose): сервис и idle-таймер переживают
+    // закрытие шторки — движок не пересоздаётся.
+    final first = container.read(ttsProvider);
+    final second = container.read(ttsProvider);
+
+    expect(identical(first, second), isTrue);
+  });
+
   test('asset bundle can be overridden for seeding', () {
     final bundle = _FakeBundle();
     final custom = ProviderContainer(

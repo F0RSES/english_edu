@@ -2835,6 +2835,8 @@ final class S {
       'en': 'Emma (British)',
     },
     'shop.item.voice_slow': {'ru': 'Сара', 'en': 'Sarah'},
+    'shop.item.voice_bryce': {'ru': 'Брайс', 'en': 'Bryce'},
+    'shop.item.voice_danny': {'ru': 'Дэнни', 'en': 'Danny'},
     // Shop storefront (Phase 57b).
     'shop.tabFrames': {'ru': 'Рамки', 'en': 'Frames'},
     'shop.tabThemes': {'ru': 'Темы', 'en': 'Themes'},

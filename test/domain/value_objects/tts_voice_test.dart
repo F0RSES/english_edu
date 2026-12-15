@@ -59,7 +59,7 @@ void main() {
     final voices = ShopCatalog.items.where(
       (item) => item.type == ShopItemType.ttsVoice,
     );
-    expect(voices, hasLength(5));
+    expect(voices, hasLength(7));
     for (final item in voices) {
       expect(() => TtsVoice.parse(item.data), returnsNormally, reason: item.id);
     }
@@ -71,9 +71,10 @@ void main() {
       TtsVoice.parse(ShopCatalog.byId('voice_british')!.data).id,
       'en_GB-southern_english_female-low',
     );
-    // Phase 71 (ADR-068): у каждого товара своя модель — 5 уникальных voice.
+    // Phase 71 (ADR-068): у каждого товара своя модель — 7 уникальных voice
+    // (Phase 74: +bryce/danny).
     final ids = voices.map((item) => TtsVoice.parse(item.data).id).toSet();
-    expect(ids, hasLength(5));
+    expect(ids, hasLength(7));
     expect(
       TtsVoice.parse(ShopCatalog.byId('voice_deep')!.data).id,
       'en_US-norman-medium',
@@ -85,6 +86,14 @@ void main() {
     expect(
       TtsVoice.parse(ShopCatalog.byId('voice_slow')!.data).id,
       'en_US-kristin-medium',
+    );
+    expect(
+      TtsVoice.parse(ShopCatalog.byId('voice_bryce')!.data).id,
+      'en_US-bryce-medium',
+    );
+    expect(
+      TtsVoice.parse(ShopCatalog.byId('voice_danny')!.data).id,
+      'en_US-danny-low',
     );
   });
 }

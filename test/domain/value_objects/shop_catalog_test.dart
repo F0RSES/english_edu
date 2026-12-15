@@ -6,8 +6,8 @@ import 'package:english_edu/domain/value_objects/tts_voice.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('should_contain_forty_five_items_when_catalog_read', () {
-    expect(ShopCatalog.items, hasLength(45));
+  test('should_contain_forty_seven_items_when_catalog_read', () {
+    expect(ShopCatalog.items, hasLength(47));
   });
 
   test('should_have_unique_ids_when_catalog_read', () {
@@ -20,12 +20,12 @@ void main() {
     int countOf(ShopItemType type) =>
         ShopCatalog.items.where((item) => item.type == type).length;
 
-    // По 10 позиций в каждой категории (Phase 59b) + 5 голосов (65d).
+    // По 10 позиций в каждой категории (Phase 59b) + 7 голосов (65d, 74).
     expect(countOf(ShopItemType.avatarFrame), 10);
     expect(countOf(ShopItemType.appTheme), 10);
     expect(countOf(ShopItemType.font), 10);
     expect(countOf(ShopItemType.textColor), 10);
-    expect(countOf(ShopItemType.ttsVoice), 5);
+    expect(countOf(ShopItemType.ttsVoice), 7);
   });
 
   test('should_price_new_items_within_50_to_500', () {

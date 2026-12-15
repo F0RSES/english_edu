@@ -5,7 +5,7 @@ import 'package:english_edu/core/tts/piper_engine_port.dart';
 import 'package:english_edu/core/tts/tts_service.dart';
 import 'package:english_edu/domain/value_objects/tts_voice.dart';
 
-/// Голоса Piper в ассетах (Phase 70–73, ADR-069): только конфиги с
+/// Голоса Piper в ассетах (Phase 70–74, ADR-069): только конфиги с
 /// односимвольными ключами phoneme_id_map (контракт Rust-ядра char).
 const List<String> piperVoiceIds = [
   'en_US-lessac-medium',
@@ -13,6 +13,8 @@ const List<String> piperVoiceIds = [
   'en_US-ljspeech-medium',
   'en_GB-southern_english_female-low',
   'en_US-kristin-medium',
+  'en_US-bryce-medium',
+  'en_US-danny-low',
 ];
 
 /// Ассет модели голоса: `assets/tts/piper/<id>.onnx`.
@@ -28,7 +30,8 @@ String piperConfigAsset(String voiceId) =>
 /// background-изолят), main-изолят не блокируется. Архитектура Phase 68
 /// сохранена: ленивая загрузка голоса при первом [speak], единый in-flight
 /// lock (повторный тап игнорируется), idle-dispose через [_engineIdleTimeout]
-/// и немедленный [disposeNow] (закрытие шторки, фон приложения).
+/// и немедленный [disposeNow] (фон приложения; закрытие шторки только
+/// останавливает воспроизведение — Phase 74).
 ///
 /// Скорость приложения 0.1..1.0 (0.5 — норма) ×2 → шкала 0.5..2.0 с clamp,
 /// затем в `inference.length_scale` конфига Piper (обратная величина:

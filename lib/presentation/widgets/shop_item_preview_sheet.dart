@@ -13,6 +13,7 @@ import 'package:english_edu/presentation/theme.dart';
 import 'package:english_edu/presentation/widgets/shop_chat_preview_dialog.dart';
 import 'package:english_edu/presentation/widgets/shop_theme_preview_dialog.dart';
 import 'package:english_edu/presentation/widgets/user_avatar.dart';
+import 'package:english_edu/presentation/widgets/voice_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,8 +77,10 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
 
   @override
   void dispose() {
-    // Закрытие шторки: немедленно освобождаем движок TTS (Phase 68).
-    unawaited(_tts?.disposeNow());
+    // Закрытие шторки только останавливает воспроизведение (Phase 74):
+    // движок живёт до idle-dispose 60 с — повторный «Прослушать» не грузит
+    // модель заново. Провайдер keepAlive; disposeNow зовёт фон приложения.
+    unawaited(_tts?.stop());
     super.dispose();
   }
 
@@ -171,12 +174,11 @@ class _ShopItemPreviewSheetState extends ConsumerState<ShopItemPreviewSheet> {
           ),
         );
       case ShopItemType.ttsVoice:
-        // Голос не показать картинкой: иконка + «Прослушать» (65d).
-        return Icon(
-          Icons.record_voice_over,
+        // Уникальная аватарка голоса (Phase 74) + «Прослушать».
+        return VoiceAvatar(
           key: const Key('shop-preview-voice'),
+          itemId: item.id,
           size: _sheetSampleFontSize,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
         );
     }
   }

@@ -285,6 +285,8 @@ void main() {
     expect(find.text('Белла'), findsOneWidget);
     expect(find.text('Эмма (британский)'), findsOneWidget);
     expect(find.text('Сара'), findsOneWidget);
+    expect(find.text('Брайс'), findsOneWidget);
+    expect(find.text('Дэнни'), findsOneWidget);
   });
 
   testWidgets('should_speak_sample_with_item_params_when_listen_tapped', (
@@ -389,7 +391,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('should_dispose_engine_when_sheet_closed (68)', (tester) async {
+  testWidgets('should_stop_but_not_dispose_engine_when_sheet_closed (74)', (
+    tester,
+  ) async {
     final tts = FakeTtsService();
     await tester.pumpWidget(host(tts: tts));
     await tester.pumpAndSettle();
@@ -398,14 +402,29 @@ void main() {
     await tester.tap(find.text('Адам'));
     await tester.pumpAndSettle();
 
-    // Закрытие шторки: pop модального маршрута.
+    await tester.tap(find.byKey(const Key('shop-preview-listen')));
+    await tester.pumpAndSettle();
+    expect(tts.speakCount, 1);
+
+    // Закрытие шторки: pop модального маршрута — только stop, движок жив.
     final sheetContext = tester.element(
       find.byKey(const Key('shop-preview-sheet')),
     );
     Navigator.of(sheetContext).pop();
     await tester.pumpAndSettle();
 
-    expect(tts.disposeNowCalls, greaterThanOrEqualTo(1));
+    expect(tts.stopCalls, greaterThanOrEqualTo(1));
+    expect(tts.disposeNowCalls, 0);
+
+    // Повторное «Прослушать» после переоткрытия: движок не уничтожен,
+    // повторной инициализации нет (idle-dispose 60 с ещё не истёк).
+    await tester.tap(find.text('Адам'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shop-preview-listen')));
+    await tester.pumpAndSettle();
+
+    expect(tts.speakCount, 2);
+    expect(tts.disposeNowCalls, 0);
   });
 
   testWidgets('should_show_font_sample_and_keep_app_font_on_open', (

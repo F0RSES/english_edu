@@ -309,7 +309,7 @@ final class ShopCatalog {
     ),
     // Голоса озвучки Piper (Phase 70, ADR-067): data — 'voice:<piper_id>'.
     // Standard бесплатный (price 0); id сохранены от 65d (инвентарь).
-    // Phase 71 (ADR-068): у каждого id своя модель — 5 разных голосов.
+    // Phase 71 (ADR-068): у каждого id своя модель; Phase 74 — 7 голосов.
     // Phase 72 (ADR-069): только конфиги с односимвольными phoneme_id_map
     // (контракт Rust-ядра); Phase 73: British — southern_english_female-low
     // (cori-high 114 МБ > лимита GitHub 100 МБ; en_GB medium несовместимы).
@@ -347,6 +347,21 @@ final class ShopCatalog {
       type: ShopItemType.ttsVoice,
       price: 100,
       data: 'voice:en_US-kristin-medium',
+    ),
+    // Мужские голоса Phase 74: новые id — инвентарь не ломается.
+    ShopItem(
+      id: 'voice_bryce',
+      name: 'Bryce Voice',
+      type: ShopItemType.ttsVoice,
+      price: 180,
+      data: 'voice:en_US-bryce-medium',
+    ),
+    ShopItem(
+      id: 'voice_danny',
+      name: 'Danny Voice',
+      type: ShopItemType.ttsVoice,
+      price: 220,
+      data: 'voice:en_US-danny-low',
     ),
   ];
 

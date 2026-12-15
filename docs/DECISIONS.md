@@ -1256,6 +1256,22 @@ Architecture Decision Records: один ADR — одно решение.
 - **Consequences:** APK **362 562 383 Б (362.6 МБ, arm64-only)**; все файлы <100 МБ — пуш в GitHub разблокирован (незапушенный коммит Phase 72 amend'нут, большой blob не попадает в историю). Британский голос — 16 кГц (low): компромисс качества ради лимита GitHub и совместимости; остальные 4 — 22.05 кГц. Все 5 голосов — разные дикторы: lessac (F US), norman (M US), ljspeech (F US), southern_english_female (F GB), kristin (F US). Версия приложения 1.75.0+75. Произношение новых голосов — QA на устройстве.
 - **Open questions:** звучание/разборчивость norman/ljspeech/southern_english_female (16 кГц) на устройстве владельца; дистрибуция Play при ~363 МБ (PAD или сокращение бюджета).
 
+### ADR-070: Sheet close stops playback without engine dispose; voice avatars and male voices
+- **Status:** Proposed
+- **Date:** 2026-12-15
+- **Context:** После Phase 70–73 закрытие шторки предпросмотра звало disposeNow() (политика Phase 68): движок уничтожался, и следующий «Прослушать» заново грузил 63-МБ модель — долгое ожидание. Все голоса в магазине выглядели одинаково (одна иконка record_voice_over). Мужских голосов был 1 из 5.
+- **Decision:**
+  - **Lifecycle (разворот Phase 68 решением владельца):** dispose() шторки зовёт только stop(); движок освобождается idle-таймаутом 60 с после последнего speak или disposeNow при paused/detached (main.dart). ttsProvider — обычный Provider (keepAlive, не autoDispose): сервис и таймер переживают шторку (тест идентичности инстанса). Повторный speak в пределах idle не переинициализирует движок (кэш LocalPiperEngine по модели).
+  - **Аватарки:** VoiceAvatar (presentation/widgets) — CircleAvatar + уникальная Material-иконка + фиксированный цвет по id товара (7 пар + fallback Icons.person); белая иконка контрастна в обеих темах. Вычисление в UI, а не поле в ShopItem: domain не зависит от Flutter. Подключён в карточке ShopScreen и шторке (ключи shop-card-voice-<id>/shop-preview-voice сохранены). Остальные категории уже уникальны по data — не тронуты.
+  - **+2 мужских голоса:** voice_bryce «Брайс» 180 → en_US-bryce-medium (157 ключей, 22.05 кГц); voice_danny «Дэнни» 220 → en_US-danny-low (130 ключей, 16 кГц). joe-medium отклонён: 166 ключей с дифтонгами (несовместим, Phase 72). Новые id — инвентарь/purchasesAll не ломаются; каталог 47, piperVoiceIds 7; инвариант односимвольных ключей (ADR-069) проверен тестами для всех 7.
+- **Alternatives considered:**
+  - (A) Оставить dispose при закрытии — отклонено владельцем: повторная загрузка 63 МБ на каждый «Прослушать».
+  - (B) Уменьшить idle до 45 с — не потребовалось: 60 с сохранены.
+  - (C) Аватарки-инициалы — отклонено владельцем в пользу иконок+цвета.
+  - (D) Поле icon в ShopItem — отклонено: Flutter-тип в domain запрещён.
+- **Consequences:** повторный «Прослушать» в пределах 60 с быстрый (модель в памяти); память активной сессии держится до idle/фона (компромисс скорость/память, выбор владельца). APK **479 325 091 Б (479.3 МБ, arm64)**: 7 моделей ~443 МБ ассетов; все файлы <100 МБ — GitHub Release ок; Play ~200 МБ — PAD/AAB позже. purchasesAll требует 47 покупок. danny — 16 кГц.
+- **Open questions:** QA на устройстве: скорость повторного «Прослушать», звучание bryce/danny, аватарки в обеих темах.
+
 ## Реестр
 
 | ID | Название | Status |
@@ -1328,3 +1344,4 @@ Architecture Decision Records: один ADR — одно решение.
 | ADR-067 | Piper TTS replaces Kokoro (fast offline synthesis) | Proposed |
 | ADR-068 | Distinct Piper voice per shop item (five models) | Proposed |
 | ADR-069 | Piper configs must have single-char phoneme_id_map keys | Proposed |
+| ADR-070 | Sheet close stops playback without engine dispose; voice avatars and male voices | Proposed |

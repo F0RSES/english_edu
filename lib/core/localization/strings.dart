@@ -1389,6 +1389,11 @@ final class S {
   /// Пустое распознавание в голосовом режиме (Phase 76c).
   static String chatVoiceEmpty(AppLanguage l) => _t('chat.voiceEmpty', l);
 
+  /// STT недоступен: одно сообщение на «нет разрешения» и «нет сервиса»
+  /// (Phase 77b), показывается один раз за жизнь экрана.
+  static String chatVoiceSttUnavailable(AppLanguage l) =>
+      _t('chat.voiceSttUnavailable', l);
+
   /// Приветствие помощника.
   static String chatGreeting(AppLanguage l) => _t('chat.greeting', l);
 
@@ -3136,6 +3141,10 @@ final class S {
     'chat.voiceEmpty': {
       'ru': 'Речь не распознана',
       'en': 'No speech recognized',
+    },
+    'chat.voiceSttUnavailable': {
+      'ru': 'Проверьте доступ к микрофону и распознавание речи',
+      'en': 'Check microphone access and speech recognition',
     },
     'chat.greeting': {
       'ru':

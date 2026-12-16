@@ -94,6 +94,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// «Стоп» во время слушания: автоотправку отменяем (явное прерывание).
   bool _cancelVoiceSend = false;
 
+  /// Один onDone на сессию (77b): платформа шлёт notListening и done,
+  /// повторный onDone не должен отправлять повторно или показывать SnackBar.
+  bool _voiceFinalHandled = false;
+
+  /// Длительность удержания PTT (77b): короткий тап не даёт SnackBar.
+  final Stopwatch _voiceHoldWatch = Stopwatch();
+
+  /// Минимальное удержание для SnackBar о пустом результате (77b).
+  static const Duration _voiceMinHold = Duration(milliseconds: 500);
+
+  /// Throttle голосовых SnackBar (77b): не чаще одного раза в 3 с.
+  static const Duration _voiceSnackBarThrottle = Duration(seconds: 3);
+
+  /// Момент последнего голосового SnackBar (throttle, 77b).
+  DateTime? _lastVoiceSnackBarAt;
+
+  /// Сообщение о недоступности STT уже показано (один раз за жизнь экрана).
+  bool _voiceSttUnavailableShown = false;
+
   /// Текст поля до диктовки: распознавание дописывает, а не затирает.
   String _dictationBase = '';
 
@@ -338,6 +357,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     _pttReleased = false;
     _cancelVoiceSend = false;
+    _voiceFinalHandled = false;
     setState(() => _voiceText = '');
     final stt = ref.read(speechInputProvider);
     final ready = await stt.prepare();
@@ -345,22 +365,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
     if (!ready) {
-      final permitted = await stt.hasPermission();
-      if (!mounted) {
-        return;
+      // prepare не различает «нет разрешения» и «нет сервиса»: одно
+      // сообщение на оба случая, один раз за жизнь экрана (77b).
+      if (!_voiceSttUnavailableShown) {
+        _voiceSttUnavailableShown = true;
+        _showVoiceSnackBar(S.chatVoiceSttUnavailable(lang));
       }
-      final message = permitted
-          ? S.sttUnavailable(lang)
-          : S.sttPermission(lang);
-      setState(() => _micError = message);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
       return;
     }
     if (_pttReleased) {
       // Отпустили во время prepare: сессию не начинаем.
       return;
     }
+    _voiceHoldWatch
+      ..reset()
+      ..start();
     setState(() {
       _isListening = true;
       _micError = null;
@@ -375,34 +394,42 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         setState(() => _voiceText = result.text);
       },
       onDone: () {
-        if (_disposed || !mounted) {
+        if (_disposed || !mounted || _voiceFinalHandled) {
           return;
         }
-        setState(() => _isListening = false);
+        _voiceFinalHandled = true;
+        final held = _voiceHoldWatch.elapsed;
         final cancelled = _cancelVoiceSend;
         _cancelVoiceSend = false;
+        final text = _voiceText.trim();
+        setState(() {
+          _isListening = false;
+          _voiceText = '';
+        });
         // Выключение режима или «Стоп» отменяют автоотправку.
         if (!_voiceMode || cancelled) {
           return;
         }
-        final text = _voiceText.trim();
-        if (text.isEmpty) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(S.chatVoiceEmpty(lang))));
+        if (text.isNotEmpty) {
+          unawaited(_sendText(text));
           return;
         }
-        unawaited(_sendText(text));
+        // Короткий тап — не ошибка: SnackBar нет (77b).
+        if (held >= _voiceMinHold) {
+          _showVoiceSnackBar(S.chatVoiceEmpty(lang));
+        }
       },
       onError: (message) {
         if (_disposed || !mounted) {
           return;
         }
+        _voiceFinalHandled = true;
         setState(() {
           _isListening = false;
+          _voiceText = '';
           _micError = message;
         });
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(S.sttFailed(lang, message))));
+        _showVoiceSnackBar(S.sttFailed(lang, message));
       },
     );
   }
@@ -427,6 +454,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       unawaited(ref.read(ttsProvider).stop());
       setState(() => _speakingMessageId = null);
     }
+  }
+
+  /// Голосовой SnackBar (77b): очистка очереди + throttle — не чаще одного
+  /// раза в [_voiceSnackBarThrottle], без спама при повторных событиях.
+  void _showVoiceSnackBar(String message) {
+    final now = DateTime.now();
+    final last = _lastVoiceSnackBarAt;
+    if (last != null && now.difference(last) < _voiceSnackBarThrottle) {
+      return;
+    }
+    _lastVoiceSnackBarAt = now;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Статус голосового режима (76c): слушание → запрос → озвучка → idle.
@@ -544,13 +585,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     } on Object catch (error, stack) {
       ref.read(loggerProvider).warn('Chat TTS failed', error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              S.ttsErrorDetail(error, lang, fallback: S.ttsFailed(lang)),
-            ),
-          ),
-        );
+        final text = S.ttsErrorDetail(error, lang, fallback: S.ttsFailed(lang));
+        // В голосовом режиме — через throttle/clearSnackBars (77b).
+        if (_voiceMode) {
+          _showVoiceSnackBar(text);
+        } else {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(text)));
+        }
       }
     } finally {
       // Более новый тап уже переключил состояние — не затираем его.

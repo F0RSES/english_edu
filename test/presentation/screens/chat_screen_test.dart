@@ -1502,6 +1502,8 @@ void main() {
       expect(fakes.tts.speakTextCount, 1);
       expect(fakes.tts.lastSpokenText, 'Ответ бота');
       expect(find.text('Ваш ход'), findsOneWidget);
+      // Успешное распознавание: SnackBar «Речь не распознана» нет (77b).
+      expect(find.text('Речь не распознана'), findsNothing);
     });
 
     testWidgets('statuses follow listening, thinking, speaking, idle', (
@@ -1590,12 +1592,107 @@ void main() {
 
       final gesture = await tester.startGesture(tester.getCenter(pttButton()));
       await tester.pump();
+      // Длинное удержание (≥500 мс): короткий тап SnackBar не даёт (77b).
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 600)),
+      );
       await gesture.up();
       await tester.pumpAndSettle();
 
       expect(find.text('Речь не распознана'), findsOneWidget);
       expect(fakes.chat.messages, isEmpty);
       expect(find.text('Ваш ход'), findsOneWidget);
+    });
+
+    testWidgets('quick tap shows no empty snackbar (77b)', (tester) async {
+      final fakes = await pumpVoiceChat(tester);
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Речь не распознана'), findsNothing);
+      expect(fakes.chat.messages, isEmpty);
+      expect(find.text('Ваш ход'), findsOneWidget);
+    });
+
+    testWidgets('repeated onDone is ignored (77b)', (tester) async {
+      final fakes = await pumpVoiceChat(tester);
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      fakes.stt.emitFinal('Hello there');
+      await tester.pumpAndSettle();
+      // Платформа шлёт done после notListening: второй onDone игнорируется.
+      fakes.stt.emitFinal('Hello there');
+      await tester.pumpAndSettle();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(fakes.chat.messages, hasLength(2));
+      expect(find.text('Речь не распознана'), findsNothing);
+    });
+
+    testWidgets('throttle keeps one snackbar for repeated empty holds (77b)', (
+      tester,
+    ) async {
+      final fakes = await pumpVoiceChat(tester);
+
+      for (var i = 0; i < 2; i++) {
+        final gesture = await tester.startGesture(
+          tester.getCenter(pttButton()),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 600)),
+        );
+        await gesture.up();
+        await tester.pumpAndSettle();
+      }
+
+      // Два пустых удержания подряд (<3 с): не более одного SnackBar.
+      expect(find.text('Речь не распознана'), findsOneWidget);
+      expect(fakes.chat.messages, isEmpty);
+    });
+
+    testWidgets('STT error shows one snackbar within throttle (77b)', (
+      tester,
+    ) async {
+      final fakes = await pumpVoiceChat(tester);
+      fakes.stt.startError = 'boom';
+
+      for (var i = 0; i < 2; i++) {
+        final gesture = await tester.startGesture(
+          tester.getCenter(pttButton()),
+        );
+        await tester.pump();
+        await gesture.up();
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text('Ошибка распознавания: boom'), findsOneWidget);
+      expect(find.text('Ваш ход'), findsOneWidget);
+    });
+
+    testWidgets('STT unavailable message shown once (77b)', (tester) async {
+      final fakes = await pumpVoiceChat(tester);
+      fakes.stt.prepareResult = false;
+
+      for (var i = 0; i < 2; i++) {
+        final gesture = await tester.startGesture(
+          tester.getCenter(pttButton()),
+        );
+        await tester.pump();
+        await gesture.up();
+        await tester.pumpAndSettle();
+      }
+
+      expect(
+        find.text('Проверьте доступ к микрофону и распознавание речи'),
+        findsOneWidget,
+      );
+      expect(fakes.chat.messages, isEmpty);
     });
 
     testWidgets('STT error returns to Your turn with SnackBar', (tester) async {

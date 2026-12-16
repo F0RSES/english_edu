@@ -1386,6 +1386,14 @@ final class S {
   /// Кнопка «Стоп» голосового режима (Phase 76c).
   static String chatVoiceStop(AppLanguage l) => _t('chat.voiceStop', l);
 
+  /// Подсказка во время записи PTT (Phase 77c).
+  static String chatVoiceReleaseHint(AppLanguage l) =>
+      _t('chat.voiceReleaseHint', l);
+
+  /// Подсказка взведённой свайп-отмены (Phase 77c).
+  static String chatVoiceCancelArmed(AppLanguage l) =>
+      _t('chat.voiceCancelArmed', l);
+
   /// Пустое распознавание в голосовом режиме (Phase 76c).
   static String chatVoiceEmpty(AppLanguage l) => _t('chat.voiceEmpty', l);
 
@@ -3138,6 +3146,14 @@ final class S {
       'en': 'Hold to speak',
     },
     'chat.voiceStop': {'ru': 'Стоп', 'en': 'Stop'},
+    'chat.voiceReleaseHint': {
+      'ru': 'Отпустите — отправить, свайпните — отменить',
+      'en': 'Release to send, swipe to cancel',
+    },
+    'chat.voiceCancelArmed': {
+      'ru': 'Отпустите для отмены',
+      'en': 'Release to cancel',
+    },
     'chat.voiceEmpty': {
       'ru': 'Речь не распознана',
       'en': 'No speech recognized',

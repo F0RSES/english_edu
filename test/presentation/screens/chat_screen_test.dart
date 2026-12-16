@@ -1565,7 +1565,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('stop during listening cancels auto-send', (tester) async {
+    testWidgets('swipe left beyond threshold cancels without sending (77c)', (
+      tester,
+    ) async {
       final fakes = await pumpVoiceChat(tester);
 
       final gesture = await tester.startGesture(tester.getCenter(pttButton()));
@@ -1573,16 +1575,92 @@ void main() {
       fakes.stt.emitPartial('Draft question');
       await tester.pump();
 
-      await tester.tap(find.byKey(const Key('chat-voice-stop')));
+      // Свайп влево за порог 80 px: отмена взведена.
+      await gesture.moveBy(const Offset(-100, 0));
       await tester.pump();
+      expect(find.text('Отпустите для отмены'), findsOneWidget);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
 
       expect(fakes.stt.stopCalls, 1);
       expect(fakes.chat.messages, isEmpty);
       expect(find.text('Ваш ход'), findsOneWidget);
+      expect(find.text('Речь не распознана'), findsNothing);
+    });
+
+    testWidgets('PTT layout is stable while listening (77c)', (tester) async {
+      await pumpVoiceChat(tester);
+      final before = tester.getCenter(pttButton());
+
+      final gesture = await tester.startGesture(before);
+      await tester.pump();
+
+      // Кнопка не сдвинулась, отдельной «Стоп» для слушания нет.
+      expect(tester.getCenter(pttButton()), before);
+      expect(find.byKey(const Key('chat-voice-stop')), findsNothing);
+      expect(find.text('Слушаю…'), findsOneWidget);
 
       await gesture.up();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('swipe up beyond threshold cancels (77c)', (tester) async {
+      final fakes = await pumpVoiceChat(tester);
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      fakes.stt.emitPartial('Draft');
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, -100));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(fakes.stt.stopCalls, 1);
       expect(fakes.chat.messages, isEmpty);
+      expect(find.text('Ваш ход'), findsOneWidget);
+    });
+
+    testWidgets('swipe within threshold still sends (77c)', (tester) async {
+      final fakes = await pumpVoiceChat(tester);
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      fakes.stt.emitPartial('Hello there');
+      await tester.pump();
+      // 40 px < порога 80: отмена не взводится.
+      await gesture.moveBy(const Offset(-40, 0));
+      await tester.pump();
+      expect(find.text('Отпустите для отмены'), findsNothing);
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(fakes.chat.messages, hasLength(2));
+      expect(fakes.chat.messages.first.content, 'Hello there');
+    });
+
+    testWidgets('swipe beyond threshold and back still sends (77c)', (
+      tester,
+    ) async {
+      final fakes = await pumpVoiceChat(tester);
+
+      final gesture = await tester.startGesture(tester.getCenter(pttButton()));
+      await tester.pump();
+      fakes.stt.emitPartial('Hello there');
+      await tester.pump();
+      await gesture.moveBy(const Offset(-100, 0));
+      await tester.pump();
+      expect(find.text('Отпустите для отмены'), findsOneWidget);
+      // Возврат в порог до отпускания снимает отмену (поведение Telegram).
+      await gesture.moveBy(const Offset(100, 0));
+      await tester.pump();
+      expect(find.text('Отпустите для отмены'), findsNothing);
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(fakes.chat.messages, hasLength(2));
+      expect(fakes.chat.messages.first.content, 'Hello there');
     });
 
     testWidgets('empty recognition shows SnackBar and does not send', (

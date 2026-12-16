@@ -481,6 +481,8 @@ void main() {
         'chat.replyFailed': S.chatReplyFailed,
         'chat.imageEncodeFailed': S.chatImageEncodeFailed,
         'chat.voiceSttUnavailable': S.chatVoiceSttUnavailable,
+        'chat.voiceReleaseHint': S.chatVoiceReleaseHint,
+        'chat.voiceCancelArmed': S.chatVoiceCancelArmed,
         'chat.clearTitle': S.chatClearTitle,
         'chat.clearBody': S.chatClearBody,
         'chat.clear': S.chatClear,

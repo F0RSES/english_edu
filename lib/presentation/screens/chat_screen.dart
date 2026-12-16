@@ -38,6 +38,13 @@ const _voiceButtonSize = 96.0;
 /// Размер крупного аватара Маффина в шапке голосового режима (Phase 76c).
 const _voiceAvatarSize = 96.0;
 
+/// Фиксированный слот partial-текста над PTT-кнопкой (Phase 77c):
+/// место занято всегда — кнопка не сдвигается при появлении текста.
+const _voicePartialSlotHeight = 24.0;
+
+/// Фиксированный слот под PTT-кнопкой (Phase 77c): подсказка/«Стоп» TTS.
+const _voiceActionSlotHeight = 48.0;
+
 /// Лимит сессии голосового захвата (Phase 76c): страховка от «зажал навсегда».
 const _voiceListenFor = Duration(seconds: 30);
 
@@ -112,6 +119,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   /// Сообщение о недоступности STT уже показано (один раз за жизнь экрана).
   bool _voiceSttUnavailableShown = false;
+
+  /// Точка нажатия PTT (77c): от неё считается дельта свайпа.
+  Offset? _pttDownPosition;
+
+  /// Свайп-отмена взведена (77c): порог превышен, отпускание отменяет.
+  bool _pttCancelArmed = false;
+
+  /// Порог свайп-отмены (77c): влево/вверх на столько px и больше.
+  static const double _pttSwipeCancelThreshold = 80;
 
   /// Текст поля до диктовки: распознавание дописывает, а не затирает.
   String _dictationBase = '';
@@ -405,6 +421,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         setState(() {
           _isListening = false;
           _voiceText = '';
+          _pttCancelArmed = false;
         });
         // Выключение режима или «Стоп» отменяют автоотправку.
         if (!_voiceMode || cancelled) {
@@ -438,6 +455,61 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// в onDone. Если prepare ещё идёт — флаг не даст начать сессию.
   void _releaseVoiceCapture() {
     _pttReleased = true;
+    if (mounted) {
+      setState(() => _pttCancelArmed = false);
+    }
+    if (_isListening) {
+      unawaited(ref.read(speechInputProvider).stop());
+    }
+  }
+
+  /// Нажатие PTT (77c): запоминаем точку для дельты свайпа и начинаем захват.
+  void _onPttDown(Offset position) {
+    _pttDownPosition = position;
+    if (mounted) {
+      setState(() => _pttCancelArmed = false);
+    }
+    unawaited(_startVoiceCapture());
+  }
+
+  /// Движение пальца (77c): свайп влево/вверх за порог взводит отмену;
+  /// возврат в порог снимает её (поведение Telegram).
+  void _onPttMove(Offset position) {
+    final down = _pttDownPosition;
+    if (down == null) {
+      return;
+    }
+    final delta = position - down;
+    final armed =
+        delta.dx <= -_pttSwipeCancelThreshold ||
+        delta.dy <= -_pttSwipeCancelThreshold;
+    if (armed != _pttCancelArmed && mounted) {
+      setState(() => _pttCancelArmed = armed);
+    }
+  }
+
+  /// Отпускание PTT (77c): взведённая отмена — без отправки,
+  /// иначе автоотправка.
+  void _onPttEnd({required bool cancel}) {
+    _pttDownPosition = null;
+    if (cancel) {
+      _cancelVoiceCapture();
+    } else {
+      _releaseVoiceCapture();
+    }
+  }
+
+  /// Свайп-отмена (77c): STT остановлен, partial сброшен, статус «Ваш ход»,
+  /// ничего не отправляется и TTS не запускается (onDone видит отмену).
+  void _cancelVoiceCapture() {
+    _cancelVoiceSend = true;
+    _pttReleased = true;
+    if (mounted) {
+      setState(() {
+        _pttCancelArmed = false;
+        _voiceText = '';
+      });
+    }
     if (_isListening) {
       unawaited(ref.read(speechInputProvider).stop());
     }
@@ -823,7 +895,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             _VoiceHeader(
               status: _voiceStatus(lang),
               busy: _isSending || _speakingMessageId != null,
-              partial: _voiceText,
             ),
           Expanded(
             child: ListView.builder(
@@ -859,8 +930,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       lang: lang,
                       listening: _isListening,
                       speaking: _speakingMessageId != null,
-                      onHoldStart: () => unawaited(_startVoiceCapture()),
-                      onHoldEnd: _releaseVoiceCapture,
+                      cancelArmed: _pttCancelArmed,
+                      partial: _voiceText,
+                      onHoldStart: _onPttDown,
+                      onHoldMove: _onPttMove,
+                      onHoldEnd: _onPttEnd,
                       onStop: _stopVoice,
                     )
                   : _buildTextPanel(scheme, lang),
@@ -1328,18 +1402,13 @@ int _stepFor(int length) {
 
 /// Шапка голосового режима (Phase 76c): крупный Маффин + статус.
 ///
-/// [busy] — «Думаю…»/«Отвечаю…»: аватар в talking-режиме. [partial] —
-/// распознанный текст под статусом (виден во время слушания и после).
+/// [busy] — «Думаю…»/«Отвечаю…»: аватар в talking-режиме. Partial-текст
+/// перенесён в панель над кнопкой (77c) — шапка не меняет высоту.
 class _VoiceHeader extends StatelessWidget {
-  const _VoiceHeader({
-    required this.status,
-    required this.busy,
-    required this.partial,
-  });
+  const _VoiceHeader({required this.status, required this.busy});
 
   final String status;
   final bool busy;
-  final String partial;
 
   @override
   Widget build(BuildContext context) {
@@ -1356,35 +1425,30 @@ class _VoiceHeader extends StatelessWidget {
             key: const Key('chat-voice-status'),
             style: theme.textTheme.titleMedium,
           ),
-          if (partial.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-              child: Text(
-                partial,
-                key: const Key('chat-voice-partial'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 }
 
-/// Панель голосового режима (Phase 76c): одна большая push-to-talk кнопка
-/// и «Стоп». Поле ввода и ряд кнопок текстового режима скрыты.
+/// Панель голосового режима (Phase 76c; 77c — Telegram-паттерн).
 ///
-/// Зажал — слушает, отпустил — стоп и автоотправка. «Стоп» прерывает и
-/// озвучку, и слушание (без автоотправки).
+/// Стабильный layout: слот partial над кнопкой и слот подсказки/«Стоп» под
+/// ней заняты всегда — кнопка не двигается при смене состояния. Во время
+/// слушания «Стоп» нет (отмена — свайпом влево/вверх за порог); «Стоп»
+/// остаётся только для прерывания озвучки TTS.
+///
+/// Жесты через Listener (сырые pointer-события): нажатие — запись,
+/// движение — отслеживание свайпа, отпускание — отправка или отмена.
 class _VoicePanel extends StatelessWidget {
   const _VoicePanel({
     required this.lang,
     required this.listening,
     required this.speaking,
+    required this.cancelArmed,
+    required this.partial,
     required this.onHoldStart,
+    required this.onHoldMove,
     required this.onHoldEnd,
     required this.onStop,
   });
@@ -1392,28 +1456,55 @@ class _VoicePanel extends StatelessWidget {
   final AppLanguage lang;
   final bool listening;
   final bool speaking;
-  final VoidCallback onHoldStart;
-  final VoidCallback onHoldEnd;
+  final bool cancelArmed;
+  final String partial;
+  final void Function(Offset position) onHoldStart;
+  final void Function(Offset position) onHoldMove;
+  final void Function({required bool cancel}) onHoldEnd;
   final VoidCallback onStop;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final String hint;
+    if (speaking) {
+      hint = '';
+    } else if (listening) {
+      hint = cancelArmed
+          ? S.chatVoiceCancelArmed(lang)
+          : S.chatVoiceReleaseHint(lang);
+    } else {
+      hint = S.chatVoiceHoldHint(lang);
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          S.chatVoiceHoldHint(lang),
-          key: const Key('chat-voice-hint'),
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: scheme.onSurfaceVariant),
+        // Фиксированный слот partial: кнопка не сдвигается при появлении
+        // распознанного текста (77c).
+        SizedBox(
+          height: _voicePartialSlotHeight,
+          child: partial.isEmpty
+              ? null
+              : Center(
+                  child: Text(
+                    partial,
+                    key: const Key('chat-voice-partial'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
         ),
         const SizedBox(height: 8),
-        GestureDetector(
+        Listener(
           key: const Key('chat-voice-ptt-button'),
-          onTapDown: (_) => onHoldStart(),
-          onTapUp: (_) => onHoldEnd(),
-          onTapCancel: onHoldEnd,
+          onPointerDown: (event) => onHoldStart(event.position),
+          onPointerMove: (event) => onHoldMove(event.position),
+          onPointerUp: (_) => onHoldEnd(cancel: cancelArmed),
+          onPointerCancel: (_) => onHoldEnd(cancel: true),
           child: Container(
             width: _voiceButtonSize,
             height: _voiceButtonSize,
@@ -1422,21 +1513,39 @@ class _VoicePanel extends StatelessWidget {
               color: listening ? scheme.error : scheme.primary,
             ),
             child: Icon(
-              listening ? Icons.mic : Icons.mic_none,
+              cancelArmed
+                  ? Icons.close
+                  : (listening ? Icons.mic : Icons.mic_none),
               size: 40,
               color: listening ? scheme.onError : scheme.onPrimary,
             ),
           ),
         ),
-        if (listening || speaking) ...[
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            key: const Key('chat-voice-stop'),
-            onPressed: onStop,
-            icon: const Icon(Icons.stop, size: 18),
-            label: Text(S.chatVoiceStop(lang)),
+        const SizedBox(height: 8),
+        // Фиксированный слот: подсказка при записи/idle, «Стоп» только при
+        // озвучке TTS (77c). Во время слушания других кнопок нет.
+        SizedBox(
+          height: _voiceActionSlotHeight,
+          child: Center(
+            child: speaking
+                ? OutlinedButton.icon(
+                    key: const Key('chat-voice-stop'),
+                    onPressed: onStop,
+                    icon: const Icon(Icons.stop, size: 18),
+                    label: Text(S.chatVoiceStop(lang)),
+                  )
+                : Text(
+                    hint,
+                    key: const Key('chat-voice-hint'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: listening && cancelArmed
+                          ? scheme.error
+                          : scheme.onSurfaceVariant,
+                    ),
+                  ),
           ),
-        ],
+        ),
       ],
     );
   }

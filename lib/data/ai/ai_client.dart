@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:english_edu/core/chat_images/image_data_url.dart';
 import 'package:english_edu/domain/services/chat_generator.dart';
 import 'package:english_edu/domain/services/cloze_generator.dart';
 import 'package:english_edu/domain/services/error_explainer.dart';
@@ -45,6 +46,10 @@ const _visionType = 'chat_vision';
 
 /// Таймаут vision: ответ по изображению дольше текстового (≥35 с по ТЗ).
 const _visionTimeout = Duration(seconds: 40);
+
+/// Лимит base64 для vision-запроса (Phase 77a): 2,5 МБ (≈1,8 МБ бинарника).
+/// Превышение — [ImageTooLargeException] до отправки, без обращения к Worker.
+const int maxVisionBase64Chars = 25 * 1024 * 1024 ~/ 10;
 
 /// Системный промт чата (Phase 46): модель обязана отвечать в Markdown,
 /// иначе рендеру ответов (ADR-047) нечего показывать. Передаётся первым
@@ -302,9 +307,13 @@ final class AiClient
   ///
   /// [imageBase64] — data-URL (`data:image/...;base64,...`). Ошибки Worker
   /// (503/500/504/413 и прочие non-200) пробрасываются как [AiException]
-  /// с текстом из тела ответа, если Worker его вернул.
+  /// с текстом из тела ответа, если Worker его вернул. Base64 длиннее
+  /// [maxVisionBase64Chars] — [ImageTooLargeException] без отправки (77a).
   @override
   Future<String> sendVisionMessage(String text, String imageBase64) async {
+    if (imageBase64.length > maxVisionBase64Chars) {
+      throw ImageTooLargeException(imageBase64.length);
+    }
     final response = await _client
         .post(
           Uri.parse(_proxyUrl),

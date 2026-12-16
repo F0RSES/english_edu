@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:english_edu/core/chat_images/image_data_url.dart';
 import 'package:english_edu/data/ai/ai_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -474,4 +475,26 @@ void main() {
       ),
     );
   });
+
+  test(
+    'sendVisionMessage rejects oversized base64 without HTTP call (77a)',
+    () async {
+      var called = false;
+      final client = AiClient(
+        MockClient((_) async {
+          called = true;
+          return jsonResponse({'message': 'ok'}, 200);
+        }),
+      );
+      final oversized =
+          'data:image/jpeg;base64,${'A' * (maxVisionBase64Chars + 1)}';
+
+      await expectLater(
+        client.sendVisionMessage('текст', oversized),
+        throwsA(isA<ImageTooLargeException>()),
+      );
+      // Лимит проверяется до POST: Worker не получает огромный запрос.
+      expect(called, isFalse);
+    },
+  );
 }

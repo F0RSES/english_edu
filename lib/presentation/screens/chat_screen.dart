@@ -585,11 +585,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     setState(() => _isSending = true);
     var succeeded = false;
+    // До usecase сообщение не сохраняется: при ошибке кодирования/лимита
+    // копия изображения — сирота и удаляется (77a).
+    var enteredUsecase = false;
     try {
       // base64 в изоляте: 2–5 МБ не фризит UI (Phase 76a).
       final imageBase64 = imagePath == null
           ? null
           : await encodeImageAsDataUrl(imagePath);
+      enteredUsecase = true;
       final reply = await ref.read(sendChatMessageProvider)(
         text,
         sessionId: _activeSessionId,
@@ -610,10 +614,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         unawaited(checkAndShowAchievements(context, ref));
       }
     } on ImageTooLargeException catch (_) {
-      // encodeImageAsDataUrl: файл больше лимита vision-запроса.
+      // encodeImageAsDataUrl или гард AiClient: больше лимита vision (77a).
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(S.chatImageTooLarge(lang))));
+      }
+    } on ImageEncodingException catch (_) {
+      // Сбой чтения/кодирования в изоляте (77a): понятный текст вместо
+      // сырой ошибки, состояние сброшено в finally.
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(S.chatImageEncodeFailed(lang))));
       }
     } on Object catch (_) {
       if (mounted) {
@@ -621,6 +633,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             .showSnackBar(SnackBar(content: Text(S.chatReplyFailed(lang))));
       }
     } finally {
+      // Скрепка разблокируется при любом исходе, до любых await (77a):
+      // перезагрузка истории не должна держать ввод заблокированным.
+      if (mounted) {
+        setState(() {
+          _isSending = false;
+          _pendingImagePath = null;
+        });
+      } else {
+        _isSending = false;
+        _pendingImagePath = null;
+      }
+      // Файл-сирота: сообщение не сохранено (ошибка до usecase) — копия
+      // не нужна. Файл сохранённого сообщения не удаляем: на него
+      // ссылается миниатюра в истории.
+      if (mounted && imagePath != null && !enteredUsecase) {
+        unawaited(ref.read(chatImageStorageProvider).deleteImage(imagePath));
+      }
       if (mounted) {
         // При ошибке AI новая сессия уже создана и сообщение пользователя
         // сохранено: подхватываем её, чтобы следующая отправка не создала
@@ -647,7 +676,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               _messages.last.role == ChatRole.assistant) {
             _animatingMessageId = _messages.last.id;
           }
-          _isSending = false;
         });
         _scrollToBottom();
         // Автоозвучка голосового режима (76c): тот же speakText, что и

@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:english_edu/core/chat_images/chat_image_picker.dart';
 import 'package:english_edu/core/chat_images/chat_image_storage.dart';
+import 'package:english_edu/core/chat_images/image_data_url.dart';
 import 'package:english_edu/core/di/providers.dart';
 import 'package:english_edu/core/stt/speech_input_port.dart';
 import 'package:english_edu/data/ai/ai_client.dart';
@@ -1669,6 +1671,204 @@ void main() {
       expect(pttButton(), findsNothing);
       expect(find.byType(TextField), findsOneWidget);
       expect((await fakes.settings.get()).voiceMode, isTrue);
+    });
+  });
+
+  group('vision error handling (77a)', () {
+    /// Прикрепляет фото через скрепку/галерею и отправляет.
+    Future<void> attachAndSend(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('chat-attach-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chat-pick-gallery')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chat-send-button')));
+      await tester.pumpAndSettle();
+      await _settleRealIo(tester);
+    }
+
+    testWidgets('send error resets state and attach stays usable', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('chat_img_err');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final picked = File('${dir.path}/picked.jpg')
+        ..writeAsBytesSync(_pngBytes);
+      final picker = FakeChatImagePicker()..resultPath = picked.path;
+      await tester.pumpWidget(
+        host(
+          chat: FakeChatRepository(),
+          httpClient: MockClient((_) async => http.Response('boom', 500)),
+          imagePicker: picker,
+          imageStorage: FakeChatImageStorage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await attachAndSend(tester);
+
+      expect(
+        find.text('Не удалось получить ответ, проверьте интернет'),
+        findsOneWidget,
+      );
+      // Превью сброшено в finally, скрепка активна: новое фото выбирается.
+      expect(find.byKey(const Key('chat-image-preview')), findsNothing);
+      await tester.tap(find.byKey(const Key('chat-attach-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chat-pick-gallery')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('chat-image-preview')), findsOneWidget);
+    });
+
+    testWidgets('attach works after 504, 413 and timeout', (tester) async {
+      final failures = <Object>[
+        http.Response('gateway timeout', 504),
+        http.Response('payload too large', 413),
+        TimeoutException('vision timeout', const Duration(seconds: 40)),
+      ];
+      for (final failure in failures) {
+        final dir = Directory.systemTemp.createTempSync('chat_img_fail');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final picked = File('${dir.path}/picked.jpg')
+          ..writeAsBytesSync(_pngBytes);
+        final picker = FakeChatImagePicker()..resultPath = picked.path;
+        await tester.pumpWidget(
+          KeyedSubtree(
+            // Новый ключ на итерацию: иначе Navigator сохраняет sheet
+            // предыдущей итерации и тап по скрепке попадает в барьер.
+            key: ValueKey<Object>(failure),
+            child: host(
+              chat: FakeChatRepository(),
+              httpClient: MockClient((_) async {
+                if (failure is http.Response) {
+                  return failure;
+                }
+                if (failure is Exception) {
+                  throw failure;
+                }
+                return okResponse();
+              }),
+              imagePicker: picker,
+              imageStorage: FakeChatImageStorage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await attachAndSend(tester);
+
+        // Скрепка снова работает: sheet открывается.
+        await tester.tap(find.byKey(const Key('chat-attach-button')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('chat-pick-gallery')),
+          findsOneWidget,
+          reason: '$failure',
+        );
+      }
+    });
+
+    testWidgets('broken imagePath renders placeholder without crash', (
+      tester,
+    ) async {
+      final chat = FakeChatRepository([
+        ChatMessage(
+          id: 1,
+          sessionId: 1,
+          role: ChatRole.user,
+          content: 'photo message',
+          createdAtUtc: _now,
+          imagePath: '/nonexistent/chat_images/broken.jpg',
+        ),
+      ]);
+      final sessions = FakeChatSessionRepository([
+        session(id: 1, title: 'Session'),
+      ]);
+      await tester.pumpWidget(
+        host(
+          chat: chat,
+          sessions: sessions,
+          httpClient: MockClient((_) async => okResponse()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Чтение файла Image.file — реальный IO: завершается вне FakeAsync.
+      await _settleRealIo(tester);
+
+      expect(find.byIcon(Icons.broken_image), findsOneWidget);
+    });
+
+    testWidgets('oversized image shows snackbar without sending', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('chat_img_big');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final big = File('${dir.path}/big.jpg')
+        ..writeAsBytesSync(Uint8List(maxChatImageBytes + 1));
+      final picker = FakeChatImagePicker()..resultPath = big.path;
+      var called = false;
+      await tester.pumpWidget(
+        host(
+          chat: FakeChatRepository(),
+          httpClient: MockClient((_) async {
+            called = true;
+            return okResponse();
+          }),
+          imagePicker: picker,
+          imageStorage: FakeChatImageStorage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await attachAndSend(tester);
+
+      expect(
+        find.text('Фото слишком большое, выберите меньше'),
+        findsOneWidget,
+      );
+      expect(called, isFalse);
+      expect(find.byKey(const Key('chat-image-preview')), findsNothing);
+      // Скрепка активна после ошибки лимита.
+      await tester.tap(find.byKey(const Key('chat-attach-button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('chat-pick-gallery')), findsOneWidget);
+    });
+
+    testWidgets('encode failure shows clear snackbar and resets', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('chat_img_gone');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final picked = File('${dir.path}/picked.jpg')
+        ..writeAsBytesSync(_pngBytes);
+      final picker = FakeChatImagePicker()..resultPath = picked.path;
+      await tester.pumpWidget(
+        host(
+          chat: FakeChatRepository(),
+          httpClient: MockClient((_) async => okResponse()),
+          imagePicker: picker,
+          imageStorage: FakeChatImageStorage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('chat-attach-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chat-pick-gallery')));
+      await tester.pumpAndSettle();
+      // Файл исчез до отправки: кодирование падает типизированной ошибкой.
+      picked.deleteSync();
+      await tester.tap(find.byKey(const Key('chat-send-button')));
+      await tester.pumpAndSettle();
+      await _settleRealIo(tester);
+
+      expect(
+        find.text('Не удалось обработать изображение, попробуйте другое'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('chat-image-preview')), findsNothing);
+      await tester.tap(find.byKey(const Key('chat-attach-button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('chat-pick-gallery')), findsOneWidget);
     });
   });
 }

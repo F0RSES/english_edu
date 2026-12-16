@@ -479,6 +479,7 @@ void main() {
         'achievements.allUnlocked': S.achievementsAllUnlocked,
         'chat.historyLoadFailed': S.chatHistoryLoadFailed,
         'chat.replyFailed': S.chatReplyFailed,
+        'chat.imageEncodeFailed': S.chatImageEncodeFailed,
         'chat.clearTitle': S.chatClearTitle,
         'chat.clearBody': S.chatClearBody,
         'chat.clear': S.chatClear,

@@ -50,7 +50,21 @@ final class ChatImageStorage implements ChatImageStoragePort {
     final name =
         '${_clock().millisecondsSinceEpoch}_${_random.nextInt(1 << 32)}';
     final path = '${dir.path}/$name${_extensionOf(image.path)}';
-    await image.copy(path);
+    try {
+      await image.copy(path);
+    } on Object {
+      // Недокопированный файл не должен оставаться в хранилище (77a);
+      // cleanup — best effort, исходная ошибка важнее.
+      try {
+        final partial = File(path);
+        if (partial.existsSync()) {
+          await partial.delete();
+        }
+      } on Object {
+        // Игнорируем: ошибка копирования пробрасывается ниже.
+      }
+      rethrow;
+    }
     return path;
   }
 

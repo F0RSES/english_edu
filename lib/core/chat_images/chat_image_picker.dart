@@ -9,10 +9,10 @@ abstract interface class ChatImagePickerPort {
   Future<String?> pick({required bool fromCamera});
 }
 
-/// Пикер на image_picker: качество 80, ширина ≤1024 (Phase 76a).
+/// Пикер на image_picker: качество 70, ширина ≤800 (Phase 77a).
 ///
 /// Ограничение размера — чтобы vision-запрос укладывался в таймаут
-/// и лимит base64 на Worker.
+/// и лимит base64 на Worker, а пик памяти при декодировании был ниже.
 final class PluginChatImagePicker implements ChatImagePickerPort {
   /// Создаёт пикер; [picker] внедряется для тестов.
   PluginChatImagePicker({ImagePicker? picker})
@@ -20,8 +20,8 @@ final class PluginChatImagePicker implements ChatImagePickerPort {
 
   final ImagePicker _picker;
 
-  static const int _imageQuality = 80;
-  static const double _maxWidth = 1024;
+  static const int _imageQuality = 70;
+  static const double _maxWidth = 800;
 
   @override
   Future<String?> pick({required bool fromCamera}) async {

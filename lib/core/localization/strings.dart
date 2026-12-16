@@ -1337,8 +1337,12 @@ final class S {
   static String chatImagePickFailed(AppLanguage l) =>
       _t('chat.imagePickFailed', l);
 
-  /// Изображение больше лимита (Phase 76a).
+  /// Изображение больше лимита (Phase 76a; текст обновлён в 77a).
   static String chatImageTooLarge(AppLanguage l) => _t('chat.imageTooLarge', l);
+
+  /// Сбой чтения/кодирования изображения (Phase 77a).
+  static String chatImageEncodeFailed(AppLanguage l) =>
+      _t('chat.imageEncodeFailed', l);
 
   /// Tooltip крестика превью изображения (Phase 76a).
   static String chatImageRemoveTooltip(AppLanguage l) =>
@@ -3096,8 +3100,12 @@ final class S {
       'en': 'Failed to pick the image',
     },
     'chat.imageTooLarge': {
-      'ru': 'Изображение слишком большое (максимум 5 МБ)',
-      'en': 'Image is too large (max 5 MB)',
+      'ru': 'Фото слишком большое, выберите меньше',
+      'en': 'Photo is too large, pick a smaller one',
+    },
+    'chat.imageEncodeFailed': {
+      'ru': 'Не удалось обработать изображение, попробуйте другое',
+      'en': 'Failed to process the image, try another one',
     },
     'chat.imageRemoveTooltip': {
       'ru': 'Убрать изображение',
